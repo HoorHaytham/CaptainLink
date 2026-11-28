@@ -1,0 +1,58 @@
+[1] Lecture 1 | Installation and basics | GUC–W26- Dr. Milad Ghantous
+[2] Mobile application programming | iOS Native programming: Swift Objective C Requires Xcode and Mac | Android Native programming: Kotlin Java Android Studio on mac and windows and linux
+[3] Other options for mobile programming | Cross platform development: React Native (JavaScript) Flutter (Dart) Xamarin and C# (now called .NET MAUI) Cordova Ionic
+[4] 
+[5] Part 1Introduction to Flutter
+[6] What is flutter? | A tool that allows to build native cross-platform and that means for iOS and Android apps with the one programming language and codebase.  A combination of things, the term Flutter refers to two major things.  One is an SDK, a Software Development Kit, you could say a collection of tools that allows you to write one codebase or use one codebase with one programming language because it includes tools to then compile this code, which normally would not run on iOS and Android, into native machine code that does run on these platforms A framework, a widget library for that one programming language which is called Dart which you can use to build beautiful Flutter apps
+[7] Flutter components | 1 | 2
+[8] 
+[9] The Widgets idea
+[10] The Widgets idea | Widgets | The whole page is a widget itself!
+[11] App as widget Tree | Your app
+[12] UI as code concept | No Drag and drop elements No visual editor Code only
+[13] One codebase | Your project files and folders | Main.dart | list.dart | Payment.dart | Android | iOS
+[14] But  | This doesn’t mean you will be writing one code that magically be different on both platforms!
+[15] Compilation to native apps
+[16] No platform primitives
+[17] Flutter versions
+[18] Installation | For mac: https://flutter.dev/docs/get-started/install/macos For mac: needs git (or xcode that includes git) For windows: https://flutter.dev/docs/get-started/install/windows Windows powerShell 5.0 (comes with windows 10) Git for windows Get the flutter SDK and Extract and move to a folder (with hidden files)
+[19] mac: Update your path | https://flutter.dev/docs/get-started/install/macos#update-your-path | note that on some macs, the .bach_profile is called .profile
+[20] iOS and Android setup | For ios: Follow the commands and open the simulator  (for mac users only ) We will stick to Android since it can be simulated on all machines. For Android, you must download Android Studio Development will still be in VS code but android studio must be installed for Android setup in flutter. To download android studio: https://developer.android.com/studio?utm_source=android-studio
+[21] Open and run android studio | Make sure to download its SDK, one API (usually latest one, API 30 would be fine), intel HAXM, and android device. * some of the above might be outdated for your laptop version. You should get all those once you open android studio for the first time and choose custom setup.
+[22] Create an AVD manager | AVD is Android Virtual Device
+[23] Android virtual devices
+[24] Android Virtual device | Choose one with google play next to it. This will be beneficial later in the course.
+[25] When creating a device | Download a system image. Choose (version R) or API 30 since we’re working in it. (or newer) System image is like operating system for your virtual device. Usually, It’s a big file. (=1GB)
+[26] Final steps for virtual device | click next and finish (keep everything as is) Your new device should appear. Press on play to open it
+[27] Result | Give it some time to boot. You should get something like this.
+[28] Final steps | Run flutter doctor in your terminal to check any issues. Try to resolve them according to the advice given
+[29] for mac users using arctic fox android studio | Result
+[30] Additional stuff | You might need to download android command line tools from SDK manager (inside Android studio) for the previous step
+[31] Windows Setup
+[32] Creating your first app | Part 2
+[33] Creating first app | It’s advisable to create a folder for all your developments. From the terminal, go to that folder using cd Run flutter create project_name Make sure project names don’t contain any spaces. | You get this 
+[34] VS code | From extensions, we need to install flutter
+[35] VS code | From extensions, we need to install material icon theme and choose it
+[36] Opening your project
+[37] Open Android emulator | Before you run your app, make sure an emulator is running thru Android studio welcome page.
+[38] To run an app | Open terminal inside VS code Type flutter run It may take time the first time (make sure you are online) After it runs, you can keep it running. Anytime you change your code, you can either do a hot reload by pressing r in the terminal, or a hot restart by pressing R in the terminal.
+[39] Your first app
+[40] Alternative way to run | You get this menu which contains hot reload (it’s auto now), and hot restart and stop
+[41] Flutter Projects in VS code | Create a new project using your terminal or cmd In the terminal inside VS code, type flutter packages get or flutter pub get Not always required but good to do it.
+[42] Project folders walk-through | Lib folder contains all your source code (dart files). Most of the work is done here. Main.dart is created automatically | Automated tests for your app like a testbench. Skipped in this course. | Your web files in case you are developing flutter for web. We will not use it and hence you can delete this folder safely. | iOS folder*: Same as Android folder but for iOS development. *On windows machines, this will not appear.
+[43] Project folders walk-through | Configuration files for several purposes. Usually managed by flutter and should be left unchanged. | Your dependency file and third party packages. We will edit this file each time we add a new dependency/package/plugin to our app
+[44] Pubspec.yaml | Fonts and images of your app can be altered here. App version also Third party packages Spacing is very important! | name: first_app description: A new Flutter project. version: 1.0.0+1 environment: sdk: ">=2.12.0 <3.0.0" dependencies: flutter: sdk: flutter cupertino_icons: ^1.0.2 dev_dependencies: flutter_test: sdk: flutter flutter: uses-material-design: true
+[45] Widgets | Appbar widget | Text widget | Text  widget | FloatingButton widget | return Scaffold( appBar: AppBar( title: Text(widget.title),), body: Center( child: Column( mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[ Text( 'You have pushed the button this many times:', ), Text( '$_counter', style: Theme.of(context).textTheme.headline4, ), ], ), ), floatingActionButton: FloatingActionButton( onPressed: _incrementCounter, tooltip: 'Increment', child: Icon(Icons.add), ),); | Scaffold widget
+[46] Intro to DART
+[47] Dart | Dart is an object-oriented programming language developed by Google. Whilst technically not restricted, it’s primarily used for creating frontend user interfaces for the web (with AngularDart or Flutter for Web) and mobile apps (Flutter). It’s under active development, compiled to native machine code (when used for building mobile apps), inspired by modern features of other programming languages (mainly Java, JavaScript, C#) and strongly typed. As already mentioned, Dart is a compiled language. That means, that your code isn’t executed like you write it, but instead, a compiler parses + transform it (to machine code).
+[48] Dart (cont.)
+[49] Dart (cont.)
+[50] Dart (cont.)
+[51] Class constructors | Sometimes, you might get a non-nullable variable must be initialized. To remedy this, you can add a ? after String and int like this to make variable nullable. | class Person { String name; int age; Person(String n, int a) { name = n; age = a; }} | class Person { String? name; int? age; Person(String n, int a) { name = n; age = a; } } | Person p = Person(‘Max’, 20); | Usage example | Non-nullable instance variables must be initialized before the constructor body executes. You can initialize them using an initializer list or initializing formal parameters. If a variable is genuinely allowed to have no value, add ? to make it nullable.
+[52] Named arguments | When the function has many parameters, to help the developer while coding, use curly bracelets {} around the arguments and now you can assign them by name, out of order  You should either have a default value per argument or the required attribute. | class Person { String? name; int? age; Person({required String n, int a=0}){ name = n; age = a; } } | Person p1 = Person (n: ‘max’); Person p2= Person (a:20 ,n:‘sara’); Are both accepted. Max would have age 0 | Usage example
+[53] Named arguments shortcut using this | Arguments now must have same name as class variables. Also must be either required or have a default value. | class Person  { String name; int age; Person({required this.name, this.age=0}); } | Person p1 = Person(name: 'max', age: 30); | Usage example
+[54] Dart basics | void f(){ for (int i=0; i<5; i++)  { print (‘Hello ${i+1}’)  } } void main() { f();} | Hello 1 Hello 2 Hello 3 Hello 4 Hello 5
+[55] Dart basics | Void addNumbers( int x, int y) {…} Void addNumbers (double x, double y) {…} Void addNumbers (num x, num y){}… | You create variables with var or with int, double, … | Class Person { String name= ‘Max’; int age=30; } | var p1 = Person(); | Usage example
+[56] Dart basics
+[57] Course structure | Basics and introduction to Dart language Widgets, widget tree, appBars, buttons and some styling Building for Android/iOS at the same time Navigation between pages, Grids, tabs and drawers User input forms, HTTP requests, firebase connection, images Persistent storage, sqlite, hive User Authentication, animation, native features like camera and GPS Firebase push notifications and file upload. Including AI in your app
+[58] Grading | Assignments: 10% Project: 70% Final: 20%
