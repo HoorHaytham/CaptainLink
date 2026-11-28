@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "810214068531",
+    "project_id": "captain-link-c95e6",
+    "storage_bucket": "captain-link-c95e6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:810214068531:android:e939e7fd96c3c17f45ee46",
+        "android_client_info": {
+          "package_name": "com.hoor.captain_link"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDE-pDLD3Za8Ywdhyrsl5Rscj8H8w7oSdk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

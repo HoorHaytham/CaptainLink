@@ -14,7 +14,7 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 
 | # | Step | Lectures | Target date | Done |
 |---|---|---|---|---|
-| 0 | Setup: flutter create, git, Firebase project (Blaze), flutterfire configure | L1, L8 | Nov 28 | [ ] |
+| 0 | Setup: flutter create, git, Firebase project (Blaze), flutterfire configure | L1, L8 | Nov 28 | [x] (Blaze still to do, needed for Storage in step 2) |
 | 1 | App shell: folders, theme (light/dark, fonts), EN/AR localization + RTL, go_router with placeholder screens, Provider wiring | L1, L2, L4, L5, L6 | Nov 29 | [ ] |
 | 2 | Auth: sign up (role + profile photo from camera/gallery → Storage), log in, Google sign-in, log out, protected routes by role | L7, L8, L9 | Nov 30 | [ ] |
 | 3 | Models + Firestore services + first security rules; seed demo data | L6, L8 | Dec 1 | [ ] |
