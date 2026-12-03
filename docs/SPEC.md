@@ -74,7 +74,7 @@ Remote variant: client logs own workout; coach watches live.
 Lapse rule: **paused, never cut off** — coach picks who stays active within Free limit; others keep plan + history read-only. Client limit enforced by a Firestore transaction (accepting a client + incrementing the coach's active count together). No real payments in the course version: tier is a field.
 
 ## 8. AI
-Gemini weekly client summary (Pro): input = week's workouts, plan, target as JSON → Cloud Function (holds the API key) → Gemini → saved in `summaries`, push to coach. Content: sessions vs target, level ups/PBs, stalled exercises, missed days, one focus for next week.
+Gemini weekly client summary (Pro): input = week's workouts, plan, target as JSON → Supabase Edge Function (holds the API key) → Gemini → saved in `summaries`, push to coach. Content: sessions vs target, level ups/PBs, stalled exercises, missed days, one focus for next week.
 Later (not this version): AI plan draft from a prompt.
 
 ## 9. Data (Firestore)
@@ -87,7 +87,7 @@ Later (not this version): AI plan draft from a prompt.
 - `photos/{id}`: clientId, url, sharedWithCoach, createdAt
 - `chats/{linkId}/messages/{id}`: senderId, type (text|image|voice|sessionTime|workoutDay), payload, createdAt
 - `summaries/{linkId_week}`: text, createdAt
-Storage: profile images, progress photos, chat images, voice notes, assessment files, coach videos.
+Storage (**Supabase Storage**; Firebase Storage needs Blaze): profile images, progress photos, chat images, voice notes, assessment files, coach videos.
 
 ## 10. Security rules (must have)
 Own user doc only · coach reads only linked clients · in-gym clients can't read `plans` · remote clients read-only on plan · workout written only by `loggedBy`, editable < 24 h · chat readable only by the two link members; sender deletes own media · photos readable by coach only if `sharedWithCoach` · paused link read-only · tier limit via transaction · no API keys in the app.
@@ -101,7 +101,7 @@ Berry `#7A1042` (dark mode `#B8346F`), lime `#B5D043`, ink `#1B1118`, bg `#F6F5F
 ## 13. Open items
 - Prices for Pro/Studio/Unlimited.
 - Exercise GIF source: open exercises dataset for the demo (GIFs © Gym visual, licensing to confirm); a licensed source for launch.
-- Blaze plan with $1 budget alert (needed for Storage and Functions).
+- ~~Blaze plan~~ Decided Dec 3: **Firebase Spark** (Auth, Firestore, FCM delivery) + **Supabase free** (Storage, Edge Functions that send FCM pushes and call Gemini). No card. Brief §3C allows "any other storage backend"; Supabase trusts Firebase ID tokens (third-party auth).
 
 ## 14. Later list (not this version)
 AI plan draft · coach data export · in-app calls/live group sessions · full-screen rest timer · celebration animations · swipe gestures on sets/clients · licensed GIFs · real prices · trademark/app-store check.

@@ -14,7 +14,7 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 
 | # | Step | Lectures | Target date | Done |
 |---|---|---|---|---|
-| 0 | Setup: flutter create, git, Firebase project (Blaze), flutterfire configure | L1, L8 | Nov 28 | [x] (Blaze still to do, needed for Storage in step 2) |
+| 0 | Setup: flutter create, git, Firebase project (Blaze), flutterfire configure | L1, L8 | Nov 28 | [x] (no Blaze: Supabase covers Storage + functions, decided Dec 3) |
 | 1 | App shell: folders, theme (light/dark, fonts), EN/AR localization + RTL, go_router with placeholder screens, Provider wiring | L1, L2, L4, L5, L6 | Nov 29 | [x] Dec 3 |
 | 2 | Auth: sign up (role + profile photo from camera/gallery → Storage), log in, Google sign-in, log out, protected routes by role | L7, L8, L9 | Nov 30 | [ ] |
 | 3 | Models + Firestore services + first security rules; seed demo data | L6, L8 | Dec 1 | [ ] |
@@ -24,8 +24,8 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 | 7 | **Live session (core workflow):** coach logs sets → client sees live (StreamProvider); rest timer; week ticking; level up; 24 h edit lock | L4, L6, L8 | Dec 6–7 | [ ] |
 | 8 | Client side: home, progress (level ups, bests), private progress photos + send to coach | L3, L9 | Dec 8 | [ ] |
 | 9 | Chat: text, images, voice notes (microphone), session-time card + confirm, send workout day | L8 | Dec 9 | [ ] |
-| 10 | Push notifications: FCM + Cloud Functions; tap opens the right screen | L8 | Dec 10 | [ ] |
-| 11 | AI: Gemini weekly summary via Cloud Function | L9 (hosted model idea) | Dec 11 | [ ] |
+| 10 | Push notifications: FCM + Supabase Edge Function; tap opens the right screen | L8 | Dec 10 | [ ] |
+| 11 | AI: Gemini weekly summary via Supabase Edge Function | L9 (hosted model idea) | Dec 11 | [ ] |
 | 12 | Assessments, session packages, tiers + paused rule | L3, L8 | Dec 12 | [ ] |
 | 13 | Polish: dark mode + Arabic pass, responsiveness, empty/error states, a few widget tests | L4 | Dec 13 | [ ] |
 | 14 | Demo prep: two emulators/phones, seed accounts, demo script, final rules check | — | Dec 14 | [ ] |
