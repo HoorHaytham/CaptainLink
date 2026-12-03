@@ -1,0 +1,31 @@
+{
+  "@@locale": "en",
+  "appTitle": "CaptainLink",
+  "tabClients": "Clients",
+  "tabLibrary": "Library",
+  "tabChat": "Chat",
+  "tabProfile": "Profile",
+  "tabHome": "Home",
+  "tabPlan": "Plan",
+  "tabSessions": "Sessions",
+  "tabProgress": "Progress",
+  "logIn": "Log in",
+  "signUp": "Sign up",
+  "welcome": "Your coach, your plan, live.",
+  "devContinueAsCoach": "Continue as coach (dev)",
+  "devContinueAsClient": "Continue as client (dev)",
+  "signOut": "Sign out",
+  "settings": "Settings",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "comingSoon": "Coming in step {step}",
+  "@comingSoon": {
+    "description": "Placeholder text on screens not built yet",
+    "placeholders": {
+      "step": { "type": "int" }
+    }
+  }
+}

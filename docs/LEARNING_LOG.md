@@ -8,3 +8,10 @@ One short entry per build step: what we built, the concepts, what to be able to 
 - `main()` is async: `WidgetsFlutterBinding.ensureInitialized()` must run before `Firebase.initializeApp()`, because plugins talk to native code before `runApp`.
 - The Firebase API key in those files is a public project ID, not a secret; security comes from Firestore/Storage rules. Real secrets (Gemini key) stay in Cloud Functions.
 - Firebase requires 2-Step Verification on the Google account; without it the API just returns 403.
+
+## Step 1: App shell (Dec 3)
+- Theme (`app/theme.dart`): wireframe colours for light/dark + a `ThemeExtension` for extra brand colours; 4 fonts bundled in `assets/fonts` so the app looks the same offline.
+- Languages: text lives in `app_en.arb` / `app_ar.arb`; `flutter gen-l10n` makes `AppLocalizations`. Choosing Arabic flips the whole layout right-to-left automatically.
+- Provider (L6): `MultiProvider` at the root; `SettingsProvider` is a `ChangeNotifier` → `notifyListeners()` rebuilds the app with the new theme/language. SharedPreferences (L5) saves the choice for next launch.
+- go_router: `StatefulShellRoute` = bottom bar where each tab keeps its history. The guard `appRedirect` (role + location → allowed or redirect) runs before every navigation: signed out → login; on login while signed in → home; coach can't open /client pages and vice versa. Tested in `test/redirect_test.dart`.
+- Sign-in is still a fake `DevSessionProvider`; step 2 swaps it for Firebase Auth.

@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../providers/dev_session_provider.dart';
+import '../screens/auth/login_screen.dart';
+import '../screens/client/client_home_screen.dart';
+import '../screens/shared/profile_screen.dart';
+import '../widgets/floating_nav_bar.dart';
+import '../widgets/placeholder_screen.dart';
+import 'l10n/gen/app_localizations.dart';
+import 'redirect.dart';
+
+/// All the app's screens and the rules for reaching them.
+///
+/// - `redirect` runs before every navigation (the guard in redirect.dart).
+/// - `refreshListenable` re-runs it whenever the session changes, so
+///   signing in/out moves the user automatically.
+/// - StatefulShellRoute = the bottom bar; each tab keeps its own history.
+GoRouter createRouter(DevSessionProvider session) {
+  return GoRouter(
+    initialLocation: loginPath,
+    refreshListenable: session,
+    redirect: (context, state) =>
+        appRedirect(role: session.role, location: state.matchedLocation),
+    routes: [
+      GoRoute(path: loginPath, builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: signUpPath,
+        builder: (context, _) => PlaceholderScreen(
+          title: AppLocalizations.of(context).signUp,
+          step: 2,
+        ),
+      ),
+
+      // Coach: Clients · Library · Chat · Profile
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => _Shell(
+          shell: shell,
+          items: (l10n) => [
+            NavItem(Icons.groups_outlined, l10n.tabClients),
+            NavItem(Icons.fitness_center, l10n.tabLibrary),
+            NavItem(Icons.chat_bubble_outline, l10n.tabChat),
+            NavItem(Icons.person_outline, l10n.tabProfile),
+          ],
+        ),
+        branches: [
+          _branch(coachHome, (l10n) => l10n.tabClients, 4),
+          _branch('/coach/library', (l10n) => l10n.tabLibrary, 5),
+          _branch('/coach/chat', (l10n) => l10n.tabChat, 9),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/coach/profile',
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+
+      // Client: Home · Plan · Progress · Chat
+      // SPEC §4: in-gym clients can't see the plan. Step 4 (links) will
+      // show "Sessions" instead of "Plan" for them.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => _Shell(
+          shell: shell,
+          items: (l10n) => [
+            NavItem(Icons.home_outlined, l10n.tabHome),
+            NavItem(Icons.assignment_outlined, l10n.tabPlan),
+            NavItem(Icons.insights_outlined, l10n.tabProgress),
+            NavItem(Icons.chat_bubble_outline, l10n.tabChat),
+          ],
+        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: clientHome,
+                builder: (_, _) => const ClientHomeScreen(),
+                routes: [
+                  // /client/home/profile: opened from the avatar
+                  GoRoute(
+                    path: 'profile',
+                    builder: (_, _) => const ProfileScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          _branch('/client/plan', (l10n) => l10n.tabPlan, 6),
+          _branch('/client/progress', (l10n) => l10n.tabProgress, 8),
+          _branch('/client/chat', (l10n) => l10n.tabChat, 9),
+        ],
+      ),
+    ],
+  );
+}
+
+/// One bottom-bar tab that only shows a placeholder for now.
+StatefulShellBranch _branch(
+  String path,
+  String Function(AppLocalizations) title,
+  int step,
+) {
+  return StatefulShellBranch(
+    routes: [
+      GoRoute(
+        path: path,
+        builder: (context, _) => PlaceholderScreen(
+          title: title(AppLocalizations.of(context)),
+          step: step,
+        ),
+      ),
+    ],
+  );
+}
+
+/// The page frame around the tabs: current tab + floating bar.
+class _Shell extends StatelessWidget {
+  const _Shell({required this.shell, required this.items});
+
+  final StatefulNavigationShell shell;
+  final List<NavItem> Function(AppLocalizations) items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      extendBody: true, // content scrolls behind the floating bar
+      body: shell,
+      bottomNavigationBar: FloatingNavBar(
+        items: items(AppLocalizations.of(context)),
+        currentIndex: shell.currentIndex,
+        // Tapping the active tab again jumps back to that tab's first page.
+        onTap: (i) =>
+            shell.goBranch(i, initialLocation: i == shell.currentIndex),
+      ),
+    );
+  }
+}
