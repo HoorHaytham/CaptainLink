@@ -147,4 +147,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingAccount => 'Loading your account…';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get addPhoto => 'Add photo (optional)';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get photoUploadFailed => 'Couldn\'t upload the photo. Try again';
 }

@@ -1,29 +1,42 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/l10n/gen/app_localizations.dart';
 import 'app/router.dart';
+import 'app/supabase_config.dart';
 import 'app/theme.dart';
 import 'firebase_options.dart';
 import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
 import 'services/auth_service.dart';
 import 'services/prefs_service.dart';
+import 'services/storage_service.dart';
 import 'services/user_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Supabase = file storage only. Instead of its own login, it receives
+  // the Firebase ID token on every request (third-party auth). Firebase
+  // refreshes that token automatically every hour.
+  await Supabase.initialize(
+    url: supabaseUrl,
+    publishableKey: supabasePublishableKey,
+    accessToken: () async => FirebaseAuth.instance.currentUser?.getIdToken(),
+  );
   // Read saved settings BEFORE the first frame, so the app opens
   // directly in the right theme/language (no flash).
   final prefs = await PrefsService.load();
   _registerFontLicenses();
   final users = UserService();
-  final auth = AuthService(users);
+  final storage = StorageService();
+  final auth = AuthService(users, storage);
 
   runApp(
     // MultiProvider (L6): puts our providers at the top of the widget
@@ -33,6 +46,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
         // Plain Provider: services don't change, screens just call them.
         Provider.value(value: users),
+        Provider.value(value: storage),
         Provider.value(value: auth),
         ChangeNotifierProvider(
           create: (_) => SessionProvider(

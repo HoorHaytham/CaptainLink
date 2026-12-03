@@ -147,4 +147,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadingAccount => 'بنحمّل حسابك…';
+
+  @override
+  String get camera => 'الكاميرا';
+
+  @override
+  String get gallery => 'الصور';
+
+  @override
+  String get addPhoto => 'ضيف صورة (اختياري)';
+
+  @override
+  String get changePhoto => 'غيّر الصورة';
+
+  @override
+  String get photoUploadFailed => 'معرفناش نرفع الصورة. جرب تاني';
 }

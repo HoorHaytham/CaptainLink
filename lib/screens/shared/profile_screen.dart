@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
+import '../../models/app_user.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/auth_service.dart';
+import '../../services/storage_service.dart';
 import '../../services/user_service.dart';
+import '../../widgets/photo_picker.dart';
+import '../../widgets/user_avatar.dart';
+import '../auth/auth_helpers.dart';
 
 /// Profile + settings, shared by coach (tab) and client (tap avatar).
-/// Name is editable; the photo comes in step 2b (Supabase Storage).
+/// Name and photo are editable.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -60,13 +65,7 @@ class ProfileScreen extends StatelessWidget {
             if (user != null) ...[
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 32,
-                    child: Text(
-                      user.name.isEmpty ? '?' : user.name[0].toUpperCase(),
-                      style: text.headlineSmall,
-                    ),
-                  ),
+                  _EditableAvatar(user: user),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -125,6 +124,75 @@ class ProfileScreen extends StatelessWidget {
               onPressed: () => context.read<AuthService>().signOut(),
               icon: const Icon(Icons.logout),
               label: Text(l10n.signOut),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The profile photo with a small camera badge. Tap → camera/gallery →
+/// upload to Supabase → save the link in Firestore.
+/// Stateful only to show a spinner while uploading.
+class _EditableAvatar extends StatefulWidget {
+  const _EditableAvatar({required this.user});
+
+  final AppUser user;
+
+  @override
+  State<_EditableAvatar> createState() => _EditableAvatarState();
+}
+
+class _EditableAvatarState extends State<_EditableAvatar> {
+  bool _uploading = false;
+
+  Future<void> _change() async {
+    final l10n = AppLocalizations.of(context);
+    final storage = context.read<StorageService>();
+    final users = context.read<UserService>();
+    final bytes = await pickProfilePhoto(context);
+    if (bytes == null) return;
+
+    setState(() => _uploading = true);
+    try {
+      final url = await storage.uploadAvatar(widget.user.uid, bytes);
+      await users.updatePhoto(widget.user.uid, url);
+      // No setState for the picture: the live user doc brings the new
+      // photoUrl back through SessionProvider.
+    } catch (_) {
+      if (mounted) showSnack(context, l10n.photoUploadFailed);
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).changePhoto,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: _uploading ? null : _change,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            UserAvatar(name: widget.user.name, photoUrl: widget.user.photoUrl),
+            if (_uploading) const CircularProgressIndicator(),
+            PositionedDirectional(
+              end: 0,
+              bottom: 0,
+              child: CircleAvatar(
+                radius: 12,
+                backgroundColor: scheme.primary,
+                child: Icon(
+                  Icons.photo_camera,
+                  size: 14,
+                  color: scheme.onPrimary,
+                ),
+              ),
             ),
           ],
         ),

@@ -21,4 +21,7 @@ class UserService {
 
   Future<void> updateName(String uid, String name) =>
       _users.doc(uid).update({'name': name});
+
+  Future<void> updatePhoto(String uid, String photoUrl) =>
+      _users.doc(uid).update({'photoUrl': photoUrl});
 }

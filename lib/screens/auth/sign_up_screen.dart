@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +8,8 @@ import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/redirect.dart';
 import '../../models/user_role.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/photo_picker.dart';
+import '../../widgets/user_avatar.dart';
 import 'auth_helpers.dart';
 
 /// Sign up: name, email, password and the role (coach or client).
@@ -23,7 +27,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   UserRole _role = UserRole.client;
+  Uint8List? _photo; // picked but not uploaded yet (uploaded on sign up)
   bool _busy = false;
+
+  Future<void> _pickPhoto() async {
+    final bytes = await pickProfilePhoto(context);
+    if (bytes != null) setState(() => _photo = bytes);
+  }
 
   @override
   void dispose() {
@@ -43,6 +53,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         email: _email.text.trim(),
         password: _password.text,
         role: _role,
+        photo: _photo,
       );
       // No navigation here: the router guard sends us home.
     } catch (e) {
@@ -67,6 +78,29 @@ class _SignUpScreenState extends State<SignUpScreen> {
               const SizedBox(height: 24),
               Text(l10n.createAccount, style: text.headlineMedium),
               const SizedBox(height: 24),
+              Center(
+                child: Column(
+                  children: [
+                    InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: _pickPhoto,
+                      child: UserAvatar(
+                        name: _name.text,
+                        localBytes: _photo,
+                        radius: 44,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _pickPhoto,
+                      icon: const Icon(Icons.add_a_photo_outlined),
+                      label: Text(
+                        _photo == null ? l10n.addPhoto : l10n.changePhoto,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
               Text(l10n.iAmA, style: text.titleMedium),
               const SizedBox(height: 8),
               SegmentedButton<UserRole>(

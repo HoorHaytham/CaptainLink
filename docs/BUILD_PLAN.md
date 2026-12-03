@@ -16,7 +16,7 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 |---|---|---|---|---|
 | 0 | Setup: flutter create, git, Firebase project (Blaze), flutterfire configure | L1, L8 | Nov 28 | [x] (no Blaze: Supabase covers Storage + functions, decided Dec 3) |
 | 1 | App shell: folders, theme (light/dark, fonts), EN/AR localization + RTL, go_router with placeholder screens, Provider wiring | L1, L2, L4, L5, L6 | Nov 29 | [x] Dec 3 |
-| 2 | Auth: sign up (role + profile photo from camera/gallery → Storage), log in, Google sign-in, log out, protected routes by role | L7, L8, L9 | Nov 30 | [ ] |
+| 2 | Auth: sign up (role + profile photo from camera/gallery → Storage), log in, Google sign-in, log out, protected routes by role | L7, L8, L9 | Nov 30 | [x] Dec 3 (Google sign-in deferred: it is on the buffer cut list) |
 | 3 | Models + Firestore services + first security rules; seed demo data | L6, L8 | Dec 1 | [ ] |
 | 4 | Coach: invite/link a client (tier limit transaction), client list, client page with tabs | L3, L5, L8 | Dec 2–3 | [ ] |
 | 5 | Exercise library: REST API + JSON parsing + cache in SharedPreferences; custom exercises | L6, L7 | Dec 3 | [ ] |
@@ -33,11 +33,11 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 Buffer: if a step slips, cut from the bottom of this list first: tiers UI → assessments file upload → Google sign-in → custom exercise videos. Never cut steps 2, 3, 7, 9, 10, 11 (graded requirements).
 
 ## Course requirement checklist (must be visible in the demo)
-- [ ] Firebase Auth with roles + profile image (step 2)
+- [x] Firebase Auth with roles + profile image (step 2)
 - [ ] Firestore + security rules (steps 3, 13)
 - [ ] Storage + a REST API (steps 2, 5)
 - [ ] Provider + StreamProvider (steps 1, 7)
-- [ ] Protected routes (step 2)
+- [x] Protected routes (step 2)
 - [ ] FCM; tap opens related screen (step 10)
 - [ ] One AI feature (step 11)
 - [ ] Camera/gallery + one more device capability: microphone, vibration (steps 2, 9, 7)

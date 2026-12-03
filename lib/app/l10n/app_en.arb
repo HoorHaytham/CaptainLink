@@ -55,5 +55,10 @@
   "editName": "Edit name",
   "save": "Save",
   "cancel": "Cancel",
-  "loadingAccount": "Loading your account…"
+  "loadingAccount": "Loading your account…",
+  "camera": "Camera",
+  "gallery": "Gallery",
+  "addPhoto": "Add photo (optional)",
+  "changePhoto": "Change photo",
+  "photoUploadFailed": "Couldn't upload the photo. Try again"
 }

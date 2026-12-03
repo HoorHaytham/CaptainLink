@@ -44,5 +44,10 @@
   "editName": "تعديل الاسم",
   "save": "حفظ",
   "cancel": "إلغاء",
-  "loadingAccount": "بنحمّل حسابك…"
+  "loadingAccount": "بنحمّل حسابك…",
+  "camera": "الكاميرا",
+  "gallery": "الصور",
+  "addPhoto": "ضيف صورة (اختياري)",
+  "changePhoto": "غيّر الصورة",
+  "photoUploadFailed": "معرفناش نرفع الصورة. جرب تاني"
 }

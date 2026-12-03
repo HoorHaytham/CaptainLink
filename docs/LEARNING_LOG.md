@@ -15,3 +15,10 @@ One short entry per build step: what we built, the concepts, what to be able to 
 - Provider (L6): `MultiProvider` at the root; `SettingsProvider` is a `ChangeNotifier` → `notifyListeners()` rebuilds the app with the new theme/language. SharedPreferences (L5) saves the choice for next launch.
 - go_router: `StatefulShellRoute` = bottom bar where each tab keeps its history. The guard `appRedirect` (role + location → allowed or redirect) runs before every navigation: signed out → login; on login while signed in → home; coach can't open /client pages and vice versa. Tested in `test/redirect_test.dart`.
 - Sign-in is still a fake `DevSessionProvider`; step 2 swaps it for Firebase Auth.
+
+## Step 2: Auth + profile photo (Dec 3)
+- Backend choice: Firebase Spark (Auth, Firestore, FCM) + Supabase free (Storage, later Edge Functions), because Blaze needs a card. The brief allows "any other storage backend".
+- Sign-up = `createUserWithEmailAndPassword`, then a `users/{uid}` doc with name + role (+ photoUrl). Firebase keeps the login on the phone, so the session survives restarts (persistent sessions).
+- `SessionProvider` listens to two live streams: `authStateChanges` (who) → `users/{uid}` snapshots (role). `notifyListeners()` re-runs the router guard, which sends each role home; a splash screen shows while loading.
+- Firestore rules: read/write only your own user doc; the role can't change after sign-up (a client can't make themselves a coach).
+- Photo: `image_picker` (camera/gallery, shrunk to 512 px) → Supabase Storage `avatars/{uid}/avatar.jpg`. Supabase trusts the Firebase ID token (third-party auth); its SQL policies check the token's `iss`/`aud` and only allow the folder named after its `sub` (the uid).

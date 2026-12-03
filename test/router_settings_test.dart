@@ -7,6 +7,7 @@ import 'package:captain_link/providers/session_provider.dart';
 import 'package:captain_link/providers/settings_provider.dart';
 import 'package:captain_link/services/auth_service.dart';
 import 'package:captain_link/services/prefs_service.dart';
+import 'package:captain_link/services/storage_service.dart';
 import 'package:captain_link/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +34,7 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: settings),
           Provider.value(value: users),
-          Provider.value(value: AuthService(users)),
+          Provider.value(value: AuthService(users, StorageService())),
           ChangeNotifierProvider.value(value: session),
         ],
         child: const CaptainLinkApp(),
