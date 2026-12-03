@@ -1,0 +1,215 @@
+// Firestore security rules tests (SPEC §10).
+// Runs against the LOCAL emulator — never touches the real database.
+// From the project root:
+//   firebase emulators:exec --only firestore "npm --prefix test_rules test"
+import { readFileSync } from 'node:fs';
+import { after, before, beforeEach, describe, test } from 'node:test';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import {
+  Timestamp,
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
+
+let env;
+// Who's who in these tests.
+const COACH = 'coach1';
+const CLIENT = 'client1';
+const EVE = 'eve'; // another client, linked to nobody
+const LINK = `${COACH}_${CLIENT}`;
+
+/** A Firestore that acts as a signed-in user (with their login email). */
+const as = (uid) =>
+  env.authenticatedContext(uid, { email: `${uid}@test.com` }).firestore();
+/** Write test data while ignoring the rules (setup only). */
+const seed = (fn) => env.withSecurityRulesDisabled((ctx) => fn(ctx.firestore()));
+
+const openInvite = (extra = {}) => ({
+  coachId: COACH,
+  coachName: 'Coach',
+  type: 'inGym',
+  weeklyTarget: 3,
+  weekStart: 6,
+  email: null,
+  status: 'open',
+  ...extra,
+});
+const linkData = (extra = {}) => ({
+  inviteId: 'inv1',
+  coachId: COACH,
+  clientId: CLIENT,
+  type: 'inGym',
+  status: 'active',
+  weeklyTarget: 3,
+  weekStart: 6,
+  ...extra,
+});
+
+/** The client's accept: link + invite in one batch (like InviteService). */
+function acceptBatch(db, uid, inviteId, linkOverrides = {}) {
+  const b = writeBatch(db);
+  b.set(doc(db, 'links', `${COACH}_${uid}`), {
+    ...linkData({ inviteId, clientId: uid }),
+    ...linkOverrides,
+    createdAt: serverTimestamp(),
+  });
+  b.update(doc(db, 'invites', inviteId), { status: 'accepted', acceptedBy: uid });
+  return b.commit();
+}
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'captain-link-c95e6',
+    firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
+  });
+});
+after(() => env.cleanup());
+beforeEach(async () => {
+  await env.clearFirestore();
+  await seed(async (db) => {
+    for (const [uid, role] of [[COACH, 'coach'], [CLIENT, 'client'], [EVE, 'client']]) {
+      await setDoc(doc(db, 'users', uid), { name: uid, email: `${uid}@test.com`, role });
+    }
+  });
+});
+
+describe('users', () => {
+  test('you can rename yourself but never change your role', async () => {
+    await assertSucceeds(updateDoc(doc(as(CLIENT), 'users', CLIENT), { name: 'New' }));
+    await assertFails(updateDoc(doc(as(CLIENT), 'users', CLIENT), { role: 'coach' }));
+  });
+  test('a coach can read a linked client, not a stranger', async () => {
+    await seed((db) => setDoc(doc(db, 'links', LINK), linkData()));
+    await assertSucceeds(getDoc(doc(as(COACH), 'users', CLIENT)));
+    await assertFails(getDoc(doc(as(COACH), 'users', EVE)));
+  });
+});
+
+describe('invites', () => {
+  test('only coaches can create invites, only for themselves', async () => {
+    await assertSucceeds(setDoc(doc(as(COACH), 'invites', 'a'), openInvite()));
+    await assertFails(setDoc(doc(as(CLIENT), 'invites', 'b'), openInvite({ coachId: CLIENT })));
+    await assertFails(setDoc(doc(as(COACH), 'invites', 'c'), openInvite({ coachId: 'someoneElse' })));
+  });
+  test('a QR invite works once: the second person is refused', async () => {
+    await seed((db) => setDoc(doc(db, 'invites', 'inv1'), openInvite()));
+    await assertSucceeds(acceptBatch(as(CLIENT), CLIENT, 'inv1'));
+    await assertFails(acceptBatch(as(EVE), EVE, 'inv1'));
+  });
+  test('an email invite can only be accepted by that email', async () => {
+    await seed((db) =>
+      setDoc(doc(db, 'invites', 'inv1'), openInvite({ email: `${CLIENT}@test.com` })),
+    );
+    await assertFails(acceptBatch(as(EVE), EVE, 'inv1'));
+    await assertSucceeds(acceptBatch(as(CLIENT), CLIENT, 'inv1'));
+  });
+  test('the link must copy the invite (no upgrading yourself to remote)', async () => {
+    await seed((db) => setDoc(doc(db, 'invites', 'inv1'), openInvite()));
+    await assertFails(acceptBatch(as(CLIENT), CLIENT, 'inv1', { type: 'remote' }));
+  });
+  test('a coach cannot accept their own invite', async () => {
+    await seed((db) => setDoc(doc(db, 'invites', 'inv1'), openInvite()));
+    await assertFails(acceptBatch(as(COACH), COACH, 'inv1'));
+  });
+});
+
+describe('links', () => {
+  beforeEach(() =>
+    seed((db) =>
+      setDoc(doc(db, 'links', LINK), linkData({
+        nextSession: { at: Timestamp.now(), confirmed: false },
+      })),
+    ),
+  );
+  test('only the two members can read a link', async () => {
+    await assertSucceeds(getDoc(doc(as(CLIENT), 'links', LINK)));
+    await assertFails(getDoc(doc(as(EVE), 'links', LINK)));
+  });
+  test('the client can confirm the session time, not move it', async () => {
+    const db = as(CLIENT);
+    await assertSucceeds(updateDoc(doc(db, 'links', LINK), { 'nextSession.confirmed': true }));
+    await assertFails(updateDoc(doc(db, 'links', LINK), { 'nextSession.at': Timestamp.now() }));
+    await assertFails(updateDoc(doc(db, 'links', LINK), { weeklyTarget: 1 }));
+  });
+  test('a paused link is read-only, except un-pausing', async () => {
+    const db = as(COACH);
+    await assertSucceeds(updateDoc(doc(db, 'links', LINK), { status: 'paused' }));
+    await assertFails(updateDoc(doc(db, 'links', LINK), { weeklyTarget: 5 }));
+    await assertFails(setDoc(doc(db, 'plans', LINK), { version: 1, days: [] }));
+    await assertSucceeds(updateDoc(doc(db, 'links', LINK), { status: 'active' }));
+  });
+});
+
+describe('plans', () => {
+  test('in-gym client can NOT read the plan; remote client can (read-only)', async () => {
+    await seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData({ type: 'inGym' }));
+      await setDoc(doc(db, 'plans', LINK), { version: 1, days: [] });
+    });
+    await assertSucceeds(getDoc(doc(as(COACH), 'plans', LINK)));
+    await assertFails(getDoc(doc(as(CLIENT), 'plans', LINK)));
+
+    await seed((db) => updateDoc(doc(db, 'links', LINK), { type: 'remote' }));
+    await assertSucceeds(getDoc(doc(as(CLIENT), 'plans', LINK)));
+    await assertFails(setDoc(doc(as(CLIENT), 'plans', LINK), { version: 2, days: [] }));
+  });
+});
+
+describe('workouts', () => {
+  const w = (uid, extra = {}) => ({
+    dayId: 'd1',
+    dayName: 'Push',
+    loggedBy: uid,
+    date: Timestamp.now(),
+    sets: [],
+    notes: '',
+    edited: false,
+    createdAt: serverTimestamp(),
+    ...extra,
+  });
+  const path = (id) => ['links', LINK, 'workouts', id];
+
+  test('coach logs; in-gym client cannot; remote client can', async () => {
+    await seed((db) => setDoc(doc(db, 'links', LINK), linkData({ type: 'inGym' })));
+    await assertSucceeds(setDoc(doc(as(COACH), ...path('w1')), w(COACH)));
+    await assertFails(setDoc(doc(as(CLIENT), ...path('w2')), w(CLIENT)));
+
+    await seed((db) => updateDoc(doc(db, 'links', LINK), { type: 'remote' }));
+    await assertSucceeds(setDoc(doc(as(CLIENT), ...path('w3')), w(CLIENT)));
+  });
+  test('you cannot log in someone else’s name or fake the time', async () => {
+    await seed((db) => setDoc(doc(db, 'links', LINK), linkData()));
+    await assertFails(setDoc(doc(as(COACH), ...path('w1')), w(CLIENT)));
+    await assertFails(
+      setDoc(doc(as(COACH), ...path('w2')), w(COACH, { createdAt: Timestamp.now() })),
+    );
+  });
+  test('only the logger edits, only within 24 h, and must mark "edited"', async () => {
+    const old = Timestamp.fromMillis(Date.now() - 25 * 3600 * 1000);
+    await seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData({ type: 'remote' }));
+      await setDoc(doc(db, ...path('fresh')), { ...w(COACH), createdAt: Timestamp.now(), finishedAt: Timestamp.now() });
+      await setDoc(doc(db, ...path('old')), { ...w(COACH), createdAt: old });
+    });
+    await assertFails(updateDoc(doc(as(CLIENT), ...path('fresh')), { notes: 'x', edited: true }));
+    await assertFails(updateDoc(doc(as(COACH), ...path('fresh')), { notes: 'x' }));
+    await assertSucceeds(updateDoc(doc(as(COACH), ...path('fresh')), { notes: 'x', edited: true }));
+    await assertFails(updateDoc(doc(as(COACH), ...path('old')), { notes: 'x', edited: true }));
+  });
+  test('strangers cannot read a link’s workouts', async () => {
+    await seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData());
+      await setDoc(doc(db, ...path('w1')), { ...w(COACH), createdAt: Timestamp.now() });
+    });
+    await assertSucceeds(getDoc(doc(as(CLIENT), ...path('w1'))));
+    await assertFails(getDoc(doc(as(EVE), ...path('w1'))));
+  });
+});

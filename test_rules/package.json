@@ -1,0 +1,13 @@
+{
+  "name": "captain-link-rules-tests",
+  "private": true,
+  "description": "Firestore security rules tests. Run from the project root: firebase emulators:exec --only firestore \"npm --prefix test_rules test\"",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0"
+  }
+}

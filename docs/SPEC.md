@@ -13,6 +13,7 @@ CaptainLink connects personal trainers ("Captain" is what Egyptian clients call 
 
 ## 3. Roles and links
 - Two roles chosen at sign-up: **Coach**, **Client**.
+- **Inviting (decided Dec 3):** no phone numbers exchanged (privacy). Coach creates an invite (type, weekly target, week start) and either shows a **QR code** the client scans in the app (in-gym), or enters the client's **email** (remote) — the invite shows up for that email after sign-up/login. Accepting turns the invite into an active link. QR scanning also counts as a device capability.
 - A coach–client **link** has: `type` = `inGym` (Sessions only — client can NOT read the plan) or `remote` (Full plan); `status` = pending | active | paused | ended; weekly target (e.g. 3); week start day; next session time; package (total, left — in-gym only).
 
 ## 4. Permissions
@@ -79,10 +80,11 @@ Later (not this version): AI plan draft from a prompt.
 
 ## 9. Data (Firestore)
 - `users/{uid}`: name, role, photoUrl, lang, tier, activeClientCount (coach), fcmTokens
-- `links/{id}`: coachId, clientId, status, type, weeklyTarget, weekStart, nextSession {at, confirmed}, package {total, left, confirmed}, accessUntil?
+- `invites/{id}`: coachId, coachName, type, weeklyTarget, weekStart, email?, status (open|accepted), createdAt — the QR contains the id
+- `links/{coachId_clientId}` (id = coach uid + "_" + client uid, so one link per pair and rules can check membership): inviteId, coachId, clientId, status, type, weeklyTarget, weekStart, nextSession {at, confirmed}, package {total, left, confirmed}, accessUntil?
 - `plans/{linkId}`: version, days[{id, name, order, exercises[{exerciseId|custom, name, type, sets, repMin, repMax, reps, seconds, weight?, restSec, supersetWithNext, videoUrl?, youtube?, note?}]}]
 - `library/{coachId}/exercises/{id}`: custom exercises
-- `workouts/{id}`: linkId, dayId, dayName, date, loggedBy, sets[{exercise, weight, reps|seconds, levelUp}], notes, edited, createdAt
+- `links/{linkId}/workouts/{id}` (nested under the link so rules check membership from the path): dayId, dayName, date, loggedBy, sets[{exercise, weight, reps|seconds, levelUp}], notes, edited, createdAt
 - `assessments/{id}`: linkId, date, source (template|file), results{}, photoUrls, fileUrl, note
 - `photos/{id}`: clientId, url, sharedWithCoach, createdAt
 - `chats/{linkId}/messages/{id}`: senderId, type (text|image|voice|sessionTime|workoutDay), payload, createdAt

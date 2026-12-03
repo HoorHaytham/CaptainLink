@@ -2,16 +2,37 @@ rules_version = '2';
 
 // Security rules: checked by Firebase on the SERVER for every read/write.
 // The app can't skip them, even if someone edits the app's code.
+// Tested in test_rules/ against the local emulator.
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ---------- helpers ----------
     function signedIn() { return request.auth != null; }
-    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function me() { return request.auth.uid; }
+    function isMe(uid) { return signedIn() && me() == uid; }
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(me())).data.role;
+    }
+    // Firebase puts the login email in the token; it can't be faked.
+    function myEmail() { return request.auth.token.email; }
 
-    // users/{uid}: you can only read and write YOUR OWN profile.
-    // (Step 4 adds: a coach can read the profiles of linked clients.)
+    function linkPath(id) { return /databases/$(database)/documents/links/$(id); }
+    function invitePath(id) { return /databases/$(database)/documents/invites/$(id); }
+    // Link ids are "{coachId}_{clientId}", so "are these two linked?"
+    // is a single exists() lookup.
+    function linked(coachId, clientId) {
+      return exists(linkPath(coachId + '_' + clientId));
+    }
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ---------- users/{uid} ----------
     match /users/{uid} {
-      allow read: if isMe(uid);
+      // Your own profile, or the profile of someone you're linked with
+      // (coach sees client's name/photo and the other way round).
+      allow read: if isMe(uid)
+        || (signedIn() && (linked(me(), uid) || linked(uid, me())));
 
       // On sign-up the role must be exactly 'coach' or 'client'.
       allow create: if isMe(uid)
@@ -19,10 +40,157 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0;
 
-      // Later edits may change name/photo, but NEVER the role
-      // (otherwise a client could make themselves a coach).
+      // Name/photo may change, the role NEVER (a client can't become a coach).
       allow update: if isMe(uid)
         && request.resource.data.role == resource.data.role;
+
+      allow delete: if false;
+    }
+
+    // ---------- invites/{inviteId} ----------
+    match /invites/{inviteId} {
+      // Reading ONE invite by its id = scanning the QR code. The id is a
+      // random 20-character string, so it can't be guessed.
+      allow get: if signedIn();
+      // Lists: a coach sees their own invites; a client sees invites
+      // sent to their login email.
+      allow list: if signedIn()
+        && (resource.data.coachId == me() || resource.data.email == myEmail());
+
+      allow create: if signedIn()
+        && myRole() == 'coach'
+        && request.resource.data.coachId == me()
+        && request.resource.data.status == 'open'
+        && request.resource.data.type in ['inGym', 'remote']
+        && request.resource.data.weeklyTarget is int
+        && request.resource.data.weeklyTarget >= 1
+        && request.resource.data.weeklyTarget <= 7
+        && request.resource.data.weekStart is int
+        && request.resource.data.weekStart >= 1
+        && request.resource.data.weekStart <= 7;
+
+      allow update: if signedIn() && (
+        // The coach may cancel their own invite.
+        (resource.data.coachId == me()
+          && changed().hasOnly(['status'])
+          && request.resource.data.status == 'cancelled')
+        ||
+        // A client accepts: only once, only if it's for them, and only
+        // together with creating their link (checked with existsAfter).
+        (resource.data.status == 'open'
+          && myRole() == 'client'
+          && (resource.data.email == null || resource.data.email == myEmail())
+          && changed().hasOnly(['status', 'acceptedBy'])
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.acceptedBy == me()
+          && existsAfter(linkPath(resource.data.coachId + '_' + me())))
+      );
+
+      allow delete: if signedIn() && resource.data.coachId == me();
+    }
+
+    // ---------- links/{linkId} ----------
+    // The link must copy the invite exactly (no sneaky "type: remote").
+    function matchesInvite(inv, d) {
+      return inv.status == 'open'
+        && inv.coachId == d.coachId
+        && inv.type == d.type
+        && inv.weeklyTarget == d.weeklyTarget
+        && inv.weekStart == d.weekStart
+        && (inv.email == null || inv.email == myEmail());
+    }
+    // Client may only flip the "confirmed" flag inside a map field.
+    function onlyConfirmChanged(field) {
+      return request.resource.data.get(field, {})
+        .diff(resource.data.get(field, {}))
+        .affectedKeys().hasOnly(['confirmed']);
+    }
+
+    match /links/{linkId} {
+      allow read: if signedIn()
+        && (resource.data.coachId == me() || resource.data.clientId == me());
+
+      // Created only by the CLIENT accepting an invite (same batch).
+      allow create: if signedIn()
+        && myRole() == 'client'
+        && request.resource.data.clientId == me()
+        && linkId == request.resource.data.coachId + '_' + me()
+        && request.resource.data.status == 'active'
+        && request.resource.data.keys().hasOnly([
+             'inviteId', 'coachId', 'clientId', 'type', 'status',
+             'weeklyTarget', 'weekStart', 'createdAt'])
+        && matchesInvite(get(invitePath(request.resource.data.inviteId)).data,
+                         request.resource.data)
+        && getAfter(invitePath(request.resource.data.inviteId)).data.status == 'accepted';
+
+      allow update: if signedIn() && (
+        // Coach: settings, schedule, package, status. Never who's in it.
+        // A PAUSED link is read-only: only its status may change (to unpause).
+        (resource.data.coachId == me()
+          && changed().hasOnly(['type', 'status', 'weeklyTarget', 'weekStart',
+                                'nextSession', 'package'])
+          && request.resource.data.status in ['active', 'paused', 'ended']
+          && (resource.data.status != 'paused' || changed().hasOnly(['status'])))
+        ||
+        // Client: only confirms the session time / package.
+        (resource.data.clientId == me()
+          && resource.data.status == 'active'
+          && changed().hasOnly(['nextSession', 'package'])
+          && onlyConfirmChanged('nextSession')
+          && onlyConfirmChanged('package'))
+      );
+
+      allow delete: if false;
+
+      // ---------- links/{linkId}/workouts/{workoutId} ----------
+      match /workouts/{workoutId} {
+        function theLink() { return get(linkPath(linkId)).data; }
+        function isMember() {
+          return theLink().coachId == me() || theLink().clientId == me();
+        }
+        // Coach logs coached sessions; only a REMOTE client logs their own.
+        // Nobody logs on a paused/ended link.
+        function canLog() {
+          return theLink().status == 'active'
+            && (theLink().coachId == me()
+                || (theLink().clientId == me() && theLink().type == 'remote'));
+        }
+
+        allow read: if signedIn() && isMember();
+
+        allow create: if signedIn() && canLog()
+          && request.resource.data.loggedBy == me()
+          && request.resource.data.createdAt == request.time; // server clock
+
+        // Only whoever logged it, within 24 h. After "Finish", any change
+        // must set edited = true (shown as "Edited").
+        allow update: if signedIn() && canLog()
+          && resource.data.loggedBy == me()
+          && request.resource.data.loggedBy == resource.data.loggedBy
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.time < resource.data.createdAt + duration.value(24, 'h')
+          && (resource.data.get('finishedAt', null) == null
+              || request.resource.data.edited == true);
+
+        allow delete: if false;
+      }
+    }
+
+    // ---------- plans/{linkId} ----------
+    match /plans/{linkId} {
+      function theLink() { return get(linkPath(linkId)).data; }
+
+      // Coach always; client ONLY on a remote link (in-gym clients never
+      // see the full plan — the coach's business protection, SPEC §2).
+      allow read: if signedIn()
+        && (theLink().coachId == me()
+            || (theLink().clientId == me() && theLink().type == 'remote'));
+
+      allow create, update: if signedIn()
+        && theLink().coachId == me()
+        && theLink().status == 'active'
+        && request.resource.data.version is int
+        && request.resource.data.days is list;
 
       allow delete: if false;
     }

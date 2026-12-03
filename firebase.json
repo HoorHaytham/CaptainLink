@@ -1,24 +1,29 @@
 {
-    "flutter":  {
-                    "platforms":  {
-                                      "android":  {
-                                                      "default":  {
-                                                                      "projectId":  "captain-link-c95e6",
-                                                                      "appId":  "1:810214068531:android:e939e7fd96c3c17f45ee46",
-                                                                      "fileOutput":  "android/app/google-services.json"
-                                                                  }
-                                                  },
-                                      "dart":  {
-                                                   "lib/firebase_options.dart":  {
-                                                                                     "projectId":  "captain-link-c95e6",
-                                                                                     "configurations":  {
-                                                                                                            "android":  "1:810214068531:android:e939e7fd96c3c17f45ee46"
-                                                                                                        }
-                                                                                 }
-                                               }
-                                  }
-                },
-    "firestore":  {
-                      "rules":  "firestore.rules"
-                  }
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "captain-link-c95e6",
+          "appId": "1:810214068531:android:e939e7fd96c3c17f45ee46",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "captain-link-c95e6",
+          "configurations": {
+            "android": "1:810214068531:android:e939e7fd96c3c17f45ee46"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": { "port": 8080 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
 }

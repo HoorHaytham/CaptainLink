@@ -15,9 +15,14 @@ import 'firebase_options.dart';
 import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
 import 'services/auth_service.dart';
+import 'services/demo_seed.dart';
+import 'services/invite_service.dart';
+import 'services/link_service.dart';
+import 'services/plan_service.dart';
 import 'services/prefs_service.dart';
 import 'services/storage_service.dart';
 import 'services/user_service.dart';
+import 'services/workout_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +42,10 @@ Future<void> main() async {
   final users = UserService();
   final storage = StorageService();
   final auth = AuthService(users, storage);
+  final invites = InviteService();
+  final links = LinkService();
+  final plans = PlanService();
+  final workouts = WorkoutService();
 
   runApp(
     // MultiProvider (L6): puts our providers at the top of the widget
@@ -48,6 +57,11 @@ Future<void> main() async {
         Provider.value(value: users),
         Provider.value(value: storage),
         Provider.value(value: auth),
+        Provider.value(value: invites),
+        Provider.value(value: links),
+        Provider.value(value: plans),
+        Provider.value(value: workouts),
+        Provider.value(value: DemoSeed(invites, links, plans, workouts)),
         ChangeNotifierProvider(
           create: (_) => SessionProvider(
             uidChanges: auth.uidChanges(),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +7,7 @@ import '../../models/app_user.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/auth_service.dart';
+import '../../services/demo_seed.dart';
 import '../../services/storage_service.dart';
 import '../../services/user_service.dart';
 import '../../widgets/photo_picker.dart';
@@ -46,6 +48,15 @@ class ProfileScreen extends StatelessWidget {
     // We only write to Firestore. The live users/{uid} stream sends the
     // new name back to SessionProvider, and this screen rebuilds.
     await context.read<UserService>().updateName(uid, name);
+  }
+
+  Future<void> _loadDemoData(BuildContext context, AppUser user) async {
+    try {
+      final msg = await context.read<DemoSeed>().run(user);
+      if (context.mounted) showSnack(context, msg);
+    } catch (e) {
+      if (context.mounted) showSnack(context, 'Demo data failed: $e');
+    }
   }
 
   @override
@@ -120,6 +131,16 @@ class ProfileScreen extends StatelessWidget {
               onSelectionChanged: (s) => settings.setLocale(Locale(s.first)),
             ),
             const SizedBox(height: 32),
+            // kDebugMode is false in release builds, so this button is
+            // removed from the real app completely.
+            if (kDebugMode && user != null) ...[
+              FilledButton.tonalIcon(
+                onPressed: () => _loadDemoData(context, user),
+                icon: const Icon(Icons.science_outlined),
+                label: const Text('Load demo data (debug)'),
+              ),
+              const SizedBox(height: 12),
+            ],
             OutlinedButton.icon(
               onPressed: () => context.read<AuthService>().signOut(),
               icon: const Icon(Icons.logout),
