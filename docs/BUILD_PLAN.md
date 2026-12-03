@@ -43,5 +43,9 @@ Buffer: if a step slips, cut from the bottom of this list first: tiers UI → as
 - [ ] Camera/gallery + one more device capability: microphone, vibration (steps 2, 9, 7)
 - [ ] Local storage: SharedPreferences (steps 1, 5)
 - [ ] Persisted real-time two-account workflow (step 7)
+- [ ] README: install, config, testing, no secrets (step 14)
+- [ ] Short technical report: architecture, data model, APIs, AI, key decisions (step 14)
+
+Source: `docs/project_description.pdf`. Note C: "Firebase Storage … **or any other storage backend**", so Supabase Storage is allowed. Auth must be Firebase Auth; push must use FCM.
 
 Grading weights: idea/monetization 10%, UI/UX 15%, auth/backend/db 15%, Provider/navigation 15%, AI 15%, interaction/push 15%, media/device/local 10%, code quality/testing/presentation 5%.
