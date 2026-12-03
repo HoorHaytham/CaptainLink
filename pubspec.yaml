@@ -41,6 +41,8 @@ dependencies:
   intl: any
   flutter_localizations:
     sdk: flutter
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
 
 dev_dependencies:
   flutter_test:

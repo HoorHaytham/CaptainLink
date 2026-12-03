@@ -12,8 +12,6 @@
   "logIn": "Log in",
   "signUp": "Sign up",
   "welcome": "Your coach, your plan, live.",
-  "devContinueAsCoach": "Continue as coach (dev)",
-  "devContinueAsClient": "Continue as client (dev)",
   "signOut": "Sign out",
   "settings": "Settings",
   "theme": "Theme",
@@ -27,5 +25,35 @@
     "placeholders": {
       "step": { "type": "int" }
     }
-  }
+  },
+  "name": "Name",
+  "email": "Email",
+  "password": "Password",
+  "forgotPassword": "Forgot password?",
+  "noAccount": "New here? Create an account",
+  "haveAccount": "Already have an account? Log in",
+  "createAccount": "Create your account",
+  "iAmA": "I am a",
+  "roleCoach": "Coach",
+  "roleClient": "Client",
+  "errNameEmpty": "Enter your name",
+  "errEmailInvalid": "Enter a valid email",
+  "errPasswordShort": "At least 6 characters",
+  "enterEmailFirst": "Type your email above first",
+  "resetSent": "Reset link sent to {email}",
+  "@resetSent": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "authErrEmailInUse": "An account with this email already exists",
+  "authErrWrongLogin": "Wrong email or password",
+  "authErrWeakPassword": "Password is too weak",
+  "authErrNetwork": "No internet connection",
+  "authErrTooMany": "Too many tries. Wait a minute and try again",
+  "authErrGeneric": "Something went wrong. Try again",
+  "editName": "Edit name",
+  "save": "Save",
+  "cancel": "Cancel",
+  "loadingAccount": "Loading your account…"
 }

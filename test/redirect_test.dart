@@ -5,6 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 /// Checks the route guard in lib/app/redirect.dart.
 /// Run with:  flutter test test/redirect_test.dart
 void main() {
+  test('while loading, everyone waits on the splash screen', () {
+    expect(
+      appRedirect(role: null, location: coachHome, loading: true),
+      splashPath,
+    );
+    expect(
+      appRedirect(role: null, location: splashPath, loading: true),
+      isNull,
+    );
+  });
+  test('after loading, splash sends you on', () {
+    expect(appRedirect(role: null, location: splashPath), loginPath);
+    expect(appRedirect(role: UserRole.coach, location: splashPath), coachHome);
+  });
+
   group('signed out', () {
     test('can open login and sign up', () {
       expect(appRedirect(role: null, location: loginPath), isNull);

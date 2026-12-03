@@ -9,9 +9,11 @@ import 'app/l10n/gen/app_localizations.dart';
 import 'app/router.dart';
 import 'app/theme.dart';
 import 'firebase_options.dart';
-import 'providers/dev_session_provider.dart';
+import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
+import 'services/auth_service.dart';
 import 'services/prefs_service.dart';
+import 'services/user_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +22,8 @@ Future<void> main() async {
   // directly in the right theme/language (no flash).
   final prefs = await PrefsService.load();
   _registerFontLicenses();
+  final users = UserService();
+  final auth = AuthService(users);
 
   runApp(
     // MultiProvider (L6): puts our providers at the top of the widget
@@ -27,7 +31,15 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
-        ChangeNotifierProvider(create: (_) => DevSessionProvider()),
+        // Plain Provider: services don't change, screens just call them.
+        Provider.value(value: users),
+        Provider.value(value: auth),
+        ChangeNotifierProvider(
+          create: (_) => SessionProvider(
+            uidChanges: auth.uidChanges(),
+            watchUser: users.watch,
+          ),
+        ),
       ],
       child: const CaptainLinkApp(),
     ),
@@ -44,9 +56,7 @@ class CaptainLinkApp extends StatefulWidget {
 class _CaptainLinkAppState extends State<CaptainLinkApp> {
   // Created once. Rebuilding the app (e.g. theme change) must not
   // create a new router, or navigation history would reset.
-  late final GoRouter _router = createRouter(
-    context.read<DevSessionProvider>(),
-  );
+  late final GoRouter _router = createRouter(context.read<SessionProvider>());
 
   @override
   Widget build(BuildContext context) {

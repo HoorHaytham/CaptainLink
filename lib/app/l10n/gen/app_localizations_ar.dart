@@ -46,12 +46,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get welcome => 'الكوتش بتاعك وخطتك، لايف.';
 
   @override
-  String get devContinueAsCoach => 'ادخل ككوتش (تجربة)';
-
-  @override
-  String get devContinueAsClient => 'ادخل كعميل (تجربة)';
-
-  @override
   String get signOut => 'تسجيل الخروج';
 
   @override
@@ -76,4 +70,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String comingSoon(int step) {
     return 'جاية في الخطوة $step';
   }
+
+  @override
+  String get name => 'الاسم';
+
+  @override
+  String get email => 'الإيميل';
+
+  @override
+  String get password => 'كلمة السر';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة السر؟';
+
+  @override
+  String get noAccount => 'جديد هنا؟ اعمل حساب';
+
+  @override
+  String get haveAccount => 'عندك حساب؟ سجّل دخول';
+
+  @override
+  String get createAccount => 'اعمل حسابك';
+
+  @override
+  String get iAmA => 'أنا';
+
+  @override
+  String get roleCoach => 'كوتش';
+
+  @override
+  String get roleClient => 'عميل';
+
+  @override
+  String get errNameEmpty => 'اكتب اسمك';
+
+  @override
+  String get errEmailInvalid => 'اكتب إيميل صحيح';
+
+  @override
+  String get errPasswordShort => '٦ حروف على الأقل';
+
+  @override
+  String get enterEmailFirst => 'اكتب الإيميل فوق الأول';
+
+  @override
+  String resetSent(String email) {
+    return 'بعتنا لينك تغيير كلمة السر على $email';
+  }
+
+  @override
+  String get authErrEmailInUse => 'فيه حساب بالإيميل ده بالفعل';
+
+  @override
+  String get authErrWrongLogin => 'الإيميل أو كلمة السر غلط';
+
+  @override
+  String get authErrWeakPassword => 'كلمة السر ضعيفة';
+
+  @override
+  String get authErrNetwork => 'مفيش إنترنت';
+
+  @override
+  String get authErrTooMany => 'محاولات كتير. استنى دقيقة وجرب تاني';
+
+  @override
+  String get authErrGeneric => 'حصلت مشكلة. جرب تاني';
+
+  @override
+  String get editName => 'تعديل الاسم';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get loadingAccount => 'بنحمّل حسابك…';
 }

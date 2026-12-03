@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../providers/dev_session_provider.dart';
+import '../providers/session_provider.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/auth/sign_up_screen.dart';
+import '../screens/auth/splash_screen.dart';
 import '../screens/client/client_home_screen.dart';
 import '../screens/shared/profile_screen.dart';
 import '../widgets/floating_nav_bar.dart';
@@ -16,21 +18,19 @@ import 'redirect.dart';
 /// - `refreshListenable` re-runs it whenever the session changes, so
 ///   signing in/out moves the user automatically.
 /// - StatefulShellRoute = the bottom bar; each tab keeps its own history.
-GoRouter createRouter(DevSessionProvider session) {
+GoRouter createRouter(SessionProvider session) {
   return GoRouter(
-    initialLocation: loginPath,
+    initialLocation: splashPath,
     refreshListenable: session,
-    redirect: (context, state) =>
-        appRedirect(role: session.role, location: state.matchedLocation),
+    redirect: (context, state) => appRedirect(
+      role: session.role,
+      loading: session.loading,
+      location: state.matchedLocation,
+    ),
     routes: [
+      GoRoute(path: splashPath, builder: (_, _) => const SplashScreen()),
       GoRoute(path: loginPath, builder: (_, _) => const LoginScreen()),
-      GoRoute(
-        path: signUpPath,
-        builder: (context, _) => PlaceholderScreen(
-          title: AppLocalizations.of(context).signUp,
-          step: 2,
-        ),
-      ),
+      GoRoute(path: signUpPath, builder: (_, _) => const SignUpScreen()),
 
       // Coach: Clients · Library · Chat · Profile
       StatefulShellRoute.indexedStack(

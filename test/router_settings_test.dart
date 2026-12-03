@@ -1,31 +1,56 @@
+import 'dart:async';
+
 import 'package:captain_link/main.dart';
+import 'package:captain_link/models/app_user.dart';
 import 'package:captain_link/models/user_role.dart';
-import 'package:captain_link/providers/dev_session_provider.dart';
+import 'package:captain_link/providers/session_provider.dart';
 import 'package:captain_link/providers/settings_provider.dart';
+import 'package:captain_link/services/auth_service.dart';
 import 'package:captain_link/services/prefs_service.dart';
+import 'package:captain_link/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Changing theme or language must NOT move the user to another page.
+/// Firebase is replaced by two fake streams we control.
 void main() {
   testWidgets('settings change keeps the current page', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await PrefsService.load();
     final settings = SettingsProvider(prefs);
-    final session = DevSessionProvider();
+    final uid = StreamController<String?>();
+    final userDoc = StreamController<AppUser?>();
+    final session = SessionProvider(
+      uidChanges: uid.stream,
+      watchUser: (_) => userDoc.stream,
+    );
+    final users = UserService();
 
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: settings),
+          Provider.value(value: users),
+          Provider.value(value: AuthService(users)),
           ChangeNotifierProvider.value(value: session),
         ],
         child: const CaptainLinkApp(),
       ),
     );
-    session.signInAs(UserRole.coach);
+
+    // "Sign in" a coach through the fake streams.
+    uid.add('u1');
+    await tester.pump();
+    userDoc.add(
+      const AppUser(
+        uid: 'u1',
+        name: 'Sam',
+        email: 's@x.co',
+        role: UserRole.coach,
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Clients'), findsWidgets);
 
@@ -33,6 +58,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Sam'), findsOneWidget);
 
     // Switch to Arabic: still on Settings, now in Arabic.
     settings.setLocale(const Locale('ar'));

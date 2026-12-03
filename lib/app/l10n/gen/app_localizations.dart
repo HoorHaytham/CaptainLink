@@ -170,18 +170,6 @@ abstract class AppLocalizations {
   /// **'Your coach, your plan, live.'**
   String get welcome;
 
-  /// No description provided for @devContinueAsCoach.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue as coach (dev)'**
-  String get devContinueAsCoach;
-
-  /// No description provided for @devContinueAsClient.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue as client (dev)'**
-  String get devContinueAsClient;
-
   /// No description provided for @signOut.
   ///
   /// In en, this message translates to:
@@ -229,6 +217,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coming in step {step}'**
   String comingSoon(int step);
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Create an account'**
+  String get noAccount;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Log in'**
+  String get haveAccount;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get createAccount;
+
+  /// No description provided for @iAmA.
+  ///
+  /// In en, this message translates to:
+  /// **'I am a'**
+  String get iAmA;
+
+  /// No description provided for @roleCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach'**
+  String get roleCoach;
+
+  /// No description provided for @roleClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get roleClient;
+
+  /// No description provided for @errNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get errNameEmpty;
+
+  /// No description provided for @errEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get errEmailInvalid;
+
+  /// No description provided for @errPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters'**
+  String get errPasswordShort;
+
+  /// No description provided for @enterEmailFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your email above first'**
+  String get enterEmailFirst;
+
+  /// No description provided for @resetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link sent to {email}'**
+  String resetSent(String email);
+
+  /// No description provided for @authErrEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists'**
+  String get authErrEmailInUse;
+
+  /// No description provided for @authErrWrongLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password'**
+  String get authErrWrongLogin;
+
+  /// No description provided for @authErrWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too weak'**
+  String get authErrWeakPassword;
+
+  /// No description provided for @authErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get authErrNetwork;
+
+  /// No description provided for @authErrTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a minute and try again'**
+  String get authErrTooMany;
+
+  /// No description provided for @authErrGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again'**
+  String get authErrGeneric;
+
+  /// No description provided for @editName.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name'**
+  String get editName;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @loadingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your account…'**
+  String get loadingAccount;
 }
 
 class _AppLocalizationsDelegate
