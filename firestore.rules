@@ -26,6 +26,11 @@ service cloud.firestore {
     function changed() {
       return request.resource.data.diff(resource.data).affectedKeys();
     }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    // Max ACTIVE clients per coach tier (SPEC §7). No tier field = free.
+    function tierLimit(tier) {
+      return {'free': 3, 'pro': 15, 'studio': 40, 'unlimited': 1000000}.get(tier, 3);
+    }
 
     // ---------- users/{uid} ----------
     match /users/{uid} {
@@ -35,14 +40,29 @@ service cloud.firestore {
         || (signedIn() && (linked(me(), uid) || linked(uid, me())));
 
       // On sign-up the role must be exactly 'coach' or 'client'.
+      // Everyone starts on the free tier with 0 active clients.
       allow create: if isMe(uid)
         && request.resource.data.role in ['coach', 'client']
         && request.resource.data.name is string
-        && request.resource.data.name.size() > 0;
+        && request.resource.data.name.size() > 0
+        && request.resource.data.get('tier', 'free') == 'free'
+        && request.resource.data.get('activeClientCount', 0) == 0;
 
-      // Name/photo may change, the role NEVER (a client can't become a coach).
-      allow update: if isMe(uid)
-        && request.resource.data.role == resource.data.role;
+      allow update: if signedIn() && (
+        // You edit your own profile: name, photo, language, push tokens.
+        // Never the role (a client can't become a coach), the tier or
+        // the client counter (a coach can't reset it to dodge the limit).
+        (isMe(uid) && changed().hasOnly(['name', 'photoUrl', 'lang', 'fcmTokens']))
+        ||
+        // A client joining a coach adds exactly +1 to the coach's counter,
+        // in the same batch that creates their link (new link only).
+        (myRole() == 'client'
+          && changed().hasOnly(['activeClientCount'])
+          && request.resource.data.activeClientCount
+               == resource.data.get('activeClientCount', 0) + 1
+          && !exists(linkPath(uid + '_' + me()))
+          && existsAfter(linkPath(uid + '_' + me())))
+      );
 
       allow delete: if false;
     }
@@ -99,6 +119,7 @@ service cloud.firestore {
         && inv.weekStart == d.weekStart
         && (inv.email == null || inv.email == myEmail());
     }
+    function coachCount(u) { return u.get('activeClientCount', 0); }
     // Client may only flip the "confirmed" flag inside a map field.
     function onlyConfirmChanged(field) {
       return request.resource.data.get(field, {})
@@ -121,7 +142,15 @@ service cloud.firestore {
              'weeklyTarget', 'weekStart', 'createdAt'])
         && matchesInvite(get(invitePath(request.resource.data.inviteId)).data,
                          request.resource.data)
-        && getAfter(invitePath(request.resource.data.inviteId)).data.status == 'accepted';
+        && getAfter(invitePath(request.resource.data.inviteId)).data.status == 'accepted'
+        // Tier limit (SPEC §7): the coach must have room, and the same
+        // batch must add +1 to their counter. get() = before the batch,
+        // getAfter() = after it. Firestore applies batches one at a time,
+        // so two clients joining at once can't both take the last seat.
+        && coachCount(get(userPath(request.resource.data.coachId)).data)
+             < tierLimit(get(userPath(request.resource.data.coachId)).data.get('tier', 'free'))
+        && coachCount(getAfter(userPath(request.resource.data.coachId)).data)
+             == coachCount(get(userPath(request.resource.data.coachId)).data) + 1;
 
       allow update: if signedIn() && (
         // Coach: settings, schedule, package, status. Never who's in it.

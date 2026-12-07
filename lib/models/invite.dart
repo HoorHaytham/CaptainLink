@@ -30,6 +30,18 @@ class Invite {
   final InviteStatus status;
   final DateTime? createdAt;
 
+  // What the QR code contains. The prefix lets the scanner tell our
+  // codes apart from any other QR code (a menu, a website…).
+  static const _qrPrefix = 'captainlink:invite:';
+  static String qrData(String inviteId) => '$_qrPrefix$inviteId';
+
+  /// The invite id inside a scanned QR, or null if it isn't ours.
+  static String? idFromQr(String? raw) {
+    if (raw == null || !raw.startsWith(_qrPrefix)) return null;
+    final id = raw.substring(_qrPrefix.length);
+    return id.isEmpty ? null : id;
+  }
+
   factory Invite.fromMap(String id, Map<String, dynamic> m) => Invite(
     id: id,
     coachId: m['coachId'] as String,

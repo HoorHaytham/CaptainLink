@@ -2,10 +2,14 @@ import 'dart:async';
 
 import 'package:captain_link/main.dart';
 import 'package:captain_link/models/app_user.dart';
+import 'package:captain_link/models/invite.dart';
+import 'package:captain_link/models/link.dart';
 import 'package:captain_link/models/user_role.dart';
 import 'package:captain_link/providers/session_provider.dart';
 import 'package:captain_link/providers/settings_provider.dart';
 import 'package:captain_link/services/auth_service.dart';
+import 'package:captain_link/services/invite_service.dart';
+import 'package:captain_link/services/link_service.dart';
 import 'package:captain_link/services/prefs_service.dart';
 import 'package:captain_link/services/storage_service.dart';
 import 'package:captain_link/services/user_service.dart';
@@ -13,6 +17,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// The Clients screen reads these; in tests they just return "no data".
+class _NoLinks extends LinkService {
+  @override
+  Stream<List<Link>> watchForCoach(String coachId) => Stream.value(const []);
+}
+
+class _NoInvites extends InviteService {
+  @override
+  Stream<List<Invite>> watchOpenForCoach(String coachId) =>
+      Stream.value(const []);
+}
 
 /// Changing theme or language must NOT move the user to another page.
 /// Firebase is replaced by two fake streams we control.
@@ -35,6 +51,8 @@ void main() {
           ChangeNotifierProvider.value(value: settings),
           Provider.value(value: users),
           Provider.value(value: AuthService(users, StorageService())),
+          Provider<LinkService>.value(value: _NoLinks()),
+          Provider<InviteService>.value(value: _NoInvites()),
           ChangeNotifierProvider.value(value: session),
         ],
         child: const CaptainLinkApp(),

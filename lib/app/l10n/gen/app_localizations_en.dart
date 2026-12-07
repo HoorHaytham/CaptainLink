@@ -162,4 +162,220 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoUploadFailed => 'Couldn\'t upload the photo. Try again';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get addClient => 'Add client';
+
+  @override
+  String get clientType => 'Client type';
+
+  @override
+  String get typeInGym => 'In-gym';
+
+  @override
+  String get typeRemote => 'Remote';
+
+  @override
+  String get typeInGymHint => 'You run the sessions. They don\'t see the plan.';
+
+  @override
+  String get typeRemoteHint => 'They get the full plan and log workouts alone.';
+
+  @override
+  String get weeklyTarget => 'Sessions per week';
+
+  @override
+  String get weekStartsOn => 'Week starts on';
+
+  @override
+  String get inviteHow => 'How to invite';
+
+  @override
+  String get inviteByQr => 'QR code';
+
+  @override
+  String get inviteByEmail => 'Email';
+
+  @override
+  String get clientEmail => 'Client\'s email';
+
+  @override
+  String get createInvite => 'Create invite';
+
+  @override
+  String inviteSentTo(String email) {
+    return 'Invite sent to $email. They\'ll see it when they log in.';
+  }
+
+  @override
+  String get scanToJoin => 'Ask your client to scan this in CaptainLink';
+
+  @override
+  String get pendingInvites => 'Pending invites';
+
+  @override
+  String get qrInvite => 'QR invite';
+
+  @override
+  String get cancelInvite => 'Cancel invite';
+
+  @override
+  String clientCount(int count, int max, String tier) {
+    return '$count of $max clients · $tier';
+  }
+
+  @override
+  String clientCountUnlimited(int count, String tier) {
+    return '$count clients · $tier';
+  }
+
+  @override
+  String get limitReachedTitle => 'Client limit reached';
+
+  @override
+  String limitReachedBody(String tier, int max) {
+    return 'Your $tier plan allows $max active clients. Pause a client or upgrade to add more.';
+  }
+
+  @override
+  String get noClientsYet =>
+      'No clients yet. Tap \"Add client\" to invite your first one.';
+
+  @override
+  String get noClientsInFilter => 'No clients here.';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterBehind => 'Behind';
+
+  @override
+  String weekProgress(int done, int target) {
+    return '$done/$target this week';
+  }
+
+  @override
+  String get noSessionSet => 'No session set';
+
+  @override
+  String nextSession(String when) {
+    return 'Next: $when';
+  }
+
+  @override
+  String lastWorkout(String when) {
+    return 'Last workout: $when';
+  }
+
+  @override
+  String get noWorkoutsYet => 'No workouts yet';
+
+  @override
+  String daysAgo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days ago',
+      one: 'yesterday',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tabOverview => 'Overview';
+
+  @override
+  String get tabHistory => 'History';
+
+  @override
+  String get tabAssessments => 'Assessments';
+
+  @override
+  String get tabPackage => 'Package';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String planVersion(int v) {
+    return 'Version $v';
+  }
+
+  @override
+  String get noPlanYet => 'No plan yet';
+
+  @override
+  String get edited => 'Edited';
+
+  @override
+  String setsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sets',
+      one: '1 set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get packageRemoteNote => 'Packages are for in-gym clients.';
+
+  @override
+  String get noPackageYet => 'No package yet';
+
+  @override
+  String packageLeft(int left, int total) {
+    return '$left of $total sessions left';
+  }
+
+  @override
+  String get invitesForYou => 'Invites for you';
+
+  @override
+  String inviteFrom(String coach) {
+    return '$coach invited you';
+  }
+
+  @override
+  String inviteDetails(String type, int target) {
+    return '$type · $target sessions a week';
+  }
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get scanCoachQr => 'Scan your coach\'s QR';
+
+  @override
+  String get pointCamera => 'Point the camera at your coach\'s QR code';
+
+  @override
+  String joinCoachTitle(String coach) {
+    return 'Join $coach?';
+  }
+
+  @override
+  String joined(String coach) {
+    return 'You\'re now linked with $coach';
+  }
+
+  @override
+  String get joinFailed =>
+      'Couldn\'t join. The invite may be used already, or your coach is full.';
+
+  @override
+  String get notAnInvite => 'That QR code isn\'t a CaptainLink invite';
+
+  @override
+  String get inviteGone => 'This invite was used or cancelled';
+
+  @override
+  String get myCoach => 'Your coach';
 }

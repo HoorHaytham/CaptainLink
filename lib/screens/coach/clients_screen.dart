@@ -1,0 +1,362 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../app/l10n/gen/app_localizations.dart';
+import '../../app/redirect.dart';
+import '../../app/theme.dart';
+import '../../models/app_user.dart';
+import '../../models/invite.dart';
+import '../../models/link.dart';
+import '../../models/week.dart';
+import '../../models/workout.dart';
+import '../../providers/session_provider.dart';
+import '../../services/invite_service.dart';
+import '../../services/link_service.dart';
+import '../../services/user_service.dart';
+import '../../services/workout_service.dart';
+import '../../widgets/format.dart';
+import '../../widgets/invite_qr_dialog.dart';
+import '../../widgets/progress_ring.dart';
+import '../../widgets/user_avatar.dart';
+import 'add_client_sheet.dart';
+
+enum _Filter { all, inGym, remote, behind }
+
+/// Coach home: client list (SPEC §5).
+///
+/// StreamProvider (L6/L8): turns the live Firestore query of my links
+/// into a value that widgets below can `watch`. When a client accepts
+/// an invite on their phone, the new link arrives here by itself.
+class ClientsScreen extends StatelessWidget {
+  const ClientsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final me = context.watch<SessionProvider>().user;
+    if (me == null) return const SizedBox.shrink();
+    return StreamProvider<List<Link>?>(
+      // initialData null = "still loading" (different from an empty list).
+      initialData: null,
+      create: (ctx) => ctx.read<LinkService>().watchForCoach(me.uid),
+      child: _ClientsView(me: me),
+    );
+  }
+}
+
+class _ClientsView extends StatefulWidget {
+  const _ClientsView({required this.me});
+
+  final AppUser me;
+
+  @override
+  State<_ClientsView> createState() => _ClientsViewState();
+}
+
+class _ClientsViewState extends State<_ClientsView> {
+  _Filter _filter = _Filter.all;
+
+  void _onAdd() {
+    final me = widget.me;
+    if (me.canAddClient) {
+      showAddClientSheet(context, me);
+      return;
+    }
+    // At the limit: say so here, before the client even tries.
+    // (The real check is on the server, in the accept rules.)
+    final l10n = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.limitReachedTitle),
+        content: Text(
+          l10n.limitReachedBody(tierName(me.tier), me.tier.maxClients ?? 0),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.ok)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final me = widget.me;
+    final links = context.watch<List<Link>?>();
+
+    // Ended links leave the list; paused ones stay (read-only, SPEC §7).
+    final shown = (links ?? [])
+        .where((l) => l.status != LinkStatus.ended)
+        .where(
+          (l) => switch (_filter) {
+            _Filter.inGym => l.type == LinkType.inGym,
+            _Filter.remote => l.type == LinkType.remote,
+            _ => true, // "behind" is decided per row (needs its workouts)
+          },
+        )
+        .toList();
+
+    final max = me.tier.maxClients;
+    final count = max == null
+        ? l10n.clientCountUnlimited(me.activeClientCount, tierName(me.tier))
+        : l10n.clientCount(me.activeClientCount, max, tierName(me.tier));
+
+    return Scaffold(
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 88), // above the nav bar
+        child: FloatingActionButton.extended(
+          onPressed: _onAdd,
+          icon: const Icon(Icons.person_add_alt_1),
+          label: Text(l10n.addClient),
+        ),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 180),
+          children: [
+            Text(l10n.tabClients, style: text.headlineMedium),
+            const SizedBox(height: 4),
+            Text(count, style: text.bodyMedium),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final f in _Filter.values)
+                  ChoiceChip(
+                    label: Text(switch (f) {
+                      _Filter.all => l10n.filterAll,
+                      _Filter.inGym => l10n.typeInGym,
+                      _Filter.remote => l10n.typeRemote,
+                      _Filter.behind => l10n.filterBehind,
+                    }),
+                    selected: _filter == f,
+                    onSelected: (_) => setState(() => _filter = f),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _PendingInvites(coachId: me.uid),
+            if (links == null)
+              const Padding(
+                padding: EdgeInsets.all(32),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (links.isEmpty)
+              _Empty(l10n.noClientsYet)
+            else if (shown.isEmpty)
+              _Empty(l10n.noClientsInFilter)
+            else
+              for (final link in shown)
+                // A key per link: if the list order changes, each row
+                // keeps its own streams instead of swapping them.
+                _ClientRow(
+                  key: ValueKey(link.id),
+                  link: link,
+                  onlyBehind: _filter == _Filter.behind,
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 32),
+    child: Text(
+      message,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodyLarge,
+    ),
+  );
+}
+
+/// Open invites, with "show QR" and "cancel". Hidden when there are none.
+class _PendingInvites extends StatelessWidget {
+  const _PendingInvites({required this.coachId});
+
+  final String coachId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final invites = context.read<InviteService>();
+    return StreamBuilder<List<Invite>>(
+      stream: invites.watchOpenForCoach(coachId),
+      builder: (context, snap) {
+        final list = snap.data ?? [];
+        if (list.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 0),
+                  child: Text(
+                    l10n.pendingInvites,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                for (final inv in list)
+                  ListTile(
+                    leading: Icon(
+                      inv.email == null ? Icons.qr_code_2 : Icons.mail_outline,
+                    ),
+                    title: Text(inv.email ?? l10n.qrInvite),
+                    subtitle: Text(
+                      l10n.inviteDetails(
+                        linkTypeName(l10n, inv.type),
+                        inv.weeklyTarget,
+                      ),
+                    ),
+                    onTap: inv.email == null
+                        ? () => showInviteQr(context, inv.id)
+                        : null,
+                    trailing: IconButton(
+                      tooltip: l10n.cancelInvite,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => invites.cancel(inv.id),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// One client: photo, name, type, weekly ring, and
+/// in-gym → next session time / remote → last workout (SPEC §5).
+class _ClientRow extends StatefulWidget {
+  const _ClientRow({super.key, required this.link, required this.onlyBehind});
+
+  final Link link;
+  final bool onlyBehind;
+
+  @override
+  State<_ClientRow> createState() => _ClientRowState();
+}
+
+class _ClientRowState extends State<_ClientRow> {
+  // Streams are made ONCE here, not in build(): build runs often, and a
+  // new stream each time would re-subscribe to Firestore every rebuild.
+  late final Stream<AppUser?> _client;
+  late final Stream<List<Workout>> _thisWeek;
+  late final Stream<List<Workout>> _last;
+
+  @override
+  void initState() {
+    super.initState();
+    final l = widget.link;
+    _client = context.read<UserService>().watch(l.clientId);
+    final workouts = context.read<WorkoutService>();
+    _thisWeek = workouts.watchSince(
+      l.id,
+      Week.startOf(DateTime.now(), l.weekStart),
+    );
+    _last = workouts.watch(l.id, limit: 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = Theme.of(context).extension<AppColors>()!;
+    final link = widget.link;
+
+    return StreamBuilder<List<Workout>>(
+      stream: _thisWeek,
+      builder: (context, weekSnap) {
+        final done = weekSnap.data?.length ?? 0;
+        final behind = Week.isBehind(
+          done: done,
+          target: link.weeklyTarget,
+          now: DateTime.now(),
+          weekStart: link.weekStart,
+        );
+        if (widget.onlyBehind && !behind) return const SizedBox.shrink();
+
+        return Opacity(
+          opacity: link.isActive ? 1 : 0.5, // paused = greyed out
+          child: Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => context.go('$coachHome/${link.id}'),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    StreamBuilder<AppUser?>(
+                      stream: _client,
+                      builder: (context, s) => UserAvatar(
+                        name: s.data?.name ?? '',
+                        photoUrl: s.data?.photoUrl,
+                        radius: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          StreamBuilder<AppUser?>(
+                            stream: _client,
+                            builder: (context, s) => Text(
+                              s.data?.name ?? '…',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            linkTypeName(l10n, link.type),
+                            style: TextStyle(color: c.muted),
+                          ),
+                          const SizedBox(height: 2),
+                          if (link.type == LinkType.inGym)
+                            Text(
+                              link.nextSessionAt == null
+                                  ? l10n.noSessionSet
+                                  : l10n.nextSession(
+                                      sessionTime(context, link.nextSessionAt!),
+                                    ),
+                            )
+                          else
+                            StreamBuilder<List<Workout>>(
+                              stream: _last,
+                              builder: (context, s) {
+                                final last = s.data?.firstOrNull;
+                                return Text(
+                                  last == null
+                                      ? l10n.noWorkoutsYet
+                                      : l10n.lastWorkout(
+                                          daysAgo(context, last.date),
+                                        ),
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                    ProgressRing(done: done, target: link.weeklyTarget),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

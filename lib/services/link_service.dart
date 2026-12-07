@@ -11,8 +11,20 @@ class LinkService {
   Stream<List<Link>> watchForCoach(String coachId) =>
       _links.where('coachId', isEqualTo: coachId).snapshots().map(_toList);
 
-  Stream<List<Link>> watchForClient(String clientId) =>
-      _links.where('clientId', isEqualTo: clientId).snapshots().map(_toList);
+  /// Only links the SERVER has saved. Right after Accept, Firestore shows
+  /// the new link from the local cache first ("pending write"). If the
+  /// coach card opened the coach's profile then, the rules would still
+  /// say "not linked" and kill that listener. includeMetadataChanges
+  /// gives us a second event when the write is confirmed.
+  Stream<List<Link>> watchForClient(String clientId) => _links
+      .where('clientId', isEqualTo: clientId)
+      .snapshots(includeMetadataChanges: true)
+      .map(
+        (q) => [
+          for (final d in q.docs)
+            if (!d.metadata.hasPendingWrites) Link.fromMap(d.id, d.data()),
+        ],
+      );
 
   Stream<Link?> watch(String linkId) => _links
       .doc(linkId)

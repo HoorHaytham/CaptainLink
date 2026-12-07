@@ -18,7 +18,7 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 | 1 | App shell: folders, theme (light/dark, fonts), EN/AR localization + RTL, go_router with placeholder screens, Provider wiring | L1, L2, L4, L5, L6 | Nov 29 | [x] Dec 3 |
 | 2 | Auth: sign up (role + profile photo from camera/gallery → Storage), log in, Google sign-in, log out, protected routes by role | L7, L8, L9 | Nov 30 | [x] Dec 3 (Google sign-in deferred: it is on the buffer cut list) |
 | 3 | Models + Firestore services + first security rules; seed demo data | L6, L8 | Dec 1 | [x] Dec 7 (invites by QR or email decided Dec 3) |
-| 4 | Coach: invite/link a client (tier limit transaction), client list, client page with tabs | L3, L5, L8 | Dec 2–3 | [ ] |
+| 4 | Coach: invite/link a client (tier limit transaction), client list, client page with tabs | L3, L5, L8 | Dec 2–3 | [x] Dec 7 (limit = batch + rules check instead of a transaction; QR scan + email invites) |
 | 5 | Exercise library: REST API + JSON parsing + cache in SharedPreferences; custom exercises | L6, L7 | Dec 3 | [ ] |
 | 6 | Plan builder: days (name, add, delete), exercises (type, sets, reps, rest, superset), save with version | L2, L3, L6 | Dec 4–5 | [ ] |
 | 7 | **Live session (core workflow):** coach logs sets → client sees live (StreamProvider); rest timer; week ticking; level up; 24 h edit lock | L4, L6, L8 | Dec 6–7 | [ ] |
@@ -40,7 +40,7 @@ Buffer: if a step slips, cut from the bottom of this list first: tiers UI → as
 - [x] Protected routes (step 2)
 - [ ] FCM; tap opens related screen (step 10)
 - [ ] One AI feature (step 11)
-- [ ] Camera/gallery + one more device capability: microphone, vibration (steps 2, 9, 7)
+- [ ] Camera/gallery + one more device capability: microphone, vibration (steps 2, 9, 7) — QR scanning (camera) added in step 4
 - [ ] Local storage: SharedPreferences (steps 1, 5)
 - [ ] Persisted real-time two-account workflow (step 7)
 - [ ] README: install, config, testing, no secrets (step 14)

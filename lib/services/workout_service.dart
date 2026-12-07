@@ -21,6 +21,18 @@ class WorkoutService {
         ],
       );
 
+  /// Workouts from [from] onwards (e.g. this week), live. Used for the
+  /// weekly progress ring and the week calendar.
+  Stream<List<Workout>> watchSince(String linkId, DateTime from) => _col(linkId)
+      .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+      .orderBy('date')
+      .snapshots()
+      .map(
+        (q) => [
+          for (final d in q.docs) Workout.fromMap(d.id, linkId, d.data()),
+        ],
+      );
+
   /// Saves a workout and returns its id. `createdAt` comes from the
   /// server clock, so nobody can fake it to dodge the 24 h edit limit.
   Future<String> create(Workout w) async {

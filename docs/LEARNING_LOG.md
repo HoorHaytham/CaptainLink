@@ -29,3 +29,10 @@ One short entry per build step: what we built, the concepts, what to be able to 
 - Accepting an invite is a **batch** (link + invite change together); saving a plan is a **transaction** (read version → write version + 1) so two saves can't share a number.
 - Rules: invites only visible to the coach or the invited email; a client can create a link only from a matching open invite (`getAfter`); in-gym clients can't read plans; workouts only by the logger, editable < 24 h. 15 emulator tests (`test_rules/`) prove allowed + denied cases.
 - Verified live with two accounts: coach invite → client accepts → coach seeds plan v1 + 3 workouts, all through the app (rules applied, no admin keys).
+
+## Step 4: Invite + client list + client page (Dec 7)
+- Coach home uses a **StreamProvider** over `links where coachId == me`: when a client accepts on their phone, the new row appears by itself.
+- Invites: a bottom sheet (type, weekly target, week start), then a **QR** (`captainlink:invite:<id>`, scanned with mobile_scanner) or an **email** invite. No phone numbers anywhere.
+- Tier limit: accept = one **batch** (link + invite + coach `activeClientCount +1`), and the **rules** reject it if the coach is at the limit (`get` before, `getAfter` after). Not a transaction, because a client may not read an unlinked coach's doc, but the rules can.
+- Week maths: `(weekday - weekStart) % 7` gives the day in the week; "behind" = done < target × days passed / 7.
+- Bugs fixed: sheet under the nav bar (`useRootNavigator`), QR in a dialog needs a fixed size (no intrinsic size), and a new link shows first from the local cache, so the client now waits for the server copy before reading the coach profile (otherwise the rules said "not linked" yet and killed that listener).

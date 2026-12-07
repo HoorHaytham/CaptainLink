@@ -6,6 +6,9 @@ import '../screens/auth/login_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
 import '../screens/auth/splash_screen.dart';
 import '../screens/client/client_home_screen.dart';
+import '../screens/client/scan_invite_screen.dart';
+import '../screens/coach/client_page_screen.dart';
+import '../screens/coach/clients_screen.dart';
 import '../screens/shared/profile_screen.dart';
 import '../widgets/floating_nav_bar.dart';
 import '../widgets/placeholder_screen.dart';
@@ -44,7 +47,24 @@ GoRouter createRouter(SessionProvider session) {
           ],
         ),
         branches: [
-          _branch(coachHome, (l10n) => l10n.tabClients, 4),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: coachHome,
+                builder: (_, _) => const ClientsScreen(),
+                routes: [
+                  // /coach/clients/{linkId}: one client's page.
+                  // pathParameters = the {linkId} part of the URL.
+                  GoRoute(
+                    path: ':linkId',
+                    builder: (_, state) => ClientPageScreen(
+                      linkId: state.pathParameters['linkId']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
           _branch('/coach/library', (l10n) => l10n.tabLibrary, 5),
           _branch('/coach/chat', (l10n) => l10n.tabChat, 9),
           StatefulShellBranch(
@@ -82,6 +102,11 @@ GoRouter createRouter(SessionProvider session) {
                   GoRoute(
                     path: 'profile',
                     builder: (_, _) => const ProfileScreen(),
+                  ),
+                  // /client/home/scan: camera to scan the coach's QR
+                  GoRoute(
+                    path: 'scan',
+                    builder: (_, _) => const ScanInviteScreen(),
                   ),
                 ],
               ),

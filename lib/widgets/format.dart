@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../app/l10n/gen/app_localizations.dart';
+import '../models/link.dart';
+import '../models/tier.dart';
+
+/// Small helpers that turn data into text in the current language.
+/// intl's DateFormat uses the app's locale, so Arabic gets Arabic names.
+
+String _locale(BuildContext context) =>
+    Localizations.localeOf(context).toLanguageTag();
+
+/// 6 → "Saturday" / "السبت". Any date with that weekday works, so we
+/// use the week of Jan 1 2024 (a Monday).
+String weekdayName(BuildContext context, int weekday, {bool short = false}) {
+  final date = DateTime(2024, 1, weekday); // 1 = Mon … 7 = Sun
+  return (short
+          ? DateFormat.E(_locale(context))
+          : DateFormat.EEEE(_locale(context)))
+      .format(date);
+}
+
+/// "Tue, Dec 8 · 6:30 PM"
+String sessionTime(BuildContext context, DateTime t) {
+  final l = _locale(context);
+  return '${DateFormat.MMMEd(l).format(t)} · ${DateFormat.jm(l).format(t)}';
+}
+
+String shortDate(BuildContext context, DateTime t) =>
+    DateFormat.MMMEd(_locale(context)).format(t);
+
+/// "today" / "yesterday" / "3 days ago"
+String daysAgo(BuildContext context, DateTime t) {
+  final now = DateTime.now();
+  final days = DateTime(
+    now.year,
+    now.month,
+    now.day,
+  ).difference(DateTime(t.year, t.month, t.day)).inDays;
+  return AppLocalizations.of(context).daysAgo(days < 0 ? 0 : days);
+}
+
+String linkTypeName(AppLocalizations l10n, LinkType type) =>
+    type == LinkType.inGym ? l10n.typeInGym : l10n.typeRemote;
+
+/// Tier names stay in English (they're product names, like "Pro").
+String tierName(Tier t) => switch (t) {
+  Tier.free => 'Free',
+  Tier.pro => 'Pro',
+  Tier.studio => 'Studio',
+  Tier.unlimited => 'Unlimited',
+};

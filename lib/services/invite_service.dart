@@ -43,8 +43,16 @@ class InviteService {
 
   /// Client accepts: in ONE batch (all or nothing) we
   ///   1) create the link "{coachId}_{clientId}" copied from the invite,
-  ///   2) mark the invite accepted, so it can't be used twice.
-  /// The security rules check both writes together.
+  ///   2) mark the invite accepted, so it can't be used twice,
+  ///   3) add +1 to the coach's active client counter (tier limit).
+  /// The security rules check all three together and refuse the whole
+  /// batch if the coach is already at their limit.
+  ///
+  /// Why a batch and not runTransaction: a transaction would first READ
+  /// the coach's user doc to check the count, but a client may not read a
+  /// coach they aren't linked to yet. The rules can read it (they run on
+  /// the server), so the limit check lives there. FieldValue.increment
+  /// adds 1 to whatever the value is at that moment on the server.
   Future<String> accept(Invite invite, String clientId) async {
     final linkId = Link.idFor(invite.coachId, clientId);
     final link = Link(
@@ -65,6 +73,9 @@ class InviteService {
       ..update(_invites.doc(invite.id), {
         'status': InviteStatus.accepted.name,
         'acceptedBy': clientId,
+      })
+      ..update(_db.collection('users').doc(invite.coachId), {
+        'activeClientCount': FieldValue.increment(1),
       });
     await batch.commit();
     return linkId;

@@ -1,3 +1,4 @@
+import 'tier.dart';
 import 'user_role.dart';
 
 /// One person in the app = one `users/{uid}` document in Firestore.
@@ -9,6 +10,8 @@ class AppUser {
     required this.email,
     required this.role,
     this.photoUrl,
+    this.tier = Tier.free,
+    this.activeClientCount = 0,
   });
 
   final String uid;
@@ -16,6 +19,13 @@ class AppUser {
   final String email;
   final UserRole role;
   final String? photoUrl; // null until the user adds a photo (step 2b)
+
+  // Coach only. The counter is changed by the client's accept batch,
+  // never by the coach directly (see firestore.rules).
+  final Tier tier;
+  final int activeClientCount;
+
+  bool get canAddClient => tier.hasRoomFor(activeClientCount);
 
   factory AppUser.fromMap(String uid, Map<String, dynamic> map) {
     return AppUser(
@@ -25,6 +35,8 @@ class AppUser {
       // Saved as the text 'coach' / 'client'; byName turns it back into the enum.
       role: UserRole.values.byName(map['role'] as String),
       photoUrl: map['photoUrl'] as String?,
+      tier: Tier.fromName(map['tier'] as String?),
+      activeClientCount: (map['activeClientCount'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -33,5 +45,7 @@ class AppUser {
     'email': email,
     'role': role.name,
     'photoUrl': photoUrl,
+    'tier': tier.name,
+    'activeClientCount': activeClientCount,
   };
 }

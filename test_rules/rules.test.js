@@ -13,6 +13,7 @@ import {
   Timestamp,
   doc,
   getDoc,
+  increment,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -53,9 +54,11 @@ const linkData = (extra = {}) => ({
   ...extra,
 });
 
-/** The client's accept: link + invite in one batch (like InviteService). */
-function acceptBatch(db, uid, inviteId, linkOverrides = {}) {
+/** The client's accept: link + invite + coach counter +1 in one batch
+ *  (like InviteService.accept). */
+function acceptBatch(db, uid, inviteId, linkOverrides = {}, { bump = true } = {}) {
   const b = writeBatch(db);
+  if (bump) b.update(doc(db, 'users', COACH), { activeClientCount: increment(1) });
   b.set(doc(db, 'links', `${COACH}_${uid}`), {
     ...linkData({ inviteId, clientId: uid }),
     ...linkOverrides,
@@ -118,6 +121,34 @@ describe('invites', () => {
   test('a coach cannot accept their own invite', async () => {
     await seed((db) => setDoc(doc(db, 'invites', 'inv1'), openInvite()));
     await assertFails(acceptBatch(as(COACH), COACH, 'inv1'));
+  });
+});
+
+describe('tier limit (SPEC §7)', () => {
+  beforeEach(() => seed((db) => setDoc(doc(db, 'invites', 'inv1'), openInvite())));
+  const coachCount = async () => {
+    let n;
+    await seed(async (db) => { n = (await getDoc(doc(db, 'users', COACH))).data().activeClientCount; });
+    return n;
+  };
+
+  test('accepting adds +1 to the coach counter', async () => {
+    await assertSucceeds(acceptBatch(as(CLIENT), CLIENT, 'inv1'));
+    if ((await coachCount()) !== 1) throw new Error('counter not 1');
+  });
+  test('a free coach with 3 clients is full; a pro coach is not', async () => {
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { activeClientCount: 3 }));
+    await assertFails(acceptBatch(as(CLIENT), CLIENT, 'inv1'));
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { tier: 'pro' }));
+    await assertSucceeds(acceptBatch(as(CLIENT), CLIENT, 'inv1'));
+  });
+  test('you cannot join without counting yourself', async () => {
+    await assertFails(acceptBatch(as(CLIENT), CLIENT, 'inv1', {}, { bump: false }));
+  });
+  test('nobody can edit the counter or tier by hand', async () => {
+    await assertFails(updateDoc(doc(as(CLIENT), 'users', COACH), { activeClientCount: increment(1) }));
+    await assertFails(updateDoc(doc(as(COACH), 'users', COACH), { activeClientCount: 0 }));
+    await assertFails(updateDoc(doc(as(COACH), 'users', COACH), { tier: 'unlimited' }));
   });
 });
 

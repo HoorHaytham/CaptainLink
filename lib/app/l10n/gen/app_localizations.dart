@@ -397,6 +397,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t upload the photo. Try again'**
   String get photoUploadFailed;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @addClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add client'**
+  String get addClient;
+
+  /// No description provided for @clientType.
+  ///
+  /// In en, this message translates to:
+  /// **'Client type'**
+  String get clientType;
+
+  /// No description provided for @typeInGym.
+  ///
+  /// In en, this message translates to:
+  /// **'In-gym'**
+  String get typeInGym;
+
+  /// No description provided for @typeRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote'**
+  String get typeRemote;
+
+  /// No description provided for @typeInGymHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You run the sessions. They don\'t see the plan.'**
+  String get typeInGymHint;
+
+  /// No description provided for @typeRemoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They get the full plan and log workouts alone.'**
+  String get typeRemoteHint;
+
+  /// No description provided for @weeklyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions per week'**
+  String get weeklyTarget;
+
+  /// No description provided for @weekStartsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Week starts on'**
+  String get weekStartsOn;
+
+  /// No description provided for @inviteHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How to invite'**
+  String get inviteHow;
+
+  /// No description provided for @inviteByQr.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get inviteByQr;
+
+  /// No description provided for @inviteByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get inviteByEmail;
+
+  /// No description provided for @clientEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Client\'s email'**
+  String get clientEmail;
+
+  /// No description provided for @createInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Create invite'**
+  String get createInvite;
+
+  /// No description provided for @inviteSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite sent to {email}. They\'ll see it when they log in.'**
+  String inviteSentTo(String email);
+
+  /// No description provided for @scanToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your client to scan this in CaptainLink'**
+  String get scanToJoin;
+
+  /// No description provided for @pendingInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending invites'**
+  String get pendingInvites;
+
+  /// No description provided for @qrInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'QR invite'**
+  String get qrInvite;
+
+  /// No description provided for @cancelInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invite'**
+  String get cancelInvite;
+
+  /// No description provided for @clientCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} clients · {tier}'**
+  String clientCount(int count, int max, String tier);
+
+  /// No description provided for @clientCountUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} clients · {tier}'**
+  String clientCountUnlimited(int count, String tier);
+
+  /// No description provided for @limitReachedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Client limit reached'**
+  String get limitReachedTitle;
+
+  /// No description provided for @limitReachedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {tier} plan allows {max} active clients. Pause a client or upgrade to add more.'**
+  String limitReachedBody(String tier, int max);
+
+  /// No description provided for @noClientsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients yet. Tap \"Add client\" to invite your first one.'**
+  String get noClientsYet;
+
+  /// No description provided for @noClientsInFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients here.'**
+  String get noClientsInFilter;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind'**
+  String get filterBehind;
+
+  /// No description provided for @weekProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{target} this week'**
+  String weekProgress(int done, int target);
+
+  /// No description provided for @noSessionSet.
+  ///
+  /// In en, this message translates to:
+  /// **'No session set'**
+  String get noSessionSet;
+
+  /// No description provided for @nextSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {when}'**
+  String nextSession(String when);
+
+  /// No description provided for @lastWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Last workout: {when}'**
+  String lastWorkout(String when);
+
+  /// No description provided for @noWorkoutsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts yet'**
+  String get noWorkoutsYet;
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{today} =1{yesterday} other{{n} days ago}}'**
+  String daysAgo(int n);
+
+  /// No description provided for @tabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get tabOverview;
+
+  /// No description provided for @tabHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get tabHistory;
+
+  /// No description provided for @tabAssessments.
+  ///
+  /// In en, this message translates to:
+  /// **'Assessments'**
+  String get tabAssessments;
+
+  /// No description provided for @tabPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Package'**
+  String get tabPackage;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @planVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {v}'**
+  String planVersion(int v);
+
+  /// No description provided for @noPlanYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan yet'**
+  String get noPlanYet;
+
+  /// No description provided for @edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get edited;
+
+  /// No description provided for @setsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 set} other{{n} sets}}'**
+  String setsCount(int n);
+
+  /// No description provided for @packageRemoteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages are for in-gym clients.'**
+  String get packageRemoteNote;
+
+  /// No description provided for @noPackageYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No package yet'**
+  String get noPackageYet;
+
+  /// No description provided for @packageLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {total} sessions left'**
+  String packageLeft(int left, int total);
+
+  /// No description provided for @invitesForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites for you'**
+  String get invitesForYou;
+
+  /// No description provided for @inviteFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{coach} invited you'**
+  String inviteFrom(String coach);
+
+  /// No description provided for @inviteDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · {target} sessions a week'**
+  String inviteDetails(String type, int target);
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @scanCoachQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your coach\'s QR'**
+  String get scanCoachQr;
+
+  /// No description provided for @pointCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at your coach\'s QR code'**
+  String get pointCamera;
+
+  /// No description provided for @joinCoachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join {coach}?'**
+  String joinCoachTitle(String coach);
+
+  /// No description provided for @joined.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re now linked with {coach}'**
+  String joined(String coach);
+
+  /// No description provided for @joinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join. The invite may be used already, or your coach is full.'**
+  String get joinFailed;
+
+  /// No description provided for @notAnInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'That QR code isn\'t a CaptainLink invite'**
+  String get notAnInvite;
+
+  /// No description provided for @inviteGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite was used or cancelled'**
+  String get inviteGone;
+
+  /// No description provided for @myCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach'**
+  String get myCoach;
 }
 
 class _AppLocalizationsDelegate
