@@ -244,3 +244,23 @@ describe('workouts', () => {
     await assertFails(getDoc(doc(as(EVE), ...path('w1'))));
   });
 });
+
+describe('custom exercises (library)', () => {
+  const ex = (uid, id) => doc(as(uid), 'library', COACH, 'exercises', id);
+  test('a coach writes and reads their own exercises', async () => {
+    await assertSucceeds(setDoc(ex(COACH, 'e1'), { name: 'Sled push', note: '' }));
+    await assertSucceeds(getDoc(ex(COACH, 'e1')));
+  });
+  test('nobody else can read or write them, not even a linked client', async () => {
+    await seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData());
+      await setDoc(doc(db, 'library', COACH, 'exercises', 'e1'), { name: 'Sled push' });
+    });
+    await assertFails(getDoc(ex(CLIENT, 'e1')));
+    await assertFails(setDoc(ex(CLIENT, 'e2'), { name: 'Hack' }));
+  });
+  test('the name must be 1 to 60 characters', async () => {
+    await assertFails(setDoc(ex(COACH, 'e1'), { name: '' }));
+    await assertFails(setDoc(ex(COACH, 'e1'), { name: 'x'.repeat(61) }));
+  });
+});

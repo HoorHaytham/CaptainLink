@@ -381,4 +381,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get myCoach => 'الكابتن بتاعك';
+
+  @override
+  String get libraryBrowse => 'المكتبة';
+
+  @override
+  String get libraryMine => 'تماريني';
+
+  @override
+  String get searchExercises => 'دوّر على تمرين (بالإنجليزي)';
+
+  @override
+  String get libraryOffline => 'مفيش نت: دي التمارين المحفوظة';
+
+  @override
+  String get libraryLoadFailed => 'معرفناش نحمّل التمارين. اتأكد من النت.';
+
+  @override
+  String get retry => 'حاول تاني';
+
+  @override
+  String get noExercisesFound => 'مفيش تمارين';
+
+  @override
+  String get newExercise => 'تمرين جديد';
+
+  @override
+  String get exerciseName => 'اسم التمرين';
+
+  @override
+  String get bodyPart => 'جزء الجسم';
+
+  @override
+  String get noteOptional => 'ملاحظة (اختياري)';
+
+  @override
+  String get noCustomYet =>
+      'لسه مفيش تمارين خاصة بيك. ضيف الحركات اللي مش في المكتبة.';
+
+  @override
+  String deleteExerciseTitle(String name) {
+    return 'تمسح $name؟';
+  }
+
+  @override
+  String get deleteExerciseBody =>
+      'البرامج اللي بتستخدمه هتفضل محتفظة بنسختها.';
+
+  @override
+  String get delete => 'مسح';
+
+  @override
+  String get targetMuscles => 'العضلات';
+
+  @override
+  String get equipment => 'الأدوات';
+
+  @override
+  String get howToDoIt => 'إزاي تعمله';
+
+  @override
+  String get customTag => 'خاص';
+
+  @override
+  String get nameTooLong => 'أقصى حاجة 60 حرف';
+
+  @override
+  String get fieldRequired => 'مطلوب';
 }

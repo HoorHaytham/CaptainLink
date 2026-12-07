@@ -12,10 +12,13 @@ import 'app/router.dart';
 import 'app/supabase_config.dart';
 import 'app/theme.dart';
 import 'firebase_options.dart';
+import 'providers/library_provider.dart';
 import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
 import 'services/auth_service.dart';
+import 'services/custom_exercise_service.dart';
 import 'services/demo_seed.dart';
+import 'services/exercise_api.dart';
 import 'services/invite_service.dart';
 import 'services/link_service.dart';
 import 'services/plan_service.dart';
@@ -61,6 +64,12 @@ Future<void> main() async {
         Provider.value(value: links),
         Provider.value(value: plans),
         Provider.value(value: workouts),
+        Provider.value(value: CustomExerciseService()),
+        // lazy (the default): made the first time the Library tab opens,
+        // then kept, so switching tabs doesn't refetch.
+        ChangeNotifierProvider(
+          create: (_) => LibraryProvider(ExerciseApi(), prefs),
+        ),
         Provider.value(value: DemoSeed(invites, links, plans, workouts)),
         ChangeNotifierProvider(
           create: (_) => SessionProvider(

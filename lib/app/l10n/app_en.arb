@@ -23,7 +23,9 @@
   "@comingSoon": {
     "description": "Placeholder text on screens not built yet",
     "placeholders": {
-      "step": { "type": "int" }
+      "step": {
+        "type": "int"
+      }
     }
   },
   "name": "Name",
@@ -43,7 +45,9 @@
   "resetSent": "Reset link sent to {email}",
   "@resetSent": {
     "placeholders": {
-      "email": { "type": "String" }
+      "email": {
+        "type": "String"
+      }
     }
   },
   "authErrEmailInUse": "An account with this email already exists",
@@ -76,7 +80,13 @@
   "clientEmail": "Client's email",
   "createInvite": "Create invite",
   "inviteSentTo": "Invite sent to {email}. They'll see it when they log in.",
-  "@inviteSentTo": { "placeholders": { "email": { "type": "String" } } },
+  "@inviteSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "scanToJoin": "Ask your client to scan this in CaptainLink",
   "pendingInvites": "Pending invites",
   "qrInvite": "QR invite",
@@ -84,19 +94,39 @@
   "clientCount": "{count} of {max} clients · {tier}",
   "@clientCount": {
     "placeholders": {
-      "count": { "type": "int" },
-      "max": { "type": "int" },
-      "tier": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "tier": {
+        "type": "String"
+      }
     }
   },
   "clientCountUnlimited": "{count} clients · {tier}",
   "@clientCountUnlimited": {
-    "placeholders": { "count": { "type": "int" }, "tier": { "type": "String" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "tier": {
+        "type": "String"
+      }
+    }
   },
   "limitReachedTitle": "Client limit reached",
   "limitReachedBody": "Your {tier} plan allows {max} active clients. Pause a client or upgrade to add more.",
   "@limitReachedBody": {
-    "placeholders": { "tier": { "type": "String" }, "max": { "type": "int" } }
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
   },
   "noClientsYet": "No clients yet. Tap \"Add client\" to invite your first one.",
   "noClientsInFilter": "No clients here.",
@@ -104,49 +134,146 @@
   "filterBehind": "Behind",
   "weekProgress": "{done}/{target} this week",
   "@weekProgress": {
-    "placeholders": { "done": { "type": "int" }, "target": { "type": "int" } }
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
   },
   "noSessionSet": "No session set",
   "nextSession": "Next: {when}",
-  "@nextSession": { "placeholders": { "when": { "type": "String" } } },
+  "@nextSession": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "lastWorkout": "Last workout: {when}",
-  "@lastWorkout": { "placeholders": { "when": { "type": "String" } } },
+  "@lastWorkout": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "noWorkoutsYet": "No workouts yet",
   "daysAgo": "{n, plural, =0{today} =1{yesterday} other{{n} days ago}}",
-  "@daysAgo": { "placeholders": { "n": { "type": "int" } } },
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "tabOverview": "Overview",
   "tabHistory": "History",
   "tabAssessments": "Assessments",
   "tabPackage": "Package",
   "thisWeek": "This week",
   "planVersion": "Version {v}",
-  "@planVersion": { "placeholders": { "v": { "type": "int" } } },
+  "@planVersion": {
+    "placeholders": {
+      "v": {
+        "type": "int"
+      }
+    }
+  },
   "noPlanYet": "No plan yet",
   "edited": "Edited",
   "setsCount": "{n, plural, =1{1 set} other{{n} sets}}",
-  "@setsCount": { "placeholders": { "n": { "type": "int" } } },
+  "@setsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "packageRemoteNote": "Packages are for in-gym clients.",
   "noPackageYet": "No package yet",
   "packageLeft": "{left} of {total} sessions left",
   "@packageLeft": {
-    "placeholders": { "left": { "type": "int" }, "total": { "type": "int" } }
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "invitesForYou": "Invites for you",
   "inviteFrom": "{coach} invited you",
-  "@inviteFrom": { "placeholders": { "coach": { "type": "String" } } },
+  "@inviteFrom": {
+    "placeholders": {
+      "coach": {
+        "type": "String"
+      }
+    }
+  },
   "inviteDetails": "{type} · {target} sessions a week",
   "@inviteDetails": {
-    "placeholders": { "type": { "type": "String" }, "target": { "type": "int" } }
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
   },
   "accept": "Accept",
   "scanCoachQr": "Scan your coach's QR",
   "pointCamera": "Point the camera at your coach's QR code",
   "joinCoachTitle": "Join {coach}?",
-  "@joinCoachTitle": { "placeholders": { "coach": { "type": "String" } } },
+  "@joinCoachTitle": {
+    "placeholders": {
+      "coach": {
+        "type": "String"
+      }
+    }
+  },
   "joined": "You're now linked with {coach}",
-  "@joined": { "placeholders": { "coach": { "type": "String" } } },
+  "@joined": {
+    "placeholders": {
+      "coach": {
+        "type": "String"
+      }
+    }
+  },
   "joinFailed": "Couldn't join. The invite may be used already, or your coach is full.",
   "notAnInvite": "That QR code isn't a CaptainLink invite",
   "inviteGone": "This invite was used or cancelled",
-  "myCoach": "Your coach"
+  "myCoach": "Your coach",
+  "libraryBrowse": "Library",
+  "libraryMine": "My exercises",
+  "searchExercises": "Search exercises (English)",
+  "libraryOffline": "Offline: showing saved exercises",
+  "libraryLoadFailed": "Couldn't load exercises. Check your connection.",
+  "retry": "Retry",
+  "noExercisesFound": "No exercises found",
+  "newExercise": "New exercise",
+  "exerciseName": "Exercise name",
+  "bodyPart": "Body part",
+  "noteOptional": "Note (optional)",
+  "noCustomYet": "No custom exercises yet. Add moves the library doesn't have.",
+  "deleteExerciseTitle": "Delete {name}?",
+  "@deleteExerciseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteExerciseBody": "Plans that already use it keep their copy.",
+  "delete": "Delete",
+  "targetMuscles": "Target muscles",
+  "equipment": "Equipment",
+  "howToDoIt": "How to do it",
+  "customTag": "Custom",
+  "nameTooLong": "Max 60 characters",
+  "fieldRequired": "Required"
 }

@@ -20,4 +20,14 @@ class PrefsService {
 
   String? get language => _prefs.getString(_langKey);
   Future<void> setLanguage(String value) => _prefs.setString(_langKey, value);
+
+  // Exercise library cache (SPEC §11): the first page of each body-part
+  // filter, saved as a JSON string. One key per filter, e.g.
+  // "exercises_all", "exercises_chest".
+  static String _exercisesKey(String filter) => 'exercises_$filter';
+
+  String? cachedExercises(String filter) =>
+      _prefs.getString(_exercisesKey(filter));
+  Future<void> saveExercises(String filter, String json) =>
+      _prefs.setString(_exercisesKey(filter), json);
 }

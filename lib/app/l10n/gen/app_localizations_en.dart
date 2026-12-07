@@ -378,4 +378,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myCoach => 'Your coach';
+
+  @override
+  String get libraryBrowse => 'Library';
+
+  @override
+  String get libraryMine => 'My exercises';
+
+  @override
+  String get searchExercises => 'Search exercises (English)';
+
+  @override
+  String get libraryOffline => 'Offline: showing saved exercises';
+
+  @override
+  String get libraryLoadFailed =>
+      'Couldn\'t load exercises. Check your connection.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get noExercisesFound => 'No exercises found';
+
+  @override
+  String get newExercise => 'New exercise';
+
+  @override
+  String get exerciseName => 'Exercise name';
+
+  @override
+  String get bodyPart => 'Body part';
+
+  @override
+  String get noteOptional => 'Note (optional)';
+
+  @override
+  String get noCustomYet =>
+      'No custom exercises yet. Add moves the library doesn\'t have.';
+
+  @override
+  String deleteExerciseTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteExerciseBody => 'Plans that already use it keep their copy.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get targetMuscles => 'Target muscles';
+
+  @override
+  String get equipment => 'Equipment';
+
+  @override
+  String get howToDoIt => 'How to do it';
+
+  @override
+  String get customTag => 'Custom';
+
+  @override
+  String get nameTooLong => 'Max 60 characters';
+
+  @override
+  String get fieldRequired => 'Required';
 }

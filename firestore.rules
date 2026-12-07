@@ -224,6 +224,19 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------- library/{coachId}/exercises/{id} ----------
+    // A coach's custom exercises: private to that coach. Plans copy the
+    // exercise name, so clients never need to read these.
+    match /library/{coachId}/exercises/{id} {
+      allow read, delete: if isMe(coachId);
+      allow create, update: if isMe(coachId)
+        && myRole() == 'coach'
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.get('note', '').size() <= 500;
+    }
+
     // Everything else is closed until we write rules for it.
     match /{document=**} {
       allow read, write: if false;

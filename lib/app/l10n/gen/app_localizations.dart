@@ -739,6 +739,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your coach'**
   String get myCoach;
+
+  /// No description provided for @libraryBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryBrowse;
+
+  /// No description provided for @libraryMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My exercises'**
+  String get libraryMine;
+
+  /// No description provided for @searchExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exercises (English)'**
+  String get searchExercises;
+
+  /// No description provided for @libraryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: showing saved exercises'**
+  String get libraryOffline;
+
+  /// No description provided for @libraryLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load exercises. Check your connection.'**
+  String get libraryLoadFailed;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @noExercisesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises found'**
+  String get noExercisesFound;
+
+  /// No description provided for @newExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'New exercise'**
+  String get newExercise;
+
+  /// No description provided for @exerciseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise name'**
+  String get exerciseName;
+
+  /// No description provided for @bodyPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Body part'**
+  String get bodyPart;
+
+  /// No description provided for @noteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get noteOptional;
+
+  /// No description provided for @noCustomYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom exercises yet. Add moves the library doesn\'t have.'**
+  String get noCustomYet;
+
+  /// No description provided for @deleteExerciseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteExerciseTitle(String name);
+
+  /// No description provided for @deleteExerciseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans that already use it keep their copy.'**
+  String get deleteExerciseBody;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @targetMuscles.
+  ///
+  /// In en, this message translates to:
+  /// **'Target muscles'**
+  String get targetMuscles;
+
+  /// No description provided for @equipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get equipment;
+
+  /// No description provided for @howToDoIt.
+  ///
+  /// In en, this message translates to:
+  /// **'How to do it'**
+  String get howToDoIt;
+
+  /// No description provided for @customTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customTag;
+
+  /// No description provided for @nameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Max 60 characters'**
+  String get nameTooLong;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get fieldRequired;
 }
 
 class _AppLocalizationsDelegate

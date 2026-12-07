@@ -9,6 +9,7 @@ import '../screens/client/client_home_screen.dart';
 import '../screens/client/scan_invite_screen.dart';
 import '../screens/coach/client_page_screen.dart';
 import '../screens/coach/clients_screen.dart';
+import '../screens/coach/library_screen.dart';
 import '../screens/shared/profile_screen.dart';
 import '../widgets/floating_nav_bar.dart';
 import '../widgets/placeholder_screen.dart';
@@ -65,7 +66,14 @@ GoRouter createRouter(SessionProvider session) {
               ),
             ],
           ),
-          _branch('/coach/library', (l10n) => l10n.tabLibrary, 5),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/coach/library',
+                builder: (_, _) => const LibraryScreen(),
+              ),
+            ],
+          ),
           _branch('/coach/chat', (l10n) => l10n.tabChat, 9),
           StatefulShellBranch(
             routes: [
