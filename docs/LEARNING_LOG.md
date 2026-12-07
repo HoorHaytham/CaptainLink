@@ -22,3 +22,10 @@ One short entry per build step: what we built, the concepts, what to be able to 
 - `SessionProvider` listens to two live streams: `authStateChanges` (who) → `users/{uid}` snapshots (role). `notifyListeners()` re-runs the router guard, which sends each role home; a splash screen shows while loading.
 - Firestore rules: read/write only your own user doc; the role can't change after sign-up (a client can't make themselves a coach).
 - Photo: `image_picker` (camera/gallery, shrunk to 512 px) → Supabase Storage `avatars/{uid}/avatar.jpg`. Supabase trusts the Firebase ID token (third-party auth); its SQL policies check the token's `iss`/`aud` and only allow the folder named after its `sub` (the uid).
+
+## Step 3: Models, Firestore services, rules (Dec 7)
+- Models (`lib/models/`) are plain classes with `fromMap`/`toMap`; services (`lib/services/`) are the only code that talks to Firestore, so screens never build queries.
+- Data shape: `links/{coachId_clientId}` = one link per pair, and the id itself lets rules check membership; workouts live under the link (`links/{id}/workouts`) so the same check covers them.
+- Accepting an invite is a **batch** (link + invite change together); saving a plan is a **transaction** (read version → write version + 1) so two saves can't share a number.
+- Rules: invites only visible to the coach or the invited email; a client can create a link only from a matching open invite (`getAfter`); in-gym clients can't read plans; workouts only by the logger, editable < 24 h. 15 emulator tests (`test_rules/`) prove allowed + denied cases.
+- Verified live with two accounts: coach invite → client accepts → coach seeds plan v1 + 3 workouts, all through the app (rules applied, no admin keys).

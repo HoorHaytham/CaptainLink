@@ -17,7 +17,7 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 | 0 | Setup: flutter create, git, Firebase project (Blaze), flutterfire configure | L1, L8 | Nov 28 | [x] (no Blaze: Supabase covers Storage + functions, decided Dec 3) |
 | 1 | App shell: folders, theme (light/dark, fonts), EN/AR localization + RTL, go_router with placeholder screens, Provider wiring | L1, L2, L4, L5, L6 | Nov 29 | [x] Dec 3 |
 | 2 | Auth: sign up (role + profile photo from camera/gallery → Storage), log in, Google sign-in, log out, protected routes by role | L7, L8, L9 | Nov 30 | [x] Dec 3 (Google sign-in deferred: it is on the buffer cut list) |
-| 3 | Models + Firestore services + first security rules; seed demo data | L6, L8 | Dec 1 | [ ] |
+| 3 | Models + Firestore services + first security rules; seed demo data | L6, L8 | Dec 1 | [x] Dec 7 (invites by QR or email decided Dec 3) |
 | 4 | Coach: invite/link a client (tier limit transaction), client list, client page with tabs | L3, L5, L8 | Dec 2–3 | [ ] |
 | 5 | Exercise library: REST API + JSON parsing + cache in SharedPreferences; custom exercises | L6, L7 | Dec 3 | [ ] |
 | 6 | Plan builder: days (name, add, delete), exercises (type, sets, reps, rest, superset), save with version | L2, L3, L6 | Dec 4–5 | [ ] |
@@ -34,7 +34,7 @@ Buffer: if a step slips, cut from the bottom of this list first: tiers UI → as
 
 ## Course requirement checklist (must be visible in the demo)
 - [x] Firebase Auth with roles + profile image (step 2)
-- [ ] Firestore + security rules (steps 3, 13)
+- [ ] Firestore + security rules (steps 3, 13) — rules + emulator tests done in step 3; final check in 13
 - [ ] Storage + a REST API (steps 2, 5)
 - [ ] Provider + StreamProvider (steps 1, 7)
 - [x] Protected routes (step 2)
