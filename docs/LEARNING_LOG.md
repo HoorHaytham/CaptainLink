@@ -36,3 +36,10 @@ One short entry per build step: what we built, the concepts, what to be able to 
 - Tier limit: accept = one **batch** (link + invite + coach `activeClientCount +1`), and the **rules** reject it if the coach is at the limit (`get` before, `getAfter` after). Not a transaction, because a client may not read an unlinked coach's doc, but the rules can.
 - Week maths: `(weekday - weekStart) % 7` gives the day in the week; "behind" = done < target × days passed / 7.
 - Bugs fixed: sheet under the nav bar (`useRootNavigator`), QR in a dialog needs a fixed size (no intrinsic size), and a new link shows first from the local cache, so the client now waits for the server copy before reading the coach profile (otherwise the rules said "not linked" yet and killed that listener).
+
+## Step 5: Exercise library (Dec 7)
+- REST API (L6): `ExerciseApi` calls the free ExerciseDB API with `http.get`, checks the status code, and turns the JSON into `Exercise` objects with `fromJson`. No API key, so nothing secret in the app.
+- Cache (L6 slides 72–76): `LibraryProvider` shows the saved list from SharedPreferences first, then fetches and saves the new one. No signal → the cached list stays and an "offline" note shows.
+- Beyond the lecture: cursor paging (25 at a time, "load more" on scroll), a 400 ms search debounce, and a request number so a slow old answer can't overwrite a newer one.
+- Custom exercises live in `library/{coachId}/exercises`, private to that coach (rules + 3 emulator tests). Tested live: add "Tire flip", delete it.
+- GIFs: the grid shows still pictures (`TickerMode(enabled: false)` freezes the first frame); the GIF only plays when the exercise is opened. Missing GIFs on the server show an icon (`errorBuilder`).
