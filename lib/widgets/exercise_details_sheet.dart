@@ -6,10 +6,12 @@ import 'exercise_tile.dart';
 
 /// Bottom sheet with the big GIF, muscles, equipment and the steps.
 /// [onDelete] is given only for the coach's own custom exercises.
+/// [onPick] (plan builder) adds an "Add to day" button.
 Future<void> showExerciseDetails(
   BuildContext context,
   Exercise e, {
   Future<void> Function()? onDelete,
+  void Function(Exercise)? onPick,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -21,16 +23,17 @@ Future<void> showExerciseDetails(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
       ),
-      child: _Details(e, onDelete: onDelete),
+      child: _Details(e, onDelete: onDelete, onPick: onPick),
     ),
   );
 }
 
 class _Details extends StatelessWidget {
-  const _Details(this.e, {this.onDelete});
+  const _Details(this.e, {this.onDelete, this.onPick});
 
   final Exercise e;
   final Future<void> Function()? onDelete;
+  final void Function(Exercise)? onPick;
 
   Future<void> _confirmDelete(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -90,6 +93,17 @@ class _Details extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(e.name, style: text.headlineSmall),
+        if (onPick != null) ...[
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.pop(context); // close the sheet first
+              onPick!(e);
+            },
+            icon: const Icon(Icons.add),
+            label: Text(l10n.addToDay),
+          ),
+        ],
         chips(l10n.bodyPart, e.bodyParts),
         chips(l10n.targetMuscles, e.targetMuscles),
         chips(l10n.equipment, e.equipments),

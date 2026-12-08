@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
+import '../../app/redirect.dart';
 import '../../app/theme.dart';
 import '../../models/app_user.dart';
 import '../../models/link.dart';
@@ -152,7 +154,7 @@ class _ClientPage extends StatelessWidget {
         body: TabBarView(
           children: [
             _OverviewTab(link: link, recent: recent),
-            _PlanTab(plan: plan),
+            _PlanTab(plan: plan, linkId: link.id),
             _HistoryTab(history: history),
             _SoonTab(step: 12),
             _PackageTab(link: link),
@@ -309,9 +311,10 @@ class _DayDot extends StatelessWidget {
 
 /// Read-only view of the plan. The plan BUILDER comes in step 6.
 class _PlanTab extends StatelessWidget {
-  const _PlanTab({required this.plan});
+  const _PlanTab({required this.plan, required this.linkId});
 
   final Stream<Plan?> plan;
+  final String linkId;
 
   String _describe(PlanExercise e) {
     final base = switch (e.type) {
@@ -335,11 +338,35 @@ class _PlanTab extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         final plan = snap.data;
-        if (plan == null) return _Message(l10n.noPlanYet);
+        final open = FilledButton.icon(
+          onPressed: () => context.go('$coachHome/$linkId/plan'),
+          icon: Icon(plan == null ? Icons.add : Icons.edit_outlined),
+          label: Text(plan == null ? l10n.buildPlan : l10n.editPlan),
+        );
+        if (plan == null) {
+          return ListView(
+            padding: _pad,
+            children: [
+              _Message(l10n.noPlanYet),
+              const SizedBox(height: 16),
+              open,
+            ],
+          );
+        }
         return ListView(
           padding: _pad,
           children: [
-            Text(l10n.planVersion(plan.version), style: text.labelLarge),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.planVersion(plan.version),
+                    style: text.labelLarge,
+                  ),
+                ),
+                open,
+              ],
+            ),
             const SizedBox(height: 8),
             for (final day in plan.days)
               Card(

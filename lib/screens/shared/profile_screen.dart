@@ -11,6 +11,7 @@ import '../../services/demo_seed.dart';
 import '../../services/storage_service.dart';
 import '../../services/user_service.dart';
 import '../../widgets/photo_picker.dart';
+import '../../widgets/text_prompt.dart';
 import '../../widgets/user_avatar.dart';
 import '../auth/auth_helpers.dart';
 
@@ -21,30 +22,13 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _editName(BuildContext context, String uid, String now) async {
     final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: now);
-    final name = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.editName),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(labelText: l10n.name),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
+    final name = await showTextPrompt(
+      context,
+      title: l10n.editName,
+      label: l10n.name,
+      initial: now,
     );
-    controller.dispose();
-    if (name == null || name.isEmpty || !context.mounted) return;
+    if (name == null || !context.mounted) return;
     // We only write to Firestore. The live users/{uid} stream sends the
     // new name back to SessionProvider, and this screen rebuilds.
     await context.read<UserService>().updateName(uid, name);

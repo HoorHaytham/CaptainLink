@@ -445,4 +445,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldRequired => 'Required';
+
+  @override
+  String get editPlan => 'Edit plan';
+
+  @override
+  String get buildPlan => 'Build a plan';
+
+  @override
+  String get newPlan => 'New plan';
+
+  @override
+  String get addDay => 'Add day';
+
+  @override
+  String get dayName => 'Day name';
+
+  @override
+  String get renameDay => 'Rename day';
+
+  @override
+  String dayNumber(int n) {
+    return 'Day $n';
+  }
+
+  @override
+  String deleteDayTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteDayBody =>
+      'Its exercises leave the plan. Past sessions stay in history.';
+
+  @override
+  String get longPressDaysHint => 'Long-press a day to add or delete days';
+
+  @override
+  String get noDaysYet => 'No training days yet. Add the first one.';
+
+  @override
+  String get noExercisesInDay => 'No exercises yet. Tap \"Add exercise\".';
+
+  @override
+  String get addExercise => 'Add exercise';
+
+  @override
+  String get addToDay => 'Add to day';
+
+  @override
+  String exercisesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n exercises',
+      one: '1 exercise',
+      zero: 'No exercises',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sets => 'Sets';
+
+  @override
+  String get reps => 'Reps';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get rest => 'Rest';
+
+  @override
+  String get weightKg => 'kg';
+
+  @override
+  String get repFrom => 'From';
+
+  @override
+  String get repTo => 'To';
+
+  @override
+  String get seconds => 'Seconds';
+
+  @override
+  String get typeRepRange => 'Rep range';
+
+  @override
+  String get typeFixedReps => 'Fixed reps';
+
+  @override
+  String get typeTime => 'Time';
+
+  @override
+  String get repRangeHint =>
+      'Only rep-range exercises can level up (suggest a heavier weight).';
+
+  @override
+  String get bestsHint =>
+      'This type tracks personal bests instead of level ups.';
+
+  @override
+  String get supersetWithNext => 'Superset with next';
+
+  @override
+  String get superset => 'Superset';
+
+  @override
+  String get exerciseDetails => 'Exercise details';
+
+  @override
+  String get youtubeLink => 'YouTube link (optional)';
+
+  @override
+  String get notYoutube => 'That isn\'t a YouTube link';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get noWeight => 'No weight';
+
+  @override
+  String planSaved(int v) {
+    return 'Saved as version $v. Changes apply from the next session.';
+  }
+
+  @override
+  String get saveFailed =>
+      'Couldn\'t save. Check your connection and try again.';
+
+  @override
+  String get unsavedTitle => 'Leave without saving?';
+
+  @override
+  String get unsavedBody => 'Your changes to this plan will be lost.';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get keepEditing => 'Keep editing';
 }

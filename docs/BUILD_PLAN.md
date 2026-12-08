@@ -20,7 +20,7 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 | 3 | Models + Firestore services + first security rules; seed demo data | L6, L8 | Dec 1 | [x] Dec 7 (invites by QR or email decided Dec 3) |
 | 4 | Coach: invite/link a client (tier limit transaction), client list, client page with tabs | L3, L5, L8 | Dec 2–3 | [x] Dec 7 (limit = batch + rules check instead of a transaction; QR scan + email invites) |
 | 5 | Exercise library: REST API + JSON parsing + cache in SharedPreferences; custom exercises | L6, L7 | Dec 3 | [x] Dec 7 (ExerciseDB open API, 25 per page; GIFs only play when an exercise is opened) |
-| 6 | Plan builder: days (name, add, delete), exercises (type, sets, reps, rest, superset), save with version | L2, L3, L6 | Dec 4–5 | [ ] |
+| 6 | Plan builder: days (name, add, delete), exercises (type, sets, reps, rest, superset), save with version | L2, L3, L6 | Dec 4–5 | [x] Dec 8 (exercises from the step 5 library picker; numbers via −/+ sheets) |
 | 7 | **Live session (core workflow):** coach logs sets → client sees live (StreamProvider); rest timer; week ticking; level up; 24 h edit lock | L4, L6, L8 | Dec 6–7 | [ ] |
 | 8 | Client side: home, progress (level ups, bests), private progress photos + send to coach | L3, L9 | Dec 8 | [ ] |
 | 9 | Chat: text, images, voice notes (microphone), session-time card + confirm, send workout day | L8 | Dec 9 | [ ] |

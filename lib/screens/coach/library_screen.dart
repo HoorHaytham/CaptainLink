@@ -14,10 +14,14 @@ import '../auth/auth_helpers.dart';
 enum _Source { library, mine }
 
 /// Coach's Library tab (SPEC §5): the public GIF library from the REST
-/// API, plus the coach's own custom exercises. Step 6's plan builder
-/// reuses the same tiles to pick exercises.
+/// API, plus the coach's own custom exercises.
+///
+/// With [onPick] it becomes the plan builder's exercise picker: same
+/// screen, and each exercise sheet gets an "Add to day" button.
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key});
+  const LibraryScreen({super.key, this.onPick});
+
+  final void Function(Exercise)? onPick;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -96,7 +100,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
               padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 0),
               sliver: SliverList.list(
                 children: [
-                  Text(l10n.tabLibrary, style: text.headlineMedium),
+                  Text(
+                    widget.onPick == null ? l10n.tabLibrary : l10n.addExercise,
+                    style: text.headlineMedium,
+                  ),
                   const SizedBox(height: 16),
                   SegmentedButton<_Source>(
                     segments: [
@@ -134,9 +141,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
             if (_source == _Source.library)
-              const _LibraryGrid()
+              _LibraryGrid(onPick: widget.onPick)
             else
-              _MineGrid(stream: _mine!, coachId: me.uid),
+              _MineGrid(stream: _mine!, coachId: me.uid, onPick: widget.onPick),
             // Room for the floating nav bar + FAB.
             const SliverToBoxAdapter(child: SizedBox(height: 180)),
           ],
@@ -184,7 +191,9 @@ const _gridShape = SliverGridDelegateWithMaxCrossAxisExtent(
 );
 
 class _LibraryGrid extends StatelessWidget {
-  const _LibraryGrid();
+  const _LibraryGrid({this.onPick});
+
+  final void Function(Exercise)? onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -224,7 +233,8 @@ class _LibraryGrid extends StatelessWidget {
             itemCount: items.length,
             itemBuilder: (context, i) => ExerciseTile(
               exercise: items[i],
-              onTap: () => showExerciseDetails(context, items[i]),
+              onTap: () =>
+                  showExerciseDetails(context, items[i], onPick: onPick),
             ),
           ),
         ),
@@ -241,10 +251,11 @@ class _LibraryGrid extends StatelessWidget {
 }
 
 class _MineGrid extends StatelessWidget {
-  const _MineGrid({required this.stream, required this.coachId});
+  const _MineGrid({required this.stream, required this.coachId, this.onPick});
 
   final Stream<List<Exercise>> stream;
   final String coachId;
+  final void Function(Exercise)? onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -280,7 +291,11 @@ class _MineGrid extends StatelessWidget {
               onTap: () => showExerciseDetails(
                 context,
                 items[i],
-                onDelete: () => service.delete(coachId, items[i].id),
+                // While picking, no deleting: one job per screen.
+                onDelete: onPick == null
+                    ? () => service.delete(coachId, items[i].id)
+                    : null,
+                onPick: onPick,
               ),
             ),
           ),

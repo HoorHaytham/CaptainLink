@@ -275,5 +275,74 @@
   "howToDoIt": "How to do it",
   "customTag": "Custom",
   "nameTooLong": "Max 60 characters",
-  "fieldRequired": "Required"
+  "fieldRequired": "Required",
+  "editPlan": "Edit plan",
+  "buildPlan": "Build a plan",
+  "newPlan": "New plan",
+  "addDay": "Add day",
+  "dayName": "Day name",
+  "renameDay": "Rename day",
+  "dayNumber": "Day {n}",
+  "@dayNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteDayTitle": "Delete {name}?",
+  "@deleteDayTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDayBody": "Its exercises leave the plan. Past sessions stay in history.",
+  "longPressDaysHint": "Long-press a day to add or delete days",
+  "noDaysYet": "No training days yet. Add the first one.",
+  "noExercisesInDay": "No exercises yet. Tap \"Add exercise\".",
+  "addExercise": "Add exercise",
+  "addToDay": "Add to day",
+  "exercisesCount": "{n, plural, =0{No exercises} =1{1 exercise} other{{n} exercises}}",
+  "@exercisesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sets": "Sets",
+  "reps": "Reps",
+  "time": "Time",
+  "rest": "Rest",
+  "weightKg": "kg",
+  "repFrom": "From",
+  "repTo": "To",
+  "seconds": "Seconds",
+  "typeRepRange": "Rep range",
+  "typeFixedReps": "Fixed reps",
+  "typeTime": "Time",
+  "repRangeHint": "Only rep-range exercises can level up (suggest a heavier weight).",
+  "bestsHint": "This type tracks personal bests instead of level ups.",
+  "supersetWithNext": "Superset with next",
+  "superset": "Superset",
+  "exerciseDetails": "Exercise details",
+  "youtubeLink": "YouTube link (optional)",
+  "notYoutube": "That isn't a YouTube link",
+  "remove": "Remove",
+  "noWeight": "No weight",
+  "planSaved": "Saved as version {v}. Changes apply from the next session.",
+  "@planSaved": {
+    "placeholders": {
+      "v": {
+        "type": "int"
+      }
+    }
+  },
+  "saveFailed": "Couldn't save. Check your connection and try again.",
+  "unsavedTitle": "Leave without saving?",
+  "unsavedBody": "Your changes to this plan will be lost.",
+  "leave": "Leave",
+  "keepEditing": "Keep editing"
 }

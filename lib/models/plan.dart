@@ -50,6 +50,14 @@ class PlanDay {
     ],
   );
 
+  PlanDay copyWith({String? name, int? order, List<PlanExercise>? exercises}) =>
+      PlanDay(
+        id: id,
+        name: name ?? this.name,
+        order: order ?? this.order,
+        exercises: exercises ?? this.exercises,
+      );
+
   Map<String, dynamic> toMap() => {
     'id': id,
     'name': name,
@@ -108,16 +116,87 @@ class PlanExercise {
     note: m['note'] as String?,
   );
 
+  /// A new exercise from the library, with the usual defaults
+  /// (3 × 8–12, 90 s rest). The coach changes them in the builder.
+  factory PlanExercise.start({
+    required String name,
+    String? exerciseId,
+    String? note,
+  }) => PlanExercise(
+    exerciseId: exerciseId,
+    name: name,
+    type: ExerciseType.repRange,
+    sets: 3,
+    repMin: 8,
+    repMax: 12,
+    note: note,
+  );
+
+  /// Copy with some values changed. Fields that may be cleared (weight,
+  /// links, note) take a function, so `weight: () => null` means "remove
+  /// the weight", while leaving it out means "keep it".
+  PlanExercise copyWith({
+    ExerciseType? type,
+    int? sets,
+    int? repMin,
+    int? repMax,
+    int? reps,
+    int? seconds,
+    double? Function()? weight,
+    int? restSec,
+    bool? supersetWithNext,
+    String? Function()? youtube,
+    String? Function()? note,
+  }) => PlanExercise(
+    exerciseId: exerciseId,
+    name: name,
+    type: type ?? this.type,
+    sets: sets ?? this.sets,
+    repMin: repMin ?? this.repMin,
+    repMax: repMax ?? this.repMax,
+    reps: reps ?? this.reps,
+    seconds: seconds ?? this.seconds,
+    weight: weight != null ? weight() : this.weight,
+    restSec: restSec ?? this.restSec,
+    supersetWithNext: supersetWithNext ?? this.supersetWithNext,
+    videoUrl: videoUrl,
+    youtube: youtube != null ? youtube() : this.youtube,
+    note: note != null ? note() : this.note,
+  );
+
+  /// Switch the type and fill in a sensible target for it, so a timed
+  /// exercise never ends up with "null seconds".
+  PlanExercise withType(ExerciseType t) => switch (t) {
+    ExerciseType.repRange => copyWith(
+      type: t,
+      repMin: repMin ?? 8,
+      repMax: repMax ?? 12,
+    ),
+    ExerciseType.fixedReps => copyWith(type: t, reps: reps ?? repMax ?? 10),
+    ExerciseType.time => copyWith(type: t, seconds: seconds ?? 45),
+  };
+
+  /// "8–12", "10" or "45 s": the target shown on cards.
+  String get target => switch (type) {
+    ExerciseType.repRange => '${repMin ?? 8}–${repMax ?? 12}',
+    ExerciseType.fixedReps => '${reps ?? 10}',
+    ExerciseType.time => '${seconds ?? 45} s',
+  };
+
   /// Only non-null values are saved, to keep documents small.
   Map<String, dynamic> toMap() => {
     'exerciseId': ?exerciseId,
     'name': name,
     'type': type.name,
     'sets': sets,
-    'repMin': ?repMin,
-    'repMax': ?repMax,
-    'reps': ?reps,
-    'seconds': ?seconds,
+    // Only the target of the chosen type is saved (a timed exercise
+    // keeps no leftover rep numbers from before the coach switched).
+    if (type == ExerciseType.repRange) ...{
+      'repMin': ?repMin,
+      'repMax': ?repMax,
+    },
+    if (type == ExerciseType.fixedReps) 'reps': ?reps,
+    if (type == ExerciseType.time) 'seconds': ?seconds,
     'weight': ?weight,
     'restSec': restSec,
     'supersetWithNext': supersetWithNext,

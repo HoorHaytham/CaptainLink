@@ -10,6 +10,7 @@ import '../screens/client/scan_invite_screen.dart';
 import '../screens/coach/client_page_screen.dart';
 import '../screens/coach/clients_screen.dart';
 import '../screens/coach/library_screen.dart';
+import '../screens/coach/plan_builder_screen.dart';
 import '../screens/shared/profile_screen.dart';
 import '../widgets/floating_nav_bar.dart';
 import '../widgets/placeholder_screen.dart';
@@ -61,6 +62,15 @@ GoRouter createRouter(SessionProvider session) {
                     builder: (_, state) => ClientPageScreen(
                       linkId: state.pathParameters['linkId']!,
                     ),
+                    routes: [
+                      // /coach/clients/{linkId}/plan: the plan builder
+                      GoRoute(
+                        path: 'plan',
+                        builder: (_, state) => PlanBuilderScreen(
+                          linkId: state.pathParameters['linkId']!,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

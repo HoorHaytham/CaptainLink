@@ -865,6 +865,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required'**
   String get fieldRequired;
+
+  /// No description provided for @editPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plan'**
+  String get editPlan;
+
+  /// No description provided for @buildPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Build a plan'**
+  String get buildPlan;
+
+  /// No description provided for @newPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'New plan'**
+  String get newPlan;
+
+  /// No description provided for @addDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add day'**
+  String get addDay;
+
+  /// No description provided for @dayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Day name'**
+  String get dayName;
+
+  /// No description provided for @renameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename day'**
+  String get renameDay;
+
+  /// No description provided for @dayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {n}'**
+  String dayNumber(int n);
+
+  /// No description provided for @deleteDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteDayTitle(String name);
+
+  /// No description provided for @deleteDayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its exercises leave the plan. Past sessions stay in history.'**
+  String get deleteDayBody;
+
+  /// No description provided for @longPressDaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press a day to add or delete days'**
+  String get longPressDaysHint;
+
+  /// No description provided for @noDaysYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No training days yet. Add the first one.'**
+  String get noDaysYet;
+
+  /// No description provided for @noExercisesInDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises yet. Tap \"Add exercise\".'**
+  String get noExercisesInDay;
+
+  /// No description provided for @addExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Add exercise'**
+  String get addExercise;
+
+  /// No description provided for @addToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to day'**
+  String get addToDay;
+
+  /// No description provided for @exercisesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No exercises} =1{1 exercise} other{{n} exercises}}'**
+  String exercisesCount(int n);
+
+  /// No description provided for @sets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get sets;
+
+  /// No description provided for @reps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get reps;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @rest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get rest;
+
+  /// No description provided for @weightKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get weightKg;
+
+  /// No description provided for @repFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get repFrom;
+
+  /// No description provided for @repTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get repTo;
+
+  /// No description provided for @seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds'**
+  String get seconds;
+
+  /// No description provided for @typeRepRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Rep range'**
+  String get typeRepRange;
+
+  /// No description provided for @typeFixedReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed reps'**
+  String get typeFixedReps;
+
+  /// No description provided for @typeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get typeTime;
+
+  /// No description provided for @repRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only rep-range exercises can level up (suggest a heavier weight).'**
+  String get repRangeHint;
+
+  /// No description provided for @bestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This type tracks personal bests instead of level ups.'**
+  String get bestsHint;
+
+  /// No description provided for @supersetWithNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Superset with next'**
+  String get supersetWithNext;
+
+  /// No description provided for @superset.
+  ///
+  /// In en, this message translates to:
+  /// **'Superset'**
+  String get superset;
+
+  /// No description provided for @exerciseDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise details'**
+  String get exerciseDetails;
+
+  /// No description provided for @youtubeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube link (optional)'**
+  String get youtubeLink;
+
+  /// No description provided for @notYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t a YouTube link'**
+  String get notYoutube;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @noWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'No weight'**
+  String get noWeight;
+
+  /// No description provided for @planSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as version {v}. Changes apply from the next session.'**
+  String planSaved(int v);
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check your connection and try again.'**
+  String get saveFailed;
+
+  /// No description provided for @unsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get unsavedTitle;
+
+  /// No description provided for @unsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to this plan will be lost.'**
+  String get unsavedBody;
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
 }
 
 class _AppLocalizationsDelegate

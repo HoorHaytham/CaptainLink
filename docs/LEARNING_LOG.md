@@ -43,3 +43,10 @@ One short entry per build step: what we built, the concepts, what to be able to 
 - Beyond the lecture: cursor paging (25 at a time, "load more" on scroll), a 400 ms search debounce, and a request number so a slow old answer can't overwrite a newer one.
 - Custom exercises live in `library/{coachId}/exercises`, private to that coach (rules + 3 emulator tests). Tested live: add "Tire flip", delete it.
 - GIFs: the grid shows still pictures (`TickerMode(enabled: false)` freezes the first frame); the GIF only plays when the exercise is opened. Missing GIFs on the server show an icon (`errorBuilder`).
+
+## Step 6: Plan builder (Dec 8)
+- `PlanEditor` is a **ChangeNotifier** (L4) that holds a working copy of the plan: days, selected day, `dirty`. Every edit goes through `_changed()`, which renumbers `order` and calls `notifyListeners()`. Save runs a Firestore **transaction** that bumps `version` (SPEC: changes apply from the next session).
+- Models are immutable: edits make a new object with `copyWith`. `withType()` fills sensible defaults, and `toMap` saves only the fields of the chosen type (time → `seconds` only).
+- UI (L2/L3): InputChips for days (long-press → ✕ / Add day), `ReorderableListView` with drag handles, big tappable values that open a −/+ bottom sheet (rep range keeps From ≤ To), and `PopScope` asks before swipe-back loses unsaved work.
+- Bug fixed: "TextEditingController used after being disposed". `showDialog` returns when `pop` is called, but the dialog keeps rebuilding while it fades out. Fix: the dialog owns its controller in a StatefulWidget and disposes it in `dispose()` (shared `showTextPrompt`, also used for the profile name).
+- Tested live: edit reps, superset, add day "Cardio", add Cable Crossover from the library, switch it to Time, bad YouTube link rejected, Save → version 2 in Firestore. 4 unit tests for the editor logic.

@@ -448,4 +448,146 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fieldRequired => 'مطلوب';
+
+  @override
+  String get editPlan => 'عدّل البرنامج';
+
+  @override
+  String get buildPlan => 'اعمل برنامج';
+
+  @override
+  String get newPlan => 'برنامج جديد';
+
+  @override
+  String get addDay => 'ضيف يوم';
+
+  @override
+  String get dayName => 'اسم اليوم';
+
+  @override
+  String get renameDay => 'غيّر اسم اليوم';
+
+  @override
+  String dayNumber(int n) {
+    return 'يوم $n';
+  }
+
+  @override
+  String deleteDayTitle(String name) {
+    return 'تمسح $name؟';
+  }
+
+  @override
+  String get deleteDayBody =>
+      'تمارينه هتتشال من البرنامج. التمارين اللي اتعملت قبل كده هتفضل في السجل.';
+
+  @override
+  String get longPressDaysHint => 'دوس مطوّل على يوم عشان تضيف أو تمسح أيام';
+
+  @override
+  String get noDaysYet => 'لسه مفيش أيام تمرين. ضيف أول يوم.';
+
+  @override
+  String get noExercisesInDay => 'لسه مفيش تمارين. دوس \"ضيف تمرين\".';
+
+  @override
+  String get addExercise => 'ضيف تمرين';
+
+  @override
+  String get addToDay => 'ضيفه لليوم';
+
+  @override
+  String exercisesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n تمرين',
+      few: '$n تمارين',
+      two: 'تمرينين',
+      one: 'تمرين واحد',
+      zero: 'مفيش تمارين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sets => 'مجموعات';
+
+  @override
+  String get reps => 'عدّات';
+
+  @override
+  String get time => 'وقت';
+
+  @override
+  String get rest => 'راحة';
+
+  @override
+  String get weightKg => 'كجم';
+
+  @override
+  String get repFrom => 'من';
+
+  @override
+  String get repTo => 'لحد';
+
+  @override
+  String get seconds => 'ثواني';
+
+  @override
+  String get typeRepRange => 'مدى عدّات';
+
+  @override
+  String get typeFixedReps => 'عدّات ثابتة';
+
+  @override
+  String get typeTime => 'وقت';
+
+  @override
+  String get repRangeHint =>
+      'تمارين مدى العدّات بس هي اللي بتعلّي الوزن (Level up).';
+
+  @override
+  String get bestsHint => 'النوع ده بيسجّل أحسن رقم بدل الـ Level up.';
+
+  @override
+  String get supersetWithNext => 'سوبر سِت مع اللي بعده';
+
+  @override
+  String get superset => 'سوبر سِت';
+
+  @override
+  String get exerciseDetails => 'تفاصيل التمرين';
+
+  @override
+  String get youtubeLink => 'لينك يوتيوب (اختياري)';
+
+  @override
+  String get notYoutube => 'ده مش لينك يوتيوب';
+
+  @override
+  String get remove => 'شيل';
+
+  @override
+  String get noWeight => 'من غير وزن';
+
+  @override
+  String planSaved(int v) {
+    return 'اتحفظ كنسخة $v. التغييرات هتبدأ من الحصة الجاية.';
+  }
+
+  @override
+  String get saveFailed => 'معرفناش نحفظ. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get unsavedTitle => 'تخرج من غير ما تحفظ؟';
+
+  @override
+  String get unsavedBody => 'التعديلات اللي عملتها على البرنامج هتضيع.';
+
+  @override
+  String get leave => 'اخرج';
+
+  @override
+  String get keepEditing => 'كمّل تعديل';
 }
