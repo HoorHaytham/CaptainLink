@@ -3,25 +3,35 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
-import '../../models/app_user.dart';
-import '../../models/invite.dart';
 import '../../app/redirect.dart';
+import '../../app/theme.dart';
+import '../../models/app_user.dart';
+import '../../models/exercise.dart';
+import '../../models/invite.dart';
 import '../../models/link.dart';
 import '../../models/plan.dart';
+import '../../models/progress.dart';
+import '../../models/session_logic.dart';
+import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
 import '../../services/invite_service.dart';
-import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
+import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
 import '../../services/workout_service.dart';
+import '../../widgets/client_links.dart';
+import '../../widgets/exercise_tile.dart';
 import '../../widgets/format.dart';
+import '../../widgets/progress_ring.dart';
 import '../../widgets/session_card.dart';
 import '../../widgets/user_avatar.dart';
+import '../../widgets/week_strip.dart';
 import 'join_coach.dart';
 
-/// Client home. For now (step 4): my coach, invites waiting for me,
-/// and "Scan your coach's QR". The workout part comes in step 8.
+/// Client home (SPEC §5): today's workout, session time, weekly goal
+/// ring + calendar, streak, stats, recent sessions. Plus invites waiting
+/// for me and "Scan your coach's QR" while I have no coach yet.
 /// Tapping the avatar opens Profile/Settings (clients have no Profile tab).
 class ClientHomeScreen extends StatefulWidget {
   const ClientHomeScreen({super.key});
@@ -31,17 +41,8 @@ class ClientHomeScreen extends StatefulWidget {
 }
 
 class _ClientHomeScreenState extends State<ClientHomeScreen> {
-  Stream<List<Link>>? _links;
   Stream<List<Invite>>? _invites;
   String? _uid;
-
-  /// (Re)open the streams when the signed-in user changes.
-  void _ensureStreams(AppUser me) {
-    if (_uid == me.uid) return;
-    _uid = me.uid;
-    _links = context.read<LinkService>().watchForClient(me.uid);
-    _invites = context.read<InviteService>().watchOpenForEmail(me.email);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,89 +50,258 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     final text = Theme.of(context).textTheme;
     final me = context.watch<SessionProvider>().user;
     if (me == null) return const SizedBox.shrink();
-    _ensureStreams(me);
+    if (_uid != me.uid) {
+      _uid = me.uid;
+      _invites = context.read<InviteService>().watchOpenForEmail(me.email);
+    }
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 110),
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(l10n.tabHome, style: text.headlineMedium)),
-                IconButton(
-                  tooltip: l10n.tabProfile,
-                  onPressed: () => context.go('/client/home/profile'),
-                  icon: UserAvatar(
-                    name: me.name,
-                    photoUrl: me.photoUrl,
-                    radius: 20,
+        child: ClientLinks(
+          builder: (context, links) => ListView(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 120),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.tabHome, style: text.headlineMedium),
                   ),
+                  IconButton(
+                    tooltip: l10n.tabProfile,
+                    onPressed: () => context.go('/client/home/profile'),
+                    icon: UserAvatar(
+                      name: me.name,
+                      photoUrl: me.photoUrl,
+                      radius: 20,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              for (final l in links ?? const <Link>[])
+                _LinkDashboard(key: ValueKey(l.id), link: l),
+              _Invites(invites: _invites),
+              if (links != null && links.isEmpty)
+                OutlinedButton.icon(
+                  onPressed: () => context.go('/client/home/scan'),
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: Text(l10n.scanCoachQr),
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Everything about one coach link. Its streams are opened once here.
+class _LinkDashboard extends StatefulWidget {
+  const _LinkDashboard({super.key, required this.link});
+
+  final Link link;
+
+  @override
+  State<_LinkDashboard> createState() => _LinkDashboardState();
+}
+
+class _LinkDashboardState extends State<_LinkDashboard> {
+  late final Stream<AppUser?> _coach = context.read<UserService>().watch(
+    widget.link.coachId,
+  );
+  // Enough history for the streak, stats and recent list.
+  // Several widgets below listen; shareLatest = one Firestore listener.
+  late final Stream<List<Workout>> _history = shareLatest(
+    context.read<WorkoutService>().watch(widget.link.id, limit: 60),
+  );
+  // In-gym clients may not read the plan (rules): don't even ask.
+  late final Stream<Plan?> _plan = widget.link.clientSeesPlan
+      ? shareLatest(context.read<PlanService>().watch(widget.link.id))
+      : Stream.value(null);
+
+  @override
+  Widget build(BuildContext context) {
+    final link = widget.link;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _CoachCard(link: link, coach: _coach),
+        const SizedBox(height: 12),
+        // In-gym: "LIVE now" while the coach logs my session.
+        // Remote: I start my own workout (SPEC §6 remote variant).
+        SessionCard(
+          linkId: link.id,
+          history: _history,
+          plan: _plan,
+          base: '$clientHome/session/${link.id}',
+          canStart: link.isActive && link.clientSeesPlan,
+        ),
+        StreamBuilder<List<Workout>>(
+          stream: _history,
+          builder: (context, hs) {
+            final history = hs.data ?? const <Workout>[];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (link.clientSeesPlan)
+                  _TodayTiles(plan: _plan, history: history)
+                else
+                  _NextSessionCard(link: link),
+                _WeekCard(link: link, history: history),
+                _Stats(link: link, history: history),
+                _Recent(link: link, history: history),
               ],
-            ),
-            const SizedBox(height: 16),
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+}
 
-            // My coach(es): active or paused links.
-            StreamBuilder<List<Link>>(
-              stream: _links,
-              builder: (context, snap) {
-                final links = (snap.data ?? [])
-                    .where((l) => l.status != LinkStatus.ended)
-                    .toList();
-                return Column(
-                  children: [for (final l in links) _CoachCard(link: l)],
-                );
-              },
-            ),
+/// "Your coach: Name · In-gym". Reads the coach's user doc, which the
+/// rules allow only because we're linked.
+class _CoachCard extends StatelessWidget {
+  const _CoachCard({required this.link, required this.coach});
 
-            // Invites sent to my email.
-            StreamBuilder<List<Invite>>(
-              stream: _invites,
-              builder: (context, snap) {
-                final list = snap.data ?? [];
-                if (list.isEmpty) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(top: 8, bottom: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.invitesForYou, style: text.titleMedium),
-                      const SizedBox(height: 8),
-                      for (final inv in list)
-                        Card(
-                          child: ListTile(
-                            leading: const Icon(Icons.mail_outline),
-                            title: Text(l10n.inviteFrom(inv.coachName)),
-                            subtitle: Text(
-                              l10n.inviteDetails(
-                                linkTypeName(l10n, inv.type),
-                                inv.weeklyTarget,
-                              ),
-                            ),
-                            trailing: FilledButton(
-                              onPressed: () => confirmAndJoin(context, inv),
-                              child: Text(l10n.accept),
-                            ),
-                          ),
-                        ),
-                    ],
+  final Link link;
+  final Stream<AppUser?> coach;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return StreamBuilder<AppUser?>(
+      stream: coach,
+      builder: (context, s) => Card(
+        margin: EdgeInsets.zero,
+        child: ListTile(
+          leading: UserAvatar(
+            name: s.data?.name ?? '',
+            photoUrl: s.data?.photoUrl,
+            radius: 22,
+          ),
+          title: Text(s.data?.name ?? '…'),
+          subtitle: Text('${l10n.myCoach} · ${linkTypeName(l10n, link.type)}'),
+        ),
+      ),
+    );
+  }
+}
+
+/// In-gym: when is my next session? (The coach sets it; chat in step 9.)
+class _NextSessionCard extends StatelessWidget {
+  const _NextSessionCard({required this.link});
+
+  final Link link;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final at = link.nextSessionAt;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        leading: const Icon(Icons.event),
+        title: Text(
+          at == null
+              ? l10n.noSessionSet
+              : l10n.nextSession(sessionTime(context, at)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Remote: today's (suggested) workout as GIF tiles. Still pictures; the
+/// GIF only moves when an exercise is opened (decided in step 5).
+class _TodayTiles extends StatelessWidget {
+  const _TodayTiles({required this.plan, required this.history});
+
+  final Stream<Plan?> plan;
+  final List<Workout> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return StreamBuilder<Plan?>(
+      stream: plan,
+      builder: (context, ps) {
+        final p = ps.data;
+        final day = p == null ? null : SessionLogic.suggestedDay(p, history);
+        if (day == null || day.exercises.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${l10n.todayWorkout} · ${day.name}',
+                style: text.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 150,
+                // Horizontal list (L3): tiles scroll sideways.
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: day.exercises.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder: (context, i) =>
+                      _ExerciseChipTile(exercise: day.exercises[i]),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ExerciseChipTile extends StatelessWidget {
+  const _ExerciseChipTile({required this.exercise});
+
+  final PlanExercise exercise;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).extension<AppColors>()!;
+    final id = exercise.exerciseId;
+    return SizedBox(
+      width: 130,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ExerciseGif(
+                Exercise(id: id ?? '', name: exercise.name, custom: id == null),
+                animate: false,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    exercise.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge,
                   ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: () => context.go('/client/home/scan'),
-              icon: const Icon(Icons.qr_code_scanner),
-              label: Text(l10n.scanCoachQr),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l10n.comingSoon(8), style: text.bodyLarge),
+                  Text(
+                    '${exercise.sets} × ${exercise.target}',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: c.muted),
+                  ),
+                ],
               ),
             ),
           ],
@@ -141,62 +311,193 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   }
 }
 
-/// "Your coach: Name · In-gym". Reads the coach's user doc, which the
-/// rules allow only because we're linked.
-class _CoachCard extends StatefulWidget {
-  const _CoachCard({required this.link});
+/// This week: goal ring + the same calendar the coach sees.
+class _WeekCard extends StatelessWidget {
+  const _WeekCard({required this.link, required this.history});
 
   final Link link;
-
-  @override
-  State<_CoachCard> createState() => _CoachCardState();
-}
-
-class _CoachCardState extends State<_CoachCard> {
-  late final Stream<AppUser?> _coach = context.read<UserService>().watch(
-    widget.link.coachId,
-  );
-  late final Stream<List<Workout>> _history = context
-      .read<WorkoutService>()
-      .watch(widget.link.id, limit: 5);
-  // In-gym clients may not read the plan (rules): don't even ask.
-  late final Stream<Plan?> _plan = widget.link.clientSeesPlan
-      ? context.read<PlanService>().watch(widget.link.id)
-      : Stream.value(null);
+  final List<Workout> history;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return StreamBuilder<AppUser?>(
-      stream: _coach,
-      builder: (context, s) {
-        final coach = s.data;
-        return Column(
+    final days = Week.daysOf(DateTime.now(), link.weekStart);
+    final week = [
+      for (final w in history)
+        if (w.isFinished && !w.date.isBefore(days.first)) w,
+    ];
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
           children: [
-            Card(
-              child: ListTile(
-                leading: UserAvatar(
-                  name: coach?.name ?? '',
-                  photoUrl: coach?.photoUrl,
-                  radius: 22,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.thisWeek,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
-                title: Text(coach?.name ?? '…'),
-                subtitle: Text(
-                  '${l10n.myCoach} · ${linkTypeName(l10n, widget.link.type)}',
+                ProgressRing(
+                  done: week.length,
+                  target: link.weeklyTarget,
+                  size: 56,
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            WeekStrip(days: days, workouts: week),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Three numbers: sessions, level ups, week streak.
+class _Stats extends StatelessWidget {
+  const _Stats({required this.link, required this.history});
+
+  final Link link;
+  final List<Workout> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final streak = Progress.weekStreak(
+      history,
+      target: link.weeklyTarget,
+      weekStart: link.weekStart,
+      now: DateTime.now(),
+    );
+    final sessions = history.where((w) => w.isFinished).length;
+    final items = [
+      (Icons.check_circle_outline, '$sessions', l10n.statSessions),
+      (
+        Icons.arrow_upward,
+        '${Progress.levelUps(history).length}',
+        l10n.levelUps,
+      ),
+      (Icons.local_fire_department_outlined, '$streak', l10n.statStreak),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          for (final (i, (icon, value, label)) in items.indexed) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Column(
+                    children: [
+                      Icon(icon, color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(height: 4),
+                      Text(value, style: text.headlineSmall),
+                      Text(label, style: text.labelMedium),
+                    ],
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            // In-gym: "LIVE now" while the coach logs my session.
-            // Remote: I start my own workout (SPEC §6 remote variant).
-            SessionCard(
-              linkId: widget.link.id,
-              history: _history,
-              plan: _plan,
-              base: '$clientHome/session/${widget.link.id}',
-              canStart: widget.link.isActive && widget.link.clientSeesPlan,
-            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The last 3 finished sessions; tap to see the sets.
+class _Recent extends StatelessWidget {
+  const _Recent({required this.link, required this.history});
+
+  final Link link;
+  final List<Workout> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final recent = history.where((w) => w.isFinished).take(3).toList();
+    if (recent.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: Text(
+            l10n.recentSessions,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        for (final w in recent)
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              onTap: () => context.go('$clientHome/session/${link.id}/${w.id}'),
+              title: Text(w.dayName),
+              subtitle: Text(
+                '${shortDate(context, w.date)} · ${l10n.setsCount(w.sets.length)}',
+              ),
+              trailing: Icon(
+                w.sets.any((s) => s.levelUp)
+                    ? Icons.arrow_upward
+                    : Icons.chevron_right,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Invites sent to my email.
+class _Invites extends StatelessWidget {
+  const _Invites({required this.invites});
+
+  final Stream<List<Invite>>? invites;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return StreamBuilder<List<Invite>>(
+      stream: invites,
+      builder: (context, snap) {
+        final list = snap.data ?? [];
+        if (list.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.invitesForYou,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              for (final inv in list)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.mail_outline),
+                    title: Text(l10n.inviteFrom(inv.coachName)),
+                    subtitle: Text(
+                      l10n.inviteDetails(
+                        linkTypeName(l10n, inv.type),
+                        inv.weeklyTarget,
+                      ),
+                    ),
+                    trailing: FilledButton(
+                      onPressed: () => confirmAndJoin(context, inv),
+                      child: Text(l10n.accept),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );

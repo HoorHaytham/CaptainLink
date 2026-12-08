@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../app/l10n/gen/app_localizations.dart';
 import '../models/link.dart';
 import '../models/tier.dart';
+import '../models/workout.dart';
 
 /// Small helpers that turn data into text in the current language.
 /// intl's DateFormat uses the app's locale, so Arabic gets Arabic names.
@@ -51,3 +52,14 @@ String tierName(Tier t) => switch (t) {
   Tier.studio => 'Studio',
   Tier.unlimited => 'Unlimited',
 };
+
+/// 40 → "40", 42.5 → "42.5" (no ".0" on whole kilos).
+String formatKg(double kg) =>
+    kg == kg.roundToDouble() ? kg.toStringAsFixed(0) : '$kg';
+
+/// "40 kg × 12", "× 12" (no weight) or "45 s" (timed).
+String setSummary(SetLog s) {
+  if (s.seconds != null) return '${s.seconds} s';
+  final reps = '× ${s.reps ?? 0}';
+  return s.weight == null ? reps : '${formatKg(s.weight!)} kg $reps';
+}

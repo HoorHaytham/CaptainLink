@@ -21,6 +21,7 @@ import 'services/demo_seed.dart';
 import 'services/exercise_api.dart';
 import 'services/invite_service.dart';
 import 'services/link_service.dart';
+import 'services/photo_service.dart';
 import 'services/plan_service.dart';
 import 'services/prefs_service.dart';
 import 'services/storage_service.dart';
@@ -65,6 +66,7 @@ Future<void> main() async {
         Provider.value(value: plans),
         Provider.value(value: workouts),
         Provider.value(value: CustomExerciseService()),
+        Provider.value(value: PhotoService()),
         // lazy (the default): made the first time the Library tab opens,
         // then kept, so switching tabs doesn't refetch.
         ChangeNotifierProvider(

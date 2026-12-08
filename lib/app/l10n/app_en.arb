@@ -400,5 +400,35 @@
   "edit": "Edit",
   "locked": "Locked: more than 24 h ago",
   "editingFinished": "Editing a finished session. Changes are marked \"Edited\".",
-  "startFailed": "Couldn't start. Check your connection."
+  "startFailed": "Couldn't start. Check your connection.",
+  "todayWorkout": "Today's workout",
+  "statSessions": "Sessions",
+  "levelUps": "Level ups",
+  "statStreak": "Week streak",
+  "recentSessions": "Recent sessions",
+  "yourPlan": "Your plan",
+  "inGymPlanNote": "Your coach keeps your plan. Every session you do together shows here.",
+  "noSessionsYet": "No sessions yet.",
+  "noCoachYet": "Join a coach first: scan their QR on Home.",
+  "personalBests": "Personal bests",
+  "trends": "Trends",
+  "levelUpCardEmpty": "Hit the top of a rep range and you level up: time for a heavier weight.",
+  "levelUpCount": "{n, plural, =1{1 level up} other{{n} level ups}}",
+  "@levelUpCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noProgressYet": "Finish a few sessions and your progress shows here.",
+  "progressPhotos": "Progress photos",
+  "photosPrivateNote": "Private: only you see these until you send one to your coach.",
+  "sendToCoach": "Send to coach",
+  "unsend": "Stop sharing",
+  "sentToCoach": "Sent to coach",
+  "deletePhoto": "Delete photo",
+  "deletePhotoBody": "This photo is deleted for good, also from your coach's view.",
+  "noPhotosShared": "No progress photos shared yet.",
+  "addProgressPhoto": "Add photo"
 }

@@ -690,4 +690,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startFailed => 'Couldn\'t start. Check your connection.';
+
+  @override
+  String get todayWorkout => 'Today\'s workout';
+
+  @override
+  String get statSessions => 'Sessions';
+
+  @override
+  String get levelUps => 'Level ups';
+
+  @override
+  String get statStreak => 'Week streak';
+
+  @override
+  String get recentSessions => 'Recent sessions';
+
+  @override
+  String get yourPlan => 'Your plan';
+
+  @override
+  String get inGymPlanNote =>
+      'Your coach keeps your plan. Every session you do together shows here.';
+
+  @override
+  String get noSessionsYet => 'No sessions yet.';
+
+  @override
+  String get noCoachYet => 'Join a coach first: scan their QR on Home.';
+
+  @override
+  String get personalBests => 'Personal bests';
+
+  @override
+  String get trends => 'Trends';
+
+  @override
+  String get levelUpCardEmpty =>
+      'Hit the top of a rep range and you level up: time for a heavier weight.';
+
+  @override
+  String levelUpCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n level ups',
+      one: '1 level up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noProgressYet =>
+      'Finish a few sessions and your progress shows here.';
+
+  @override
+  String get progressPhotos => 'Progress photos';
+
+  @override
+  String get photosPrivateNote =>
+      'Private: only you see these until you send one to your coach.';
+
+  @override
+  String get sendToCoach => 'Send to coach';
+
+  @override
+  String get unsend => 'Stop sharing';
+
+  @override
+  String get sentToCoach => 'Sent to coach';
+
+  @override
+  String get deletePhoto => 'Delete photo';
+
+  @override
+  String get deletePhotoBody =>
+      'This photo is deleted for good, also from your coach\'s view.';
+
+  @override
+  String get noPhotosShared => 'No progress photos shared yet.';
+
+  @override
+  String get addProgressPhoto => 'Add photo';
 }

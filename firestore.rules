@@ -237,6 +237,33 @@ service cloud.firestore {
         && request.resource.data.get('note', '').size() <= 500;
     }
 
+    // ---------- photos/{id} ----------
+    // Progress photos (SPEC §4): private to the client by default.
+    // The coach can read one only while the client shares it with them.
+    match /photos/{id} {
+      function activeLinkTo(coachId) {
+        return get(linkPath(coachId + '_' + me())).data.status == 'active';
+      }
+
+      allow read: if isMe(resource.data.clientId)
+        || (resource.data.sharedWithCoach == true
+            && isMe(resource.data.coachId));
+
+      // New photos always start private.
+      allow create: if isMe(request.resource.data.clientId)
+        && request.resource.data.sharedWithCoach == false
+        && request.resource.data.path is string;
+
+      // Only the owner changes it; who owns it and where the file is
+      // stay fixed; sharing needs an ACTIVE link to that coach.
+      allow update: if isMe(resource.data.clientId)
+        && !changed().hasAny(['clientId', 'path', 'createdAt'])
+        && (request.resource.data.sharedWithCoach == false
+            || activeLinkTo(request.resource.data.coachId));
+
+      allow delete: if isMe(resource.data.clientId);
+    }
+
     // Everything else is closed until we write rules for it.
     match /{document=**} {
       allow read, write: if false;

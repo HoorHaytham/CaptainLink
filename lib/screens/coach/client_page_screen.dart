@@ -12,12 +12,15 @@ import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
+import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
 import '../../services/workout_service.dart';
 import '../../widgets/format.dart';
+import '../../widgets/progress_photos.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/session_card.dart';
 import '../../widgets/user_avatar.dart';
+import '../../widgets/week_strip.dart';
 import '../auth/auth_helpers.dart';
 
 /// One client, seen by the coach (SPEC §5 "Client page").
@@ -55,8 +58,10 @@ class _ClientPageScreenState extends State<ClientPageScreen> {
       id,
       DateTime(today.year, today.month, today.day - 6),
     );
-    _history = workouts.watch(id);
-    _plan = context.read<PlanService>().watch(id);
+    // Shared by Overview (session card) and the History tab, which
+    // opens later: shareLatest replays the last value to it.
+    _history = shareLatest(workouts.watch(id));
+    _plan = shareLatest(context.read<PlanService>().watch(id));
   }
 
   @override
@@ -249,22 +254,14 @@ class _OverviewTab extends StatelessWidget {
                     const SizedBox(height: 16),
                     // Week calendar: a day ticks when a workout was logged
                     // on it (the coach never ticks by hand, SPEC §5).
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (final d in days)
-                          _DayDot(
-                            label: weekdayName(context, d.weekday, short: true),
-                            done: week.any((w) => Week.sameDay(w.date, d)),
-                            today: Week.sameDay(d, now),
-                          ),
-                      ],
-                    ),
+                    WeekStrip(days: days, workouts: week),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 12),
+            // Only photos the client chose to send (SPEC §4).
+            SharedPhotosStrip(coachId: link.coachId, clientId: link.clientId),
             Card(
               child: Column(
                 children: [
@@ -295,39 +292,6 @@ class _OverviewTab extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _DayDot extends StatelessWidget {
-  const _DayDot({required this.label, required this.done, required this.today});
-
-  final String label;
-  final bool done;
-  final bool today;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).extension<AppColors>()!;
-    return Column(
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelSmall),
-        const SizedBox(height: 6),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: done ? c.progress : null,
-            border: Border.all(
-              color: today ? Theme.of(context).colorScheme.primary : c.border,
-              width: today ? 2 : 1,
-            ),
-          ),
-          child: done ? Icon(Icons.check, size: 18, color: c.onProgress) : null,
-        ),
-      ],
     );
   }
 }

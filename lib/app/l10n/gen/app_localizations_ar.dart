@@ -693,4 +693,84 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startFailed => 'تعذّر البدء. تحقق من الاتصال.';
+
+  @override
+  String get todayWorkout => 'تمرين اليوم';
+
+  @override
+  String get statSessions => 'حصص';
+
+  @override
+  String get levelUps => 'ترقيات';
+
+  @override
+  String get statStreak => 'أسابيع متتالية';
+
+  @override
+  String get recentSessions => 'آخر الحصص';
+
+  @override
+  String get yourPlan => 'خطتك';
+
+  @override
+  String get inGymPlanNote =>
+      'المدرب يحتفظ بخطتك. كل حصة تتمرنها معه تظهر هنا.';
+
+  @override
+  String get noSessionsYet => 'لا توجد حصص بعد.';
+
+  @override
+  String get noCoachYet =>
+      'انضم لمدرب أولًا: امسح الـ QR الخاص به من الرئيسية.';
+
+  @override
+  String get personalBests => 'أفضل أرقامك';
+
+  @override
+  String get trends => 'التطور';
+
+  @override
+  String get levelUpCardEmpty =>
+      'لما توصل للحد الأعلى من العدات تترقى: وقت وزن أثقل.';
+
+  @override
+  String levelUpCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ترقيات',
+      one: 'ترقية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noProgressYet => 'أنهِ بعض الحصص وسيظهر تطورك هنا.';
+
+  @override
+  String get progressPhotos => 'صور التقدم';
+
+  @override
+  String get photosPrivateNote => 'خاصة: لا يراها غيرك حتى ترسل واحدة لمدربك.';
+
+  @override
+  String get sendToCoach => 'أرسل للمدرب';
+
+  @override
+  String get unsend => 'أوقف المشاركة';
+
+  @override
+  String get sentToCoach => 'أُرسلت للمدرب';
+
+  @override
+  String get deletePhoto => 'حذف الصورة';
+
+  @override
+  String get deletePhotoBody => 'ستُحذف الصورة نهائيًا، ومن عند المدرب أيضًا.';
+
+  @override
+  String get noPhotosShared => 'لا توجد صور تقدم مُرسلة بعد.';
+
+  @override
+  String get addProgressPhoto => 'أضف صورة';
 }

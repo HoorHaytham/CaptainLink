@@ -1303,6 +1303,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t start. Check your connection.'**
   String get startFailed;
+
+  /// No description provided for @todayWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s workout'**
+  String get todayWorkout;
+
+  /// No description provided for @statSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get statSessions;
+
+  /// No description provided for @levelUps.
+  ///
+  /// In en, this message translates to:
+  /// **'Level ups'**
+  String get levelUps;
+
+  /// No description provided for @statStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Week streak'**
+  String get statStreak;
+
+  /// No description provided for @recentSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get recentSessions;
+
+  /// No description provided for @yourPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get yourPlan;
+
+  /// No description provided for @inGymPlanNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach keeps your plan. Every session you do together shows here.'**
+  String get inGymPlanNote;
+
+  /// No description provided for @noSessionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions yet.'**
+  String get noSessionsYet;
+
+  /// No description provided for @noCoachYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a coach first: scan their QR on Home.'**
+  String get noCoachYet;
+
+  /// No description provided for @personalBests.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal bests'**
+  String get personalBests;
+
+  /// No description provided for @trends.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends'**
+  String get trends;
+
+  /// No description provided for @levelUpCardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit the top of a rep range and you level up: time for a heavier weight.'**
+  String get levelUpCardEmpty;
+
+  /// No description provided for @levelUpCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 level up} other{{n} level ups}}'**
+  String levelUpCount(int n);
+
+  /// No description provided for @noProgressYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a few sessions and your progress shows here.'**
+  String get noProgressYet;
+
+  /// No description provided for @progressPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress photos'**
+  String get progressPhotos;
+
+  /// No description provided for @photosPrivateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Private: only you see these until you send one to your coach.'**
+  String get photosPrivateNote;
+
+  /// No description provided for @sendToCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to coach'**
+  String get sendToCoach;
+
+  /// No description provided for @unsend.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get unsend;
+
+  /// No description provided for @sentToCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to coach'**
+  String get sentToCoach;
+
+  /// No description provided for @deletePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete photo'**
+  String get deletePhoto;
+
+  /// No description provided for @deletePhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo is deleted for good, also from your coach\'s view.'**
+  String get deletePhotoBody;
+
+  /// No description provided for @noPhotosShared.
+  ///
+  /// In en, this message translates to:
+  /// **'No progress photos shared yet.'**
+  String get noPhotosShared;
+
+  /// No description provided for @addProgressPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addProgressPhoto;
 }
 
 class _AppLocalizationsDelegate

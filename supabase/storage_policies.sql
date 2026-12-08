@@ -59,3 +59,57 @@ create policy "avatars: delete own" on storage.objects
   for delete to anon, authenticated
   using (bucket_id = 'avatars'
          and (storage.foldername(name))[1] = public.firebase_uid());
+
+-- ============================================================
+-- Step 8: progress photos. PRIVATE bucket: no public links; the app asks
+-- for a short-lived signed link, which only works if a policy below
+-- lets that user read the file.
+--   {clientUid}/{id}.jpg                      the client's own (private)
+--   shared/{coachUid}/{clientUid}/{id}.jpg    a copy "sent to coach"
+-- "Stop sharing" deletes the copy, so the coach really loses access.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('progress', 'progress', false, 5242880, array['image/jpeg', 'image/png'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "progress: own files" on storage.objects;
+drop policy if exists "progress: client writes shared copy" on storage.objects;
+drop policy if exists "progress: client reads shared copy" on storage.objects;
+drop policy if exists "progress: client deletes shared copy" on storage.objects;
+drop policy if exists "progress: coach reads shared" on storage.objects;
+
+-- Own folder: read, upload, replace, delete.
+create policy "progress: own files" on storage.objects
+  for all to anon, authenticated
+  using (bucket_id = 'progress'
+         and (storage.foldername(name))[1] = public.firebase_uid())
+  with check (bucket_id = 'progress'
+              and (storage.foldername(name))[1] = public.firebase_uid());
+
+-- shared/{coach}/{client}/…: the CLIENT (3rd folder) creates and removes it…
+create policy "progress: client writes shared copy" on storage.objects
+  for insert to anon, authenticated
+  with check (bucket_id = 'progress'
+              and (storage.foldername(name))[1] = 'shared'
+              and (storage.foldername(name))[3] = public.firebase_uid());
+
+create policy "progress: client reads shared copy" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'progress'
+         and (storage.foldername(name))[1] = 'shared'
+         and (storage.foldername(name))[3] = public.firebase_uid());
+
+create policy "progress: client deletes shared copy" on storage.objects
+  for delete to anon, authenticated
+  using (bucket_id = 'progress'
+         and (storage.foldername(name))[1] = 'shared'
+         and (storage.foldername(name))[3] = public.firebase_uid());
+
+-- …and the COACH (2nd folder) can only read it.
+create policy "progress: coach reads shared" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'progress'
+         and (storage.foldername(name))[1] = 'shared'
+         and (storage.foldername(name))[2] = public.firebase_uid());

@@ -11,12 +11,17 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   Timestamp,
+  collection,
+  deleteDoc,
   doc,
   getDoc,
+  getDocs,
   increment,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 
@@ -279,5 +284,61 @@ describe('custom exercises (library)', () => {
   test('the name must be 1 to 60 characters', async () => {
     await assertFails(setDoc(ex(COACH, 'e1'), { name: '' }));
     await assertFails(setDoc(ex(COACH, 'e1'), { name: 'x'.repeat(61) }));
+  });
+});
+
+describe('progress photos (SPEC §4)', () => {
+  const photo = (extra = {}) => ({
+    clientId: CLIENT,
+    path: `${CLIENT}/p1.jpg`,
+    sharedWithCoach: false,
+    coachId: null,
+    createdAt: Timestamp.now(),
+    ...extra,
+  });
+  const p = (uid) => doc(as(uid), 'photos', 'p1');
+
+  test('a new photo is private: the client reads it, the coach can not', async () => {
+    await seed((db) => setDoc(doc(db, 'links', LINK), linkData()));
+    await assertFails(setDoc(p(CLIENT), photo({ sharedWithCoach: true, coachId: COACH })));
+    await assertSucceeds(setDoc(p(CLIENT), photo()));
+    await assertSucceeds(getDoc(p(CLIENT)));
+    await assertFails(getDoc(p(COACH)));
+  });
+
+  test('"Send to coach" works only with an active link; then the coach reads it', async () => {
+    await seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData({ status: 'paused' }));
+      await setDoc(doc(db, 'photos', 'p1'), photo());
+    });
+    const share = { sharedWithCoach: true, coachId: COACH, sharedPath: 'shared/x.jpg' };
+    await assertFails(updateDoc(p(CLIENT), share)); // paused = read-only
+    await seed((db) => updateDoc(doc(db, 'links', LINK), { status: 'active' }));
+    await assertSucceeds(updateDoc(p(CLIENT), share));
+    await assertSucceeds(getDoc(p(COACH)));
+    // The coach's list query only asks for photos shared with them.
+    const q = query(
+      collection(as(COACH), 'photos'),
+      where('coachId', '==', COACH),
+      where('clientId', '==', CLIENT),
+      where('sharedWithCoach', '==', true),
+    );
+    await assertSucceeds(getDocs(q));
+    // Stop sharing: the coach loses access again.
+    await assertSucceeds(updateDoc(p(CLIENT), { sharedWithCoach: false }));
+    await assertFails(getDoc(p(COACH)));
+  });
+
+  test('nobody else can share, move or delete it', async () => {
+    await seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData());
+      await setDoc(doc(db, 'links', `${COACH}_${EVE}`), linkData({ clientId: EVE }));
+      await setDoc(doc(db, 'photos', 'p1'), photo());
+    });
+    await assertFails(getDoc(p(EVE)));
+    await assertFails(updateDoc(p(EVE), { sharedWithCoach: true, coachId: COACH }));
+    await assertFails(updateDoc(p(CLIENT), { path: 'eve/other.jpg' }));
+    await assertFails(deleteDoc(p(COACH)));
+    await assertSucceeds(deleteDoc(p(CLIENT)));
   });
 });

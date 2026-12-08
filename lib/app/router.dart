@@ -6,6 +6,8 @@ import '../screens/auth/login_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
 import '../screens/auth/splash_screen.dart';
 import '../screens/client/client_home_screen.dart';
+import '../screens/client/client_plan_screen.dart';
+import '../screens/client/client_progress_screen.dart';
 import '../screens/client/scan_invite_screen.dart';
 import '../screens/coach/client_page_screen.dart';
 import '../screens/coach/clients_screen.dart';
@@ -148,8 +150,22 @@ GoRouter createRouter(SessionProvider session) {
               ),
             ],
           ),
-          _branch('/client/plan', (l10n) => l10n.tabPlan, 6),
-          _branch('/client/progress', (l10n) => l10n.tabProgress, 8),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/client/plan',
+                builder: (_, _) => const ClientPlanScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/client/progress',
+                builder: (_, _) => const ClientProgressScreen(),
+              ),
+            ],
+          ),
           _branch('/client/chat', (l10n) => l10n.tabChat, 9),
         ],
       ),
