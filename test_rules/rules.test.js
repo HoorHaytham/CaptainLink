@@ -342,3 +342,60 @@ describe('progress photos (SPEC §4)', () => {
     await assertSucceeds(deleteDoc(p(CLIENT)));
   });
 });
+
+describe('chat (SPEC §4)', () => {
+  const m = (uid, id) => doc(as(uid), 'chats', LINK, 'messages', id);
+  const text = (uid, t = 'hi') => ({
+    senderId: uid,
+    type: 'text',
+    payload: { text: t },
+    createdAt: serverTimestamp(),
+  });
+  beforeEach(() => seed((db) => setDoc(doc(db, 'links', LINK), linkData())));
+
+  test('both link members chat; nobody else reads or writes', async () => {
+    await assertSucceeds(setDoc(m(COACH, 'a'), text(COACH)));
+    await assertSucceeds(setDoc(m(CLIENT, 'b'), text(CLIENT)));
+    await assertSucceeds(getDoc(m(CLIENT, 'a')));
+    await assertFails(getDoc(m(EVE, 'a')));
+    await assertFails(setDoc(m(EVE, 'c'), text(EVE)));
+    // Can't pretend to be the other person, or fake the time.
+    await assertFails(setDoc(m(CLIENT, 'd'), text(COACH)));
+    await assertFails(setDoc(m(CLIENT, 'e'), { ...text(CLIENT), createdAt: Timestamp.now() }));
+  });
+
+  test('a paused link is read-only', async () => {
+    await seed((db) => updateDoc(doc(db, 'links', LINK), { status: 'paused' }));
+    await assertFails(setDoc(m(CLIENT, 'a'), text(CLIENT)));
+  });
+
+  test('session-time card: coach sends, client only confirms', async () => {
+    const card = (uid) => ({
+      senderId: uid,
+      type: 'sessionTime',
+      payload: { at: Timestamp.now(), confirmed: false },
+      createdAt: serverTimestamp(),
+    });
+    await assertFails(setDoc(m(CLIENT, 's0'), card(CLIENT)));
+    await assertSucceeds(setDoc(m(COACH, 's1'), card(COACH)));
+    await assertFails(updateDoc(m(CLIENT, 's1'), { 'payload.at': Timestamp.now() }));
+    await assertFails(updateDoc(m(COACH, 's1'), { 'payload.confirmed': true }));
+    await assertSucceeds(updateDoc(m(CLIENT, 's1'), { 'payload.confirmed': true }));
+  });
+
+  test('media lives in my own folder; only I can delete it', async () => {
+    const img = (uid, path) => ({
+      senderId: uid,
+      type: 'image',
+      payload: { path },
+      createdAt: serverTimestamp(),
+    });
+    await assertFails(setDoc(m(CLIENT, 'i0'), img(CLIENT, `${LINK}/${COACH}/x.jpg`)));
+    await assertSucceeds(setDoc(m(CLIENT, 'i1'), img(CLIENT, `${LINK}/${CLIENT}/x.jpg`)));
+    await assertFails(deleteDoc(m(COACH, 'i1')));
+    await assertSucceeds(deleteDoc(m(CLIENT, 'i1')));
+    // Text messages stay (only media can be deleted).
+    await assertSucceeds(setDoc(m(CLIENT, 't1'), text(CLIENT)));
+    await assertFails(deleteDoc(m(CLIENT, 't1')));
+  });
+});

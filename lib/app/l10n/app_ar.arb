@@ -223,5 +223,22 @@
   "deletePhoto": "حذف الصورة",
   "deletePhotoBody": "ستُحذف الصورة نهائيًا، ومن عند المدرب أيضًا.",
   "noPhotosShared": "لا توجد صور تقدم مُرسلة بعد.",
-  "addProgressPhoto": "أضف صورة"
+  "addProgressPhoto": "أضف صورة",
+  "typeMessage": "رسالة",
+  "send": "إرسال",
+  "voiceNote": "رسالة صوتية",
+  "recording": "جارٍ التسجيل… {time}",
+  "micDenied": "اسمح باستخدام الميكروفون لإرسال رسائل صوتية.",
+  "sendPhoto": "صورة",
+  "setSessionTime": "حدد موعد الحصة",
+  "sendWorkoutDay": "أرسل يوم تمرين",
+  "sessionCardTitle": "الحصة القادمة",
+  "confirmSession": "تأكيد",
+  "sessionConfirmed": "تم التأكيد",
+  "waitingForClient": "في انتظار تأكيد المتدرب",
+  "deleteForBoth": "حذفها عندكما أنتما الاثنين؟",
+  "noMessagesYet": "لا توجد رسائل بعد. قل مرحبًا!",
+  "chatReadOnly": "هذا الارتباط متوقف مؤقتًا: المحادثة للقراءة فقط.",
+  "sendFailed": "تعذّر الإرسال. تحقق من الاتصال.",
+  "workoutDayCard": "تمرين: {day}"
 }

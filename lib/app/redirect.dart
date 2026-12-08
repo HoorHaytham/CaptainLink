@@ -5,6 +5,7 @@ const loginPath = '/login';
 const signUpPath = '/signup';
 const coachHome = '/coach/clients';
 const clientHome = '/client/home';
+const coachChat = '/coach/chat';
 
 String homeFor(UserRole role) =>
     role == UserRole.coach ? coachHome : clientHome;

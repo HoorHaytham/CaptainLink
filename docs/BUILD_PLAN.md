@@ -23,7 +23,7 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 | 6 | Plan builder: days (name, add, delete), exercises (type, sets, reps, rest, superset), save with version | L2, L3, L6 | Dec 4–5 | [x] Dec 8 (exercises from the step 5 library picker; numbers via −/+ sheets) |
 | 7 | **Live session (core workflow):** coach logs sets → client sees live (StreamProvider); rest timer; week ticking; level up; 24 h edit lock | L4, L6, L8 | Dec 6–7 | [x] Dec 8 (one SessionScreen for logger + watcher; finish = batch with package −1; vibration on rest end) |
 | 8 | Client side: home, progress (level ups, bests), private progress photos + send to coach | L3, L9 | Dec 8 | [x] Dec 8 (private photos bucket + copy on share; shareLatest fix for late listeners) |
-| 9 | Chat: text, images, voice notes (microphone), session-time card + confirm, send workout day | L8 | Dec 9 | [ ] |
+| 9 | Chat: text, images, voice notes (microphone), session-time card + confirm, send workout day | L8 | Dec 9 | [x] Dec 8 (private `chat` bucket per link; cards = batches with the link; only the newest session card can be confirmed) |
 | 10 | Push notifications: FCM + Supabase Edge Function; tap opens the right screen | L8 | Dec 10 | [ ] |
 | 11 | AI: Gemini weekly summary via Supabase Edge Function | L9 (hosted model idea) | Dec 11 | [ ] |
 | 12 | Assessments, session packages, tiers + paused rule | L3, L8 | Dec 12 | [ ] |
@@ -40,7 +40,7 @@ Buffer: if a step slips, cut from the bottom of this list first: tiers UI → as
 - [x] Protected routes (step 2)
 - [ ] FCM; tap opens related screen (step 10)
 - [ ] One AI feature (step 11)
-- [ ] Camera/gallery + one more device capability: microphone, vibration (steps 2, 9, 7) — QR scanning (camera) added in step 4
+- [x] Camera/gallery + one more device capability: microphone, vibration (steps 2, 9, 7) — QR scanning (camera) added in step 4
 - [x] Local storage: SharedPreferences (steps 1, 5)
 - [ ] Persisted real-time two-account workflow (step 7)
 - [ ] README: install, config, testing, no secrets (step 14)

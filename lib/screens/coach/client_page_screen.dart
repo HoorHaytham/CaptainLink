@@ -137,7 +137,7 @@ class _ClientPage extends StatelessWidget {
           actions: [
             IconButton(
               tooltip: l10n.tabChat,
-              onPressed: () => soon(9),
+              onPressed: () => context.go('$coachHome/${link.id}/chat'),
               icon: const Icon(Icons.chat_bubble_outline),
             ),
             IconButton(

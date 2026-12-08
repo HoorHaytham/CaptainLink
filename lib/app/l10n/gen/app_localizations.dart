@@ -1441,6 +1441,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add photo'**
   String get addProgressPhoto;
+
+  /// No description provided for @typeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get typeMessage;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @voiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get voiceNote;
+
+  /// No description provided for @recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording… {time}'**
+  String recording(String time);
+
+  /// No description provided for @micDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone to send voice notes.'**
+  String get micDenied;
+
+  /// No description provided for @sendPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get sendPhoto;
+
+  /// No description provided for @setSessionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set session time'**
+  String get setSessionTime;
+
+  /// No description provided for @sendWorkoutDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Send workout day'**
+  String get sendWorkoutDay;
+
+  /// No description provided for @sessionCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next session'**
+  String get sessionCardTitle;
+
+  /// No description provided for @confirmSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmSession;
+
+  /// No description provided for @sessionConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get sessionConfirmed;
+
+  /// No description provided for @waitingForClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your client to confirm'**
+  String get waitingForClient;
+
+  /// No description provided for @deleteForBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for both of you?'**
+  String get deleteForBoth;
+
+  /// No description provided for @noMessagesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hi!'**
+  String get noMessagesYet;
+
+  /// No description provided for @chatReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is paused: chat is read-only.'**
+  String get chatReadOnly;
+
+  /// No description provided for @sendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Check your connection.'**
+  String get sendFailed;
+
+  /// No description provided for @workoutDayCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout: {day}'**
+  String workoutDayCard(String day);
 }
 
 class _AppLocalizationsDelegate

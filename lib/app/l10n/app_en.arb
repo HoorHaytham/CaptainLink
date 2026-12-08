@@ -430,5 +430,36 @@
   "deletePhoto": "Delete photo",
   "deletePhotoBody": "This photo is deleted for good, also from your coach's view.",
   "noPhotosShared": "No progress photos shared yet.",
-  "addProgressPhoto": "Add photo"
+  "addProgressPhoto": "Add photo",
+  "typeMessage": "Message",
+  "send": "Send",
+  "voiceNote": "Voice note",
+  "recording": "Recording… {time}",
+  "@recording": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "micDenied": "Allow the microphone to send voice notes.",
+  "sendPhoto": "Photo",
+  "setSessionTime": "Set session time",
+  "sendWorkoutDay": "Send workout day",
+  "sessionCardTitle": "Next session",
+  "confirmSession": "Confirm",
+  "sessionConfirmed": "Confirmed",
+  "waitingForClient": "Waiting for your client to confirm",
+  "deleteForBoth": "Delete for both of you?",
+  "noMessagesYet": "No messages yet. Say hi!",
+  "chatReadOnly": "This link is paused: chat is read-only.",
+  "sendFailed": "Couldn't send. Check your connection.",
+  "workoutDayCard": "Workout: {day}",
+  "@workoutDayCard": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  }
 }

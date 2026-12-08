@@ -772,4 +772,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addProgressPhoto => 'Add photo';
+
+  @override
+  String get typeMessage => 'Message';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get voiceNote => 'Voice note';
+
+  @override
+  String recording(String time) {
+    return 'Recording… $time';
+  }
+
+  @override
+  String get micDenied => 'Allow the microphone to send voice notes.';
+
+  @override
+  String get sendPhoto => 'Photo';
+
+  @override
+  String get setSessionTime => 'Set session time';
+
+  @override
+  String get sendWorkoutDay => 'Send workout day';
+
+  @override
+  String get sessionCardTitle => 'Next session';
+
+  @override
+  String get confirmSession => 'Confirm';
+
+  @override
+  String get sessionConfirmed => 'Confirmed';
+
+  @override
+  String get waitingForClient => 'Waiting for your client to confirm';
+
+  @override
+  String get deleteForBoth => 'Delete for both of you?';
+
+  @override
+  String get noMessagesYet => 'No messages yet. Say hi!';
+
+  @override
+  String get chatReadOnly => 'This link is paused: chat is read-only.';
+
+  @override
+  String get sendFailed => 'Couldn\'t send. Check your connection.';
+
+  @override
+  String workoutDayCard(String day) {
+    return 'Workout: $day';
+  }
 }

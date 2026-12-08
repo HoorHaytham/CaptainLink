@@ -237,6 +237,53 @@ service cloud.firestore {
         && request.resource.data.get('note', '').size() <= 500;
     }
 
+    // ---------- chats/{linkId}/messages/{id} ----------
+    // Chat (SPEC §4): only the two people in the link. The link id in the
+    // path tells us which link to check.
+    match /chats/{linkId}/messages/{msgId} {
+      function theLink() { return get(linkPath(linkId)).data; }
+      function isMember() {
+        return signedIn()
+          && (theLink().coachId == me() || theLink().clientId == me());
+      }
+      function msg() { return request.resource.data; }
+
+      allow read: if isMember();
+
+      allow create: if isMember()
+        && theLink().status == 'active'        // paused = read-only
+        && msg().senderId == me()
+        && msg().createdAt == request.time     // server clock, can't fake
+        && msg().keys().hasOnly(['senderId', 'type', 'payload', 'createdAt'])
+        && msg().type in ['text', 'image', 'voice', 'sessionTime', 'workoutDay']
+        // Cards come from the coach only; a new time starts unconfirmed.
+        && (!(msg().type in ['sessionTime', 'workoutDay'])
+            || theLink().coachId == me())
+        && (msg().type != 'sessionTime' || msg().payload.confirmed == false)
+        && (msg().type != 'text'
+            || (msg().payload.text is string
+                && msg().payload.text.size() > 0
+                && msg().payload.text.size() <= 2000))
+        // Media must sit in MY folder of THIS chat in Storage.
+        && (!(msg().type in ['image', 'voice'])
+            || msg().payload.path.matches(linkId + '/' + me() + '/.*'));
+
+      // The client confirms a session-time card (nothing else changes).
+      allow update: if signedIn()
+        && theLink().clientId == me()
+        && theLink().status == 'active'
+        && resource.data.type == 'sessionTime'
+        && changed().hasOnly(['payload'])
+        && msg().payload.diff(resource.data.payload).affectedKeys()
+             .hasOnly(['confirmed'])
+        && msg().payload.confirmed == true;
+
+      // "Delete own chat media" (SPEC §4): the sender, images/voice only.
+      allow delete: if signedIn()
+        && resource.data.senderId == me()
+        && resource.data.type in ['image', 'voice'];
+    }
+
     // ---------- photos/{id} ----------
     // Progress photos (SPEC §4): private to the client by default.
     // The coach can read one only while the client shares it with them.

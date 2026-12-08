@@ -5,18 +5,20 @@ import '../providers/session_provider.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/sign_up_screen.dart';
 import '../screens/auth/splash_screen.dart';
+import '../screens/client/client_chat_screen.dart';
 import '../screens/client/client_home_screen.dart';
 import '../screens/client/client_plan_screen.dart';
 import '../screens/client/client_progress_screen.dart';
 import '../screens/client/scan_invite_screen.dart';
+import '../screens/coach/chats_screen.dart';
 import '../screens/coach/client_page_screen.dart';
 import '../screens/coach/clients_screen.dart';
 import '../screens/coach/library_screen.dart';
 import '../screens/coach/plan_builder_screen.dart';
+import '../screens/shared/chat_screen.dart';
 import '../screens/shared/profile_screen.dart';
 import '../screens/shared/session_screen.dart';
 import '../widgets/floating_nav_bar.dart';
-import '../widgets/placeholder_screen.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'redirect.dart';
 
@@ -27,7 +29,11 @@ import 'redirect.dart';
 ///   signing in/out moves the user automatically.
 /// - StatefulShellRoute = the bottom bar; each tab keeps its own history.
 GoRouter createRouter(SessionProvider session) {
+  // The top navigator, ABOVE the tabs. Routes with this parentNavigatorKey
+  // cover the bottom bar (chat: keyboard + composer get the full screen).
+  final rootKey = GlobalKey<NavigatorState>();
   return GoRouter(
+    navigatorKey: rootKey,
     initialLocation: splashPath,
     refreshListenable: session,
     redirect: (context, state) => appRedirect(
@@ -73,6 +79,13 @@ GoRouter createRouter(SessionProvider session) {
                           linkId: state.pathParameters['linkId']!,
                         ),
                       ),
+                      // /coach/clients/{linkId}/chat: chat icon on the page
+                      GoRoute(
+                        path: 'chat',
+                        parentNavigatorKey: rootKey,
+                        builder: (_, state) =>
+                            ChatScreen(linkId: state.pathParameters['linkId']!),
+                      ),
                       // /coach/clients/{linkId}/session/{workoutId}
                       GoRoute(
                         path: 'session/:workoutId',
@@ -95,7 +108,23 @@ GoRouter createRouter(SessionProvider session) {
               ),
             ],
           ),
-          _branch('/coach/chat', (l10n) => l10n.tabChat, 9),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: coachChat,
+                builder: (_, _) => const ChatsScreen(),
+                routes: [
+                  // /coach/chat/{linkId}
+                  GoRoute(
+                    path: ':linkId',
+                    parentNavigatorKey: rootKey,
+                    builder: (_, state) =>
+                        ChatScreen(linkId: state.pathParameters['linkId']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -166,27 +195,15 @@ GoRouter createRouter(SessionProvider session) {
               ),
             ],
           ),
-          _branch('/client/chat', (l10n) => l10n.tabChat, 9),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/client/chat',
+                builder: (_, _) => const ClientChatScreen(),
+              ),
+            ],
+          ),
         ],
-      ),
-    ],
-  );
-}
-
-/// One bottom-bar tab that only shows a placeholder for now.
-StatefulShellBranch _branch(
-  String path,
-  String Function(AppLocalizations) title,
-  int step,
-) {
-  return StatefulShellBranch(
-    routes: [
-      GoRoute(
-        path: path,
-        builder: (context, _) => PlaceholderScreen(
-          title: title(AppLocalizations.of(context)),
-          step: step,
-        ),
       ),
     ],
   );

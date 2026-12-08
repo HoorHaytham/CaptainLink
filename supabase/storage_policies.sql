@@ -113,3 +113,41 @@ create policy "progress: coach reads shared" on storage.objects
   using (bucket_id = 'progress'
          and (storage.foldername(name))[1] = 'shared'
          and (storage.foldername(name))[2] = public.firebase_uid());
+
+-- ============================================================
+-- Step 9: chat images + voice notes. PRIVATE bucket.
+--   {linkId}/{senderUid}/{id}.jpg | .m4a      linkId = {coachUid}_{clientUid}
+-- Firebase uids never contain "_", so split_part() gives back the two
+-- people of the link: both may READ, only the sender writes/deletes in
+-- their own folder. (Firestore rules still decide who may SEND.)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('chat', 'chat', false, 10485760,
+        array['image/jpeg', 'image/png', 'audio/mp4', 'audio/aac', 'audio/m4a'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "chat: members read" on storage.objects;
+drop policy if exists "chat: sender uploads" on storage.objects;
+drop policy if exists "chat: sender deletes" on storage.objects;
+
+create policy "chat: members read" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'chat'
+         and public.firebase_uid() in (
+           split_part((storage.foldername(name))[1], '_', 1),
+           split_part((storage.foldername(name))[1], '_', 2)));
+
+create policy "chat: sender uploads" on storage.objects
+  for insert to anon, authenticated
+  with check (bucket_id = 'chat'
+              and (storage.foldername(name))[2] = public.firebase_uid()
+              and public.firebase_uid() in (
+                split_part((storage.foldername(name))[1], '_', 1),
+                split_part((storage.foldername(name))[1], '_', 2)));
+
+create policy "chat: sender deletes" on storage.objects
+  for delete to anon, authenticated
+  using (bucket_id = 'chat'
+         and (storage.foldername(name))[2] = public.firebase_uid());

@@ -773,4 +773,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addProgressPhoto => 'أضف صورة';
+
+  @override
+  String get typeMessage => 'رسالة';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String get voiceNote => 'رسالة صوتية';
+
+  @override
+  String recording(String time) {
+    return 'جارٍ التسجيل… $time';
+  }
+
+  @override
+  String get micDenied => 'اسمح باستخدام الميكروفون لإرسال رسائل صوتية.';
+
+  @override
+  String get sendPhoto => 'صورة';
+
+  @override
+  String get setSessionTime => 'حدد موعد الحصة';
+
+  @override
+  String get sendWorkoutDay => 'أرسل يوم تمرين';
+
+  @override
+  String get sessionCardTitle => 'الحصة القادمة';
+
+  @override
+  String get confirmSession => 'تأكيد';
+
+  @override
+  String get sessionConfirmed => 'تم التأكيد';
+
+  @override
+  String get waitingForClient => 'في انتظار تأكيد المتدرب';
+
+  @override
+  String get deleteForBoth => 'حذفها عندكما أنتما الاثنين؟';
+
+  @override
+  String get noMessagesYet => 'لا توجد رسائل بعد. قل مرحبًا!';
+
+  @override
+  String get chatReadOnly => 'هذا الارتباط متوقف مؤقتًا: المحادثة للقراءة فقط.';
+
+  @override
+  String get sendFailed => 'تعذّر الإرسال. تحقق من الاتصال.';
+
+  @override
+  String workoutDayCard(String day) {
+    return 'تمرين: $day';
+  }
 }
