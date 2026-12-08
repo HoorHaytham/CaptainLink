@@ -266,7 +266,7 @@ class _ClientRowState extends State<_ClientRow> {
       l.id,
       Week.startOf(DateTime.now(), l.weekStart),
     );
-    _last = workouts.watch(l.id, limit: 1);
+    _last = workouts.watch(l.id, limit: 3);
   }
 
   @override
@@ -278,7 +278,8 @@ class _ClientRowState extends State<_ClientRow> {
     return StreamBuilder<List<Workout>>(
       stream: _thisWeek,
       builder: (context, weekSnap) {
-        final done = weekSnap.data?.length ?? 0;
+        // Only finished sessions count towards the week.
+        final done = weekSnap.data?.where((w) => w.isFinished).length ?? 0;
         final behind = Week.isBehind(
           done: done,
           target: link.weeklyTarget,
@@ -336,7 +337,9 @@ class _ClientRowState extends State<_ClientRow> {
                             StreamBuilder<List<Workout>>(
                               stream: _last,
                               builder: (context, s) {
-                                final last = s.data?.firstOrNull;
+                                final last = s.data
+                                    ?.where((w) => w.isFinished)
+                                    .firstOrNull;
                                 return Text(
                                   last == null
                                       ? l10n.noWorkoutsYet

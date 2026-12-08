@@ -1111,6 +1111,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep editing'**
   String get keepEditing;
+
+  /// No description provided for @startSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Start session'**
+  String get startSession;
+
+  /// No description provided for @resumeSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume session'**
+  String get resumeSession;
+
+  /// No description provided for @startWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Start workout'**
+  String get startWorkout;
+
+  /// No description provided for @otherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Other day'**
+  String get otherDay;
+
+  /// No description provided for @pickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get pickDay;
+
+  /// No description provided for @nextUpDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {day}'**
+  String nextUpDay(String day);
+
+  /// No description provided for @liveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get liveNow;
+
+  /// No description provided for @liveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Live now: {day}'**
+  String liveSession(String day);
+
+  /// No description provided for @watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get watch;
+
+  /// No description provided for @finishSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish session'**
+  String get finishSession;
+
+  /// No description provided for @finishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish this session?'**
+  String get finishTitle;
+
+  /// No description provided for @finishBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Today ticks on the week calendar for both of you.'**
+  String get finishBody;
+
+  /// No description provided for @finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get finished;
+
+  /// No description provided for @colSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get colSet;
+
+  /// No description provided for @colLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time'**
+  String get colLast;
+
+  /// No description provided for @colKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get colKg;
+
+  /// No description provided for @colReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get colReps;
+
+  /// No description provided for @colTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get colTime;
+
+  /// No description provided for @restLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get restLabel;
+
+  /// No description provided for @plus15.
+  ///
+  /// In en, this message translates to:
+  /// **'+15 s'**
+  String get plus15;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @levelUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Level up'**
+  String get levelUp;
+
+  /// No description provided for @goHeavier.
+  ///
+  /// In en, this message translates to:
+  /// **'Hit the top last time: go heavier'**
+  String get goHeavier;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @upNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next: {name} · set {n}'**
+  String upNext(String name, int n);
+
+  /// No description provided for @allSetsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All sets done. Tap Finish when you\'re ready.'**
+  String get allSetsDone;
+
+  /// No description provided for @noSetsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sets yet. They appear here as they\'re logged.'**
+  String get noSetsYet;
+
+  /// No description provided for @inProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get inProgress;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked: more than 24 h ago'**
+  String get locked;
+
+  /// No description provided for @editingFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing a finished session. Changes are marked \"Edited\".'**
+  String get editingFinished;
+
+  /// No description provided for @startFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start. Check your connection.'**
+  String get startFailed;
 }
 
 class _AppLocalizationsDelegate

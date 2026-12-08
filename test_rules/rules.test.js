@@ -235,6 +235,23 @@ describe('workouts', () => {
     await assertSucceeds(updateDoc(doc(as(COACH), ...path('fresh')), { notes: 'x', edited: true }));
     await assertFails(updateDoc(doc(as(COACH), ...path('old')), { notes: 'x', edited: true }));
   });
+  test('live session: sets while open, then Finish + package −1 in one batch', async () => {
+    await seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData({ type: 'inGym', package: { total: 10, left: 4, confirmed: true } }));
+      await setDoc(doc(db, ...path('live')), { ...w(COACH), createdAt: Timestamp.now() });
+    });
+    const coach = as(COACH);
+    // Ticking sets before Finish does NOT need "edited".
+    await assertSucceeds(updateDoc(doc(coach, ...path('live')), { sets: [{ exercise: 'Bench', weight: 60, reps: 12, levelUp: true }] }));
+    // The client watching can't add sets to the coach's session.
+    await assertFails(updateDoc(doc(as(CLIENT), ...path('live')), { sets: [] }));
+    const b = writeBatch(coach);
+    b.update(doc(coach, ...path('live')), { notes: 'good', finishedAt: serverTimestamp() });
+    b.update(doc(coach, 'links', LINK), { 'package.left': 3 });
+    await assertSucceeds(b.commit());
+    // After Finish, a change without "edited" is refused.
+    await assertFails(updateDoc(doc(coach, ...path('live')), { sets: [] }));
+  });
   test('strangers cannot read a link’s workouts', async () => {
     await seed(async (db) => {
       await setDoc(doc(db, 'links', LINK), linkData());

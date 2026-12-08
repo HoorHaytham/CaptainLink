@@ -344,5 +344,61 @@
   "unsavedTitle": "Leave without saving?",
   "unsavedBody": "Your changes to this plan will be lost.",
   "leave": "Leave",
-  "keepEditing": "Keep editing"
+  "keepEditing": "Keep editing",
+  "startSession": "Start session",
+  "resumeSession": "Resume session",
+  "startWorkout": "Start workout",
+  "otherDay": "Other day",
+  "pickDay": "Pick a day",
+  "nextUpDay": "Next: {day}",
+  "@nextUpDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "liveNow": "LIVE",
+  "liveSession": "Live now: {day}",
+  "@liveSession": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "watch": "Watch",
+  "finishSession": "Finish session",
+  "finishTitle": "Finish this session?",
+  "finishBody": "Today ticks on the week calendar for both of you.",
+  "finished": "Finished",
+  "colSet": "Set",
+  "colLast": "Last time",
+  "colKg": "kg",
+  "colReps": "Reps",
+  "colTime": "Time",
+  "restLabel": "Rest",
+  "plus15": "+15 s",
+  "skip": "Skip",
+  "levelUp": "Level up",
+  "goHeavier": "Hit the top last time: go heavier",
+  "notes": "Notes",
+  "upNext": "Up next: {name} · set {n}",
+  "@upNext": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "allSetsDone": "All sets done. Tap Finish when you're ready.",
+  "noSetsYet": "No sets yet. They appear here as they're logged.",
+  "inProgress": "In progress",
+  "edit": "Edit",
+  "locked": "Locked: more than 24 h ago",
+  "editingFinished": "Editing a finished session. Changes are marked \"Edited\".",
+  "startFailed": "Couldn't start. Check your connection."
 }

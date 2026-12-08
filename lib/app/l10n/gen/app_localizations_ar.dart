@@ -590,4 +590,107 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get keepEditing => 'كمّل تعديل';
+
+  @override
+  String get startSession => 'ابدأ الحصة';
+
+  @override
+  String get resumeSession => 'أكمل الحصة';
+
+  @override
+  String get startWorkout => 'ابدأ التمرين';
+
+  @override
+  String get otherDay => 'يوم آخر';
+
+  @override
+  String get pickDay => 'اختر يومًا';
+
+  @override
+  String nextUpDay(String day) {
+    return 'التالي: $day';
+  }
+
+  @override
+  String get liveNow => 'مباشر';
+
+  @override
+  String liveSession(String day) {
+    return 'مباشر الآن: $day';
+  }
+
+  @override
+  String get watch => 'شاهد';
+
+  @override
+  String get finishSession => 'إنهاء الحصة';
+
+  @override
+  String get finishTitle => 'إنهاء هذه الحصة؟';
+
+  @override
+  String get finishBody => 'سيتم تعليم اليوم في تقويم الأسبوع عندكما.';
+
+  @override
+  String get finished => 'انتهت';
+
+  @override
+  String get colSet => 'المجموعة';
+
+  @override
+  String get colLast => 'آخر مرة';
+
+  @override
+  String get colKg => 'كجم';
+
+  @override
+  String get colReps => 'عدات';
+
+  @override
+  String get colTime => 'الوقت';
+
+  @override
+  String get restLabel => 'راحة';
+
+  @override
+  String get plus15 => '+15 ث';
+
+  @override
+  String get skip => 'تخطَّ';
+
+  @override
+  String get levelUp => 'ارفع الوزن';
+
+  @override
+  String get goHeavier => 'وصلت للحد الأعلى آخر مرة: زوّد الوزن';
+
+  @override
+  String get notes => 'ملاحظات';
+
+  @override
+  String upNext(String name, int n) {
+    return 'التالي: $name · مجموعة $n';
+  }
+
+  @override
+  String get allSetsDone => 'خلصت كل المجموعات. اضغط إنهاء عندما تكون جاهزًا.';
+
+  @override
+  String get noSetsYet => 'لا توجد مجموعات بعد. ستظهر هنا أولًا بأول.';
+
+  @override
+  String get inProgress => 'جارية';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get locked => 'مقفلة: مرّ أكثر من 24 ساعة';
+
+  @override
+  String get editingFinished =>
+      'تعديل حصة منتهية. ستظهر التغييرات كـ \"معدّلة\".';
+
+  @override
+  String get startFailed => 'تعذّر البدء. تحقق من الاتصال.';
 }

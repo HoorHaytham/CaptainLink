@@ -12,6 +12,7 @@ import '../screens/coach/clients_screen.dart';
 import '../screens/coach/library_screen.dart';
 import '../screens/coach/plan_builder_screen.dart';
 import '../screens/shared/profile_screen.dart';
+import '../screens/shared/session_screen.dart';
 import '../widgets/floating_nav_bar.dart';
 import '../widgets/placeholder_screen.dart';
 import 'l10n/gen/app_localizations.dart';
@@ -70,6 +71,14 @@ GoRouter createRouter(SessionProvider session) {
                           linkId: state.pathParameters['linkId']!,
                         ),
                       ),
+                      // /coach/clients/{linkId}/session/{workoutId}
+                      GoRoute(
+                        path: 'session/:workoutId',
+                        builder: (_, state) => SessionScreen(
+                          linkId: state.pathParameters['linkId']!,
+                          workoutId: state.pathParameters['workoutId']!,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -125,6 +134,15 @@ GoRouter createRouter(SessionProvider session) {
                   GoRoute(
                     path: 'scan',
                     builder: (_, _) => const ScanInviteScreen(),
+                  ),
+                  // /client/home/session/{linkId}/{workoutId}: watch the
+                  // coach log live, or (remote) log my own workout.
+                  GoRoute(
+                    path: 'session/:linkId/:workoutId',
+                    builder: (_, state) => SessionScreen(
+                      linkId: state.pathParameters['linkId']!,
+                      workoutId: state.pathParameters['workoutId']!,
+                    ),
                   ),
                 ],
               ),

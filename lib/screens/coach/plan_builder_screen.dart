@@ -10,6 +10,7 @@ import '../../services/plan_service.dart';
 import '../../widgets/exercise_tile.dart';
 import '../../widgets/number_sheet.dart';
 import '../../widgets/text_prompt.dart';
+import '../../widgets/value_box.dart';
 import '../auth/auth_helpers.dart';
 import 'library_screen.dart';
 
@@ -541,7 +542,7 @@ class _ExerciseCard extends StatelessWidget {
             // Big tappable values (SPEC §5).
             Row(
               children: [
-                _ValueBox(
+                ValueBox(
                   label: l10n.sets,
                   value: '${e.sets}',
                   onTap: () => _editOne(
@@ -550,12 +551,12 @@ class _ExerciseCard extends StatelessWidget {
                     (v) => e.copyWith(sets: v.toInt()),
                   ),
                 ),
-                _ValueBox(
+                ValueBox(
                   label: e.type == ExerciseType.time ? l10n.time : l10n.reps,
                   value: e.target,
                   onTap: () => _editTarget(context),
                 ),
-                _ValueBox(
+                ValueBox(
                   label: l10n.rest,
                   value: '${e.restSec} s',
                   onTap: () => _editOne(
@@ -570,7 +571,7 @@ class _ExerciseCard extends StatelessWidget {
                     (v) => e.copyWith(restSec: v.toInt()),
                   ),
                 ),
-                _ValueBox(
+                ValueBox(
                   label: l10n.weightKg,
                   value: e.weight == null ? '—' : formatNum(e.weight!),
                   onTap: () => _editOne(
@@ -603,47 +604,6 @@ class _ExerciseCard extends StatelessWidget {
               ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A big value the coach taps to change: "Sets 3", "Reps 8–12"…
-class _ValueBox extends StatelessWidget {
-  const _ValueBox({
-    required this.label,
-    required this.value,
-    required this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final c = Theme.of(context).extension<AppColors>()!;
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(end: 8),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              border: Border.all(color: c.border),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              children: [
-                Text(label, style: text.labelSmall?.copyWith(color: c.muted)),
-                Text(value, style: text.titleLarge),
-              ],
-            ),
-          ),
         ),
       ),
     );

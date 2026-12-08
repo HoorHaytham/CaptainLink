@@ -16,6 +16,7 @@ import '../../services/user_service.dart';
 import '../../services/workout_service.dart';
 import '../../widgets/format.dart';
 import '../../widgets/progress_ring.dart';
+import '../../widgets/session_card.dart';
 import '../../widgets/user_avatar.dart';
 import '../auth/auth_helpers.dart';
 
@@ -153,9 +154,14 @@ class _ClientPage extends StatelessWidget {
         ),
         body: TabBarView(
           children: [
-            _OverviewTab(link: link, recent: recent),
+            _OverviewTab(
+              link: link,
+              recent: recent,
+              history: history,
+              plan: plan,
+            ),
             _PlanTab(plan: plan, linkId: link.id),
-            _HistoryTab(history: history),
+            _HistoryTab(history: history, linkId: link.id),
             _SoonTab(step: 12),
             _PackageTab(link: link),
           ],
@@ -169,10 +175,17 @@ const _pad = EdgeInsetsDirectional.fromSTEB(20, 20, 20, 120);
 
 /// Next session, this week's calendar + ring, link settings.
 class _OverviewTab extends StatelessWidget {
-  const _OverviewTab({required this.link, required this.recent});
+  const _OverviewTab({
+    required this.link,
+    required this.recent,
+    required this.history,
+    required this.plan,
+  });
 
   final Link link;
   final Stream<List<Workout>> recent;
+  final Stream<List<Workout>> history;
+  final Stream<Plan?> plan;
 
   @override
   Widget build(BuildContext context) {
@@ -185,14 +198,24 @@ class _OverviewTab extends StatelessWidget {
     return StreamBuilder<List<Workout>>(
       stream: recent,
       builder: (context, snap) {
-        // Keep only this week's workouts (the stream covers 7 days).
+        // Keep only this week's FINISHED workouts (the stream covers 7
+        // days). A session ticks its day when it's finished.
         final week = [
           for (final w in snap.data ?? <Workout>[])
-            if (!w.date.isBefore(days.first)) w,
+            if (w.isFinished && !w.date.isBefore(days.first)) w,
         ];
         return ListView(
           padding: _pad,
           children: [
+            // Start / resume / watch a session. In-gym: the coach runs
+            // sessions. Remote: the client logs, the coach can watch.
+            SessionCard(
+              linkId: link.id,
+              history: history,
+              plan: plan,
+              base: '$coachHome/${link.id}/session',
+              canStart: link.isActive && link.type == LinkType.inGym,
+            ),
             if (link.type == LinkType.inGym)
               Card(
                 child: ListTile(
@@ -406,9 +429,10 @@ class _PlanTab extends StatelessWidget {
 
 /// Past sessions, newest first.
 class _HistoryTab extends StatelessWidget {
-  const _HistoryTab({required this.history});
+  const _HistoryTab({required this.history, required this.linkId});
 
   final Stream<List<Workout>> history;
+  final String linkId;
 
   @override
   Widget build(BuildContext context) {
@@ -427,11 +451,17 @@ class _HistoryTab extends StatelessWidget {
             for (final w in list)
               Card(
                 child: ListTile(
+                  // Opens the session: view, or edit within 24 h.
+                  onTap: () => context.go('$coachHome/$linkId/session/${w.id}'),
                   title: Text(w.dayName),
                   subtitle: Text(
                     '${shortDate(context, w.date)} · ${l10n.setsCount(w.sets.length)}',
                   ),
-                  trailing: w.edited ? Chip(label: Text(l10n.edited)) : null,
+                  trailing: !w.isFinished
+                      ? Chip(label: Text(l10n.inProgress))
+                      : w.edited
+                      ? Chip(label: Text(l10n.edited))
+                      : null,
                 ),
               ),
           ],

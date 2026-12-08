@@ -587,4 +587,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keepEditing => 'Keep editing';
+
+  @override
+  String get startSession => 'Start session';
+
+  @override
+  String get resumeSession => 'Resume session';
+
+  @override
+  String get startWorkout => 'Start workout';
+
+  @override
+  String get otherDay => 'Other day';
+
+  @override
+  String get pickDay => 'Pick a day';
+
+  @override
+  String nextUpDay(String day) {
+    return 'Next: $day';
+  }
+
+  @override
+  String get liveNow => 'LIVE';
+
+  @override
+  String liveSession(String day) {
+    return 'Live now: $day';
+  }
+
+  @override
+  String get watch => 'Watch';
+
+  @override
+  String get finishSession => 'Finish session';
+
+  @override
+  String get finishTitle => 'Finish this session?';
+
+  @override
+  String get finishBody => 'Today ticks on the week calendar for both of you.';
+
+  @override
+  String get finished => 'Finished';
+
+  @override
+  String get colSet => 'Set';
+
+  @override
+  String get colLast => 'Last time';
+
+  @override
+  String get colKg => 'kg';
+
+  @override
+  String get colReps => 'Reps';
+
+  @override
+  String get colTime => 'Time';
+
+  @override
+  String get restLabel => 'Rest';
+
+  @override
+  String get plus15 => '+15 s';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get levelUp => 'Level up';
+
+  @override
+  String get goHeavier => 'Hit the top last time: go heavier';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String upNext(String name, int n) {
+    return 'Up next: $name · set $n';
+  }
+
+  @override
+  String get allSetsDone => 'All sets done. Tap Finish when you\'re ready.';
+
+  @override
+  String get noSetsYet => 'No sets yet. They appear here as they\'re logged.';
+
+  @override
+  String get inProgress => 'In progress';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get locked => 'Locked: more than 24 h ago';
+
+  @override
+  String get editingFinished =>
+      'Editing a finished session. Changes are marked \"Edited\".';
+
+  @override
+  String get startFailed => 'Couldn\'t start. Check your connection.';
 }

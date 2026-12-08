@@ -33,6 +33,64 @@ class WorkoutService {
         ],
       );
 
+  /// One workout, live. Both sides of a session listen to this: every
+  /// ticked set is one update, so the other phone redraws per set.
+  Stream<Workout?> watchOne(String linkId, String id) => _col(linkId)
+      .doc(id)
+      .snapshots()
+      .map((s) => s.exists ? Workout.fromMap(s.id, linkId, s.data()!) : null);
+
+  /// "Start session": an empty workout the other side can already watch.
+  /// The id is made on the phone (doc()), so we know it at once. If the
+  /// gym has no signal, Firestore keeps the write in its offline cache
+  /// and sends it later; we only wait 3 s for a quick "no" from the rules.
+  Future<String> start({
+    required String linkId,
+    required String dayId,
+    required String dayName,
+    required String uid,
+  }) async {
+    final ref = _col(linkId).doc();
+    final w = Workout(
+      id: ref.id,
+      linkId: linkId,
+      dayId: dayId,
+      dayName: dayName,
+      loggedBy: uid,
+      date: DateTime.now(),
+    );
+    await ref
+        .set({...w.toMap(), 'createdAt': FieldValue.serverTimestamp()})
+        .timeout(const Duration(seconds: 3), onTimeout: () {});
+    return ref.id;
+  }
+
+  /// Writes the whole sets list. Only the logger writes, so there is no
+  /// race between two phones. After Finish, [edited] must be true
+  /// (the rules check it) so the change shows as "Edited".
+  Future<void> saveSets(Workout w, List<SetLog> sets, {bool edited = false}) =>
+      _col(w.linkId).doc(w.id).update({
+        'sets': [for (final s in sets) s.toMap()],
+        if (edited) 'edited': true,
+      });
+
+  /// Finish: stamps finishedAt (the day now ticks) and, for an in-gym
+  /// package, uses one session. A batch = both writes or neither.
+  Future<void> finish(Workout w, {required String notes, int? packageLeft}) {
+    final batch = FirebaseFirestore.instance.batch();
+    batch.update(_col(w.linkId).doc(w.id), {
+      'notes': notes,
+      'finishedAt': FieldValue.serverTimestamp(),
+    });
+    if (packageLeft != null && packageLeft > 0) {
+      batch.update(
+        FirebaseFirestore.instance.collection('links').doc(w.linkId),
+        {'package.left': packageLeft - 1},
+      );
+    }
+    return batch.commit();
+  }
+
   /// Saves a workout and returns its id. `createdAt` comes from the
   /// server clock, so nobody can fake it to dodge the 24 h edit limit.
   Future<String> create(Workout w) async {

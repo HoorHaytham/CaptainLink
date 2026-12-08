@@ -5,12 +5,18 @@ import 'package:provider/provider.dart';
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../models/app_user.dart';
 import '../../models/invite.dart';
+import '../../app/redirect.dart';
 import '../../models/link.dart';
+import '../../models/plan.dart';
+import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
 import '../../services/invite_service.dart';
 import '../../services/link_service.dart';
+import '../../services/plan_service.dart';
 import '../../services/user_service.dart';
+import '../../services/workout_service.dart';
 import '../../widgets/format.dart';
+import '../../widgets/session_card.dart';
 import '../../widgets/user_avatar.dart';
 import 'join_coach.dart';
 
@@ -150,6 +156,13 @@ class _CoachCardState extends State<_CoachCard> {
   late final Stream<AppUser?> _coach = context.read<UserService>().watch(
     widget.link.coachId,
   );
+  late final Stream<List<Workout>> _history = context
+      .read<WorkoutService>()
+      .watch(widget.link.id, limit: 5);
+  // In-gym clients may not read the plan (rules): don't even ask.
+  late final Stream<Plan?> _plan = widget.link.clientSeesPlan
+      ? context.read<PlanService>().watch(widget.link.id)
+      : Stream.value(null);
 
   @override
   Widget build(BuildContext context) {
@@ -158,18 +171,32 @@ class _CoachCardState extends State<_CoachCard> {
       stream: _coach,
       builder: (context, s) {
         final coach = s.data;
-        return Card(
-          child: ListTile(
-            leading: UserAvatar(
-              name: coach?.name ?? '',
-              photoUrl: coach?.photoUrl,
-              radius: 22,
+        return Column(
+          children: [
+            Card(
+              child: ListTile(
+                leading: UserAvatar(
+                  name: coach?.name ?? '',
+                  photoUrl: coach?.photoUrl,
+                  radius: 22,
+                ),
+                title: Text(coach?.name ?? '…'),
+                subtitle: Text(
+                  '${l10n.myCoach} · ${linkTypeName(l10n, widget.link.type)}',
+                ),
+              ),
             ),
-            title: Text(coach?.name ?? '…'),
-            subtitle: Text(
-              '${l10n.myCoach} · ${linkTypeName(l10n, widget.link.type)}',
+            const SizedBox(height: 8),
+            // In-gym: "LIVE now" while the coach logs my session.
+            // Remote: I start my own workout (SPEC §6 remote variant).
+            SessionCard(
+              linkId: widget.link.id,
+              history: _history,
+              plan: _plan,
+              base: '$clientHome/session/${widget.link.id}',
+              canStart: widget.link.isActive && widget.link.clientSeesPlan,
             ),
-          ),
+          ],
         );
       },
     );
