@@ -408,3 +408,15 @@ describe('chat (SPEC §4)', () => {
     await assertFails(deleteDoc(m(CLIENT, 't1')));
   });
 });
+
+describe('summaries (AI)', () => {
+  const S = `${LINK}_2026-12-05`;
+  test('only the coach reads; nobody writes from the app', async () => {
+    await seed((db) => setDoc(doc(db, 'summaries', S), { coachId: COACH, headline: 'Good week' }));
+    await assertSucceeds(getDoc(doc(as(COACH), 'summaries', S)));
+    await assertSucceeds(getDoc(doc(as(COACH), 'summaries', `${LINK}_2026-12-12`))); // not written yet
+    await assertFails(getDoc(doc(as(CLIENT), 'summaries', S)));
+    await assertFails(getDoc(doc(as(EVE), 'summaries', S)));
+    await assertFails(setDoc(doc(as(COACH), 'summaries', S), { headline: 'fake' }));
+  });
+});

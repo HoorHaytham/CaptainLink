@@ -10,6 +10,41 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get aiSummary => 'AI weekly summary';
+
+  @override
+  String get aiProOnly =>
+      'Pro feature: Gemini reads this client\'s week and tells you what to focus on.';
+
+  @override
+  String get aiWrite => 'Write this week\'s summary';
+
+  @override
+  String get aiRewrite => 'Write again';
+
+  @override
+  String get aiWriting => 'Gemini is writing…';
+
+  @override
+  String get aiWins => 'Wins';
+
+  @override
+  String get aiStalled => 'Stalled';
+
+  @override
+  String get aiFocus => 'Focus next week';
+
+  @override
+  String get aiFailed => 'Couldn\'t write the summary. Try again.';
+
+  @override
+  String get aiBusy => 'The AI is busy. Try again in a minute.';
+
+  @override
+  String get aiPrivacy =>
+      'Only numbers and exercise names are sent to the AI, never names.';
+
+  @override
   String get open => 'Open';
 
   @override

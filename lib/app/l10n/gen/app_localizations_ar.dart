@@ -10,6 +10,41 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get aiSummary => 'ملخص الأسبوع بالذكاء الاصطناعي';
+
+  @override
+  String get aiProOnly =>
+      'ميزة Pro: Gemini بيقرا أسبوع العميل ويقولك تركز على إيه.';
+
+  @override
+  String get aiWrite => 'اكتب ملخص الأسبوع ده';
+
+  @override
+  String get aiRewrite => 'اكتبه تاني';
+
+  @override
+  String get aiWriting => 'Gemini بيكتب…';
+
+  @override
+  String get aiWins => 'إنجازات';
+
+  @override
+  String get aiStalled => 'واقف مكانه';
+
+  @override
+  String get aiFocus => 'ركّز الأسبوع الجاي على';
+
+  @override
+  String get aiFailed => 'معرفناش نكتب الملخص. جرّب تاني.';
+
+  @override
+  String get aiBusy => 'الذكاء الاصطناعي مشغول. جرّب كمان دقيقة.';
+
+  @override
+  String get aiPrivacy =>
+      'بنبعت للذكاء الاصطناعي أرقام وأسامي تمارين بس، من غير أسامي ناس.';
+
+  @override
   String get open => 'افتح';
 
   @override

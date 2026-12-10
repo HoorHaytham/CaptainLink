@@ -317,6 +317,16 @@ service cloud.firestore {
       allow delete: if isMe(resource.data.clientId);
     }
 
+    // ---------- summaries/{linkId}_{week} ----------
+    // AI weekly summaries (SPEC §8). Only the coach reads them (the id
+    // starts with the coach's uid, so even a not-yet-written one can be
+    // watched). Only our server writes them: it holds the Gemini key and
+    // checks the tier, and it isn't bound by these rules.
+    match /summaries/{id} {
+      allow read: if signedIn() && id.split('_')[0] == me();
+      allow write: if false;
+    }
+
     // Everything else is closed until we write rules for it.
     match /{document=**} {
       allow read, write: if false;

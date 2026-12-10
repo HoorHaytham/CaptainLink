@@ -98,6 +98,72 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// No description provided for @aiSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'AI weekly summary'**
+  String get aiSummary;
+
+  /// No description provided for @aiProOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro feature: Gemini reads this client\'s week and tells you what to focus on.'**
+  String get aiProOnly;
+
+  /// No description provided for @aiWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write this week\'s summary'**
+  String get aiWrite;
+
+  /// No description provided for @aiRewrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write again'**
+  String get aiRewrite;
+
+  /// No description provided for @aiWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini is writing…'**
+  String get aiWriting;
+
+  /// No description provided for @aiWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Wins'**
+  String get aiWins;
+
+  /// No description provided for @aiStalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stalled'**
+  String get aiStalled;
+
+  /// No description provided for @aiFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus next week'**
+  String get aiFocus;
+
+  /// No description provided for @aiFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t write the summary. Try again.'**
+  String get aiFailed;
+
+  /// No description provided for @aiBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is busy. Try again in a minute.'**
+  String get aiBusy;
+
+  /// No description provided for @aiPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only numbers and exercise names are sent to the AI, never names.'**
+  String get aiPrivacy;
+
   /// No description provided for @open.
   ///
   /// In en, this message translates to:

@@ -25,7 +25,7 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 | 8 | Client side: home, progress (level ups, bests), private progress photos + send to coach | L3, L9 | Dec 8 | [x] Dec 8 (private photos bucket + copy on share; shareLatest fix for late listeners) |
 | 9 | Chat: text, images, voice notes (microphone), session-time card + confirm, send workout day | L8 | Dec 9 | [x] Dec 8 (private `chat` bucket per link; cards = batches with the link; only the newest session card can be confirmed) |
 | 10 | Push notifications: FCM + Supabase Edge Function; tap opens the right screen | L8 | Dec 10 | [x] Dec 10 (no Blaze: app calls a Supabase Edge Function that verifies the Firebase ID token and sends FCM v1; server-stamped freshness against spam) |
-| 11 | AI: Gemini weekly summary via Supabase Edge Function | L9 (hosted model idea) | Dec 11 | [ ] |
+| 11 | AI: Gemini weekly summary via Supabase Edge Function | L9 (hosted model idea) | Dec 11 | [x] Dec 10 (server counts the facts, Gemini only writes them up as schema JSON; Pro-gated with 402; model gemini-3.5-flash-lite) |
 | 12 | Assessments, session packages, tiers + paused rule | L3, L8 | Dec 12 | [ ] |
 | 13 | Polish: dark mode + Arabic pass, responsiveness, empty/error states, a few widget tests | L4 | Dec 13 | [ ] |
 | 14 | Demo prep: two emulators/phones, seed accounts, demo script, final rules check | — | Dec 14 | [ ] |
@@ -39,7 +39,7 @@ Buffer: if a step slips, cut from the bottom of this list first: tiers UI → as
 - [x] Provider + StreamProvider (steps 1, 7)
 - [x] Protected routes (step 2)
 - [x] FCM; tap opens related screen (step 10)
-- [ ] One AI feature (step 11)
+- [x] One AI feature (step 11)
 - [x] Camera/gallery + one more device capability: microphone, vibration (steps 2, 9, 7) — QR scanning (camera) added in step 4
 - [x] Local storage: SharedPreferences (steps 1, 5)
 - [ ] Persisted real-time two-account workflow (step 7)

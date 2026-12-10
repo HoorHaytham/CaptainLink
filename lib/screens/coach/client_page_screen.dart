@@ -8,13 +8,16 @@ import '../../app/theme.dart';
 import '../../models/app_user.dart';
 import '../../models/link.dart';
 import '../../models/plan.dart';
+import '../../models/tier.dart';
 import '../../models/week.dart';
 import '../../models/workout.dart';
+import '../../providers/session_provider.dart';
 import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
 import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
 import '../../services/workout_service.dart';
+import '../../widgets/ai_summary_card.dart';
 import '../../widgets/format.dart';
 import '../../widgets/progress_photos.dart';
 import '../../widgets/progress_ring.dart';
@@ -258,6 +261,15 @@ class _OverviewTab extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+            const SizedBox(height: 12),
+            // Pro: Gemini reads the week (step 11). Free coaches see what
+            // it would do (SPEC §7 upgrade hook).
+            AiSummaryCard(
+              linkId: link.id,
+              weekStart: days.first,
+              isPro: context.watch<SessionProvider>().user?.tier != Tier.free,
+              canWrite: link.isActive,
             ),
             const SizedBox(height: 12),
             // Only photos the client chose to send (SPEC §4).
