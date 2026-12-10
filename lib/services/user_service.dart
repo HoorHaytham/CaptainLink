@@ -24,4 +24,24 @@ class UserService {
 
   Future<void> updatePhoto(String uid, String photoUrl) =>
       _users.doc(uid).update({'photoUrl': photoUrl});
+
+  /// This phone's push token (L8 "Option 1": target one device by token).
+  /// A LIST, because one person may use two phones. arrayUnion adds it
+  /// only if it isn't there yet. `lang` lets the server write the push
+  /// in this person's language.
+  Future<void> addDevice(String uid, String token, String lang) =>
+      _users.doc(uid).update({
+        'fcmTokens': FieldValue.arrayUnion([token]),
+        'lang': lang,
+      });
+
+  /// On sign-out: this phone must stop getting this person's pushes
+  /// (important when two accounts share one phone, like in our demo).
+  Future<void> removeDevice(String uid, String token) =>
+      _users.doc(uid).update({
+        'fcmTokens': FieldValue.arrayRemove([token]),
+      });
+
+  Future<void> updateLang(String uid, String lang) =>
+      _users.doc(uid).update({'lang': lang});
 }

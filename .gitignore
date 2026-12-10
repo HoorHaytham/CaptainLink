@@ -58,3 +58,6 @@ firebase-debug.log
 
 # Rules tests (npm)
 test_rules/node_modules/
+
+# Supabase CLI local state
+supabase/.temp/

@@ -4,11 +4,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/progress_photo.dart';
+import 'push_service.dart';
 
 /// Progress photos: file in Supabase Storage (private bucket `progress`),
 /// details in Firestore `photos/{id}`. Both sides have their own rules:
 /// Firestore decides who sees the LIST, Storage who can open the FILE.
 class PhotoService {
+  PhotoService(this._push);
+
+  final PushService _push;
+
   CollectionReference<Map<String, dynamic>> get _photos =>
       FirebaseFirestore.instance.collection('photos');
   StorageFileApi get _bucket =>
@@ -56,7 +61,11 @@ class PhotoService {
       'sharedWithCoach': true,
       'coachId': coachId,
       'sharedPath': shared,
+      // Server time: the push function only announces a FRESH share.
+      'sharedAt': FieldValue.serverTimestamp(),
     });
+    // link id = coach uid + "_" + client uid (SPEC §9)
+    _push.notify('${coachId}_${p.clientId}', PushKind.photo, id: p.id);
   }
 
   /// "Stop sharing": flag off first (coach's list drops it at once),

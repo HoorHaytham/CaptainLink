@@ -98,6 +98,30 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// No description provided for @open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get open;
+
+  /// No description provided for @nudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudge'**
+  String get nudge;
+
+  /// No description provided for @nudgeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudge sent'**
+  String get nudgeSent;
+
+  /// No description provided for @sendTestPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me a test notification'**
+  String get sendTestPush;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

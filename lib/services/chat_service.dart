@@ -6,10 +6,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/chat_message.dart';
 import '../models/link.dart';
 import '../models/plan.dart';
+import 'push_service.dart';
 
 /// Chat per link: messages in Firestore `chats/{linkId}/messages`,
 /// images and voice notes in the private Supabase bucket `chat`.
 class ChatService {
+  ChatService(this._push);
+
+  final PushService _push;
   FirebaseFirestore get _db => FirebaseFirestore.instance;
   CollectionReference<Map<String, dynamic>> _col(String linkId) =>
       _db.collection('chats').doc(linkId).collection('messages');
@@ -36,8 +40,17 @@ class ChatService {
     'createdAt': FieldValue.serverTimestamp(),
   };
 
-  Future<void> sendText(String linkId, String me, String text) =>
-      _col(linkId).add(_msg(me, MessageType.text, {'text': text}));
+  /// After the server has the message, push it to the other person.
+  /// (The Future of a Firestore write completes once the server has it,
+  /// so the Edge Function can already read the doc.)
+  void _pushed(String linkId, String msgId) =>
+      _push.notify(linkId, PushKind.chat, id: msgId);
+
+  Future<void> sendText(String linkId, String me, String text) async {
+    final doc = await _col(linkId)
+        .add(_msg(me, MessageType.text, {'text': text}));
+    _pushed(linkId, doc.id);
+  }
 
   /// Upload first, then the message: it never points at a missing file.
   Future<void> sendImage(String linkId, String me, Uint8List bytes) =>
@@ -75,15 +88,17 @@ class ChatService {
       fileOptions: FileOptions(contentType: mime),
     );
     await doc.set(_msg(me, type, {'path': path, ...extra}));
+    _pushed(linkId, doc.id);
   }
 
   /// Coach: "Set session time". The card and the link's next session
   /// change together (batch), both still unconfirmed.
-  Future<void> sendSessionTime(Link link, DateTime at) {
+  Future<void> sendSessionTime(Link link, DateTime at) async {
     final b = _db.batch();
     final ts = Timestamp.fromDate(at);
+    final card = _col(link.id).doc();
     b.set(
-      _col(link.id).doc(),
+      card,
       _msg(link.coachId, MessageType.sessionTime, {
         'at': ts,
         'confirmed': false,
@@ -92,31 +107,39 @@ class ChatService {
     b.update(_db.collection('links').doc(link.id), {
       'nextSession': {'at': ts, 'confirmed': false},
     });
-    return b.commit();
+    await b.commit();
+    _pushed(link.id, card.id);
   }
 
   /// Client: "Confirm". Card + link in one batch.
-  Future<void> confirmSession(Link link, ChatMessage card) {
+  /// The coach gets a push "… confirmed" (same card id, now confirmed).
+  Future<void> confirmSession(Link link, ChatMessage card) async {
     final b = _db.batch();
-    b.update(_col(link.id).doc(card.id), {'payload.confirmed': true});
+    b.update(_col(link.id).doc(card.id), {
+      'payload.confirmed': true,
+      // Server time: the push function only announces a FRESH confirm.
+      'payload.confirmedAt': FieldValue.serverTimestamp(),
+    });
     b.update(_db.collection('links').doc(link.id), {
       'nextSession.confirmed': true,
     });
-    return b.commit();
+    await b.commit();
+    _pushed(link.id, card.id);
   }
 
   /// Coach: "Send workout day". Copied as text on purpose: an in-gym
   /// client can't read the plan, so we send only this one day.
-  Future<void> sendWorkoutDay(String linkId, String me, PlanDay day) =>
-      _col(linkId).add(
-        _msg(me, MessageType.workoutDay, {
-          'dayName': day.name,
-          'lines': [
-            for (final e in day.exercises)
-              '${e.name} · ${e.sets} × ${e.target}',
-          ],
-        }),
-      );
+  Future<void> sendWorkoutDay(String linkId, String me, PlanDay day) async {
+    final doc = await _col(linkId).add(
+      _msg(me, MessageType.workoutDay, {
+        'dayName': day.name,
+        'lines': [
+          for (final e in day.exercises) '${e.name} · ${e.sets} × ${e.target}',
+        ],
+      }),
+    );
+    _pushed(linkId, doc.id);
+  }
 
   /// "Delete own chat media": message first (it disappears for both),
   /// then the file.

@@ -1,4 +1,8 @@
 {
+  "open": "Open",
+  "nudge": "Nudge",
+  "nudgeSent": "Nudge sent",
+  "sendTestPush": "Send me a test notification",
   "@@locale": "en",
   "appTitle": "CaptainLink",
   "tabClients": "Clients",

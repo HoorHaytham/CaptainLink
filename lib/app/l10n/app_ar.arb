@@ -1,4 +1,8 @@
 {
+  "open": "افتح",
+  "nudge": "فكّره",
+  "nudgeSent": "اتبعت تذكير",
+  "sendTestPush": "ابعتلي إشعار تجربة",
   "@@locale": "ar",
   "appTitle": "كابتن لينك",
   "tabClients": "العملاء",

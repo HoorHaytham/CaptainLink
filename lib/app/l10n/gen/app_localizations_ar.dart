@@ -10,6 +10,18 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get open => 'افتح';
+
+  @override
+  String get nudge => 'فكّره';
+
+  @override
+  String get nudgeSent => 'اتبعت تذكير';
+
+  @override
+  String get sendTestPush => 'ابعتلي إشعار تجربة';
+
+  @override
   String get appTitle => 'كابتن لينك';
 
   @override

@@ -311,7 +311,13 @@ describe('progress photos (SPEC §4)', () => {
       await setDoc(doc(db, 'links', LINK), linkData({ status: 'paused' }));
       await setDoc(doc(db, 'photos', 'p1'), photo());
     });
-    const share = { sharedWithCoach: true, coachId: COACH, sharedPath: 'shared/x.jpg' };
+    const share = {
+      sharedWithCoach: true, coachId: COACH, sharedPath: 'shared/x.jpg', sharedAt: serverTimestamp(),
+    };
+    // A made-up share time is refused (the push checks it's fresh).
+    await seed((db) => updateDoc(doc(db, 'links', LINK), { status: 'active' }));
+    await assertFails(updateDoc(p(CLIENT), { ...share, sharedAt: Timestamp.now() }));
+    await seed((db) => updateDoc(doc(db, 'links', LINK), { status: 'paused' }));
     await assertFails(updateDoc(p(CLIENT), share)); // paused = read-only
     await seed((db) => updateDoc(doc(db, 'links', LINK), { status: 'active' }));
     await assertSucceeds(updateDoc(p(CLIENT), share));
@@ -379,8 +385,11 @@ describe('chat (SPEC §4)', () => {
     await assertFails(setDoc(m(CLIENT, 's0'), card(CLIENT)));
     await assertSucceeds(setDoc(m(COACH, 's1'), card(COACH)));
     await assertFails(updateDoc(m(CLIENT, 's1'), { 'payload.at': Timestamp.now() }));
-    await assertFails(updateDoc(m(COACH, 's1'), { 'payload.confirmed': true }));
-    await assertSucceeds(updateDoc(m(CLIENT, 's1'), { 'payload.confirmed': true }));
+    const confirm = { 'payload.confirmed': true, 'payload.confirmedAt': serverTimestamp() };
+    await assertFails(updateDoc(m(COACH, 's1'), confirm));
+    await assertFails(updateDoc(m(CLIENT, 's1'), { 'payload.confirmed': true })); // no time
+    await assertSucceeds(updateDoc(m(CLIENT, 's1'), confirm));
+    await assertFails(updateDoc(m(CLIENT, 's1'), confirm)); // once only
   });
 
   test('media lives in my own folder; only I can delete it', async () => {

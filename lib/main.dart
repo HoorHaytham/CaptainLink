@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,9 +23,11 @@ import 'services/demo_seed.dart';
 import 'services/exercise_api.dart';
 import 'services/invite_service.dart';
 import 'services/link_service.dart';
+import 'services/notifications.dart';
 import 'services/photo_service.dart';
 import 'services/plan_service.dart';
 import 'services/prefs_service.dart';
+import 'services/push_service.dart';
 import 'services/storage_service.dart';
 import 'services/user_service.dart';
 import 'services/workout_service.dart';
@@ -32,6 +35,8 @@ import 'services/workout_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // L8: must be registered before runApp, with a top-level function.
+  FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
   // Supabase = file storage only. Instead of its own login, it receives
   // the Firebase ID token on every request (third-party auth). Firebase
   // refreshes that token automatically every hour.
@@ -50,7 +55,8 @@ Future<void> main() async {
   final invites = InviteService();
   final links = LinkService();
   final plans = PlanService();
-  final workouts = WorkoutService();
+  final push = PushService();
+  final workouts = WorkoutService(push);
 
   runApp(
     // MultiProvider (L6): puts our providers at the top of the widget
@@ -67,8 +73,10 @@ Future<void> main() async {
         Provider.value(value: plans),
         Provider.value(value: workouts),
         Provider.value(value: CustomExerciseService()),
-        Provider.value(value: PhotoService()),
-        Provider.value(value: ChatService()),
+        Provider.value(value: PhotoService(push)),
+        Provider.value(value: ChatService(push)),
+        Provider.value(value: push),
+        Provider.value(value: NotificationService(users)),
         // lazy (the default): made the first time the Library tab opens,
         // then kept, so switching tabs doesn't refetch.
         ChangeNotifierProvider(
@@ -98,14 +106,24 @@ class _CaptainLinkAppState extends State<CaptainLinkApp> {
   // Created once. Rebuilding the app (e.g. theme change) must not
   // create a new router, or navigation history would reset.
   late final GoRouter _router = createRouter(context.read<SessionProvider>());
+  // Lets NotificationService show a SnackBar from outside any screen.
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<NotificationService>().attach(
+      router: _router,
+      session: context.read<SessionProvider>(),
+      messenger: _messenger,
+      lang: () => appLanguage(context.read<SettingsProvider>()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
-    final lang =
-        settings.locale?.languageCode ??
-        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-    final arabic = lang == 'ar';
+    final arabic = appLanguage(settings) == 'ar';
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -119,8 +137,17 @@ class _CaptainLinkAppState extends State<CaptainLinkApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: _router,
+      scaffoldMessengerKey: _messenger,
     );
   }
+}
+
+/// 'ar' or 'en': the chosen language, else the phone's.
+String appLanguage(SettingsProvider settings) {
+  final lang =
+      settings.locale?.languageCode ??
+      WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  return lang == 'ar' ? 'ar' : 'en';
 }
 
 /// The bundled fonts are under the SIL Open Font License, which asks us

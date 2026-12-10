@@ -274,9 +274,11 @@ service cloud.firestore {
         && theLink().status == 'active'
         && resource.data.type == 'sessionTime'
         && changed().hasOnly(['payload'])
+        && resource.data.payload.confirmed == false   // once only
         && msg().payload.diff(resource.data.payload).affectedKeys()
-             .hasOnly(['confirmed'])
-        && msg().payload.confirmed == true;
+             .hasOnly(['confirmed', 'confirmedAt'])
+        && msg().payload.confirmed == true
+        && msg().payload.confirmedAt == request.time; // can't fake
 
       // "Delete own chat media" (SPEC §4): the sender, images/voice only.
       allow delete: if signedIn()
@@ -306,7 +308,11 @@ service cloud.firestore {
       allow update: if isMe(resource.data.clientId)
         && !changed().hasAny(['clientId', 'path', 'createdAt'])
         && (request.resource.data.sharedWithCoach == false
-            || activeLinkTo(request.resource.data.coachId));
+            || activeLinkTo(request.resource.data.coachId))
+        // Starting to share stamps the server time (push freshness).
+        && (resource.data.sharedWithCoach == true
+            || request.resource.data.sharedWithCoach == false
+            || request.resource.data.sharedAt == request.time);
 
       allow delete: if isMe(resource.data.clientId);
     }

@@ -10,6 +10,18 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get open => 'Open';
+
+  @override
+  String get nudge => 'Nudge';
+
+  @override
+  String get nudgeSent => 'Nudge sent';
+
+  @override
+  String get sendTestPush => 'Send me a test notification';
+
+  @override
   String get appTitle => 'CaptainLink';
 
   @override

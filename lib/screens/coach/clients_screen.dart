@@ -13,6 +13,8 @@ import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
 import '../../services/invite_service.dart';
 import '../../services/link_service.dart';
+import '../../services/push_service.dart';
+import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
 import '../../services/workout_service.dart';
 import '../../widgets/format.dart';
@@ -266,7 +268,26 @@ class _ClientRowState extends State<_ClientRow> {
       l.id,
       Week.startOf(DateTime.now(), l.weekStart),
     );
-    _last = workouts.watch(l.id, limit: 3);
+    // Two widgets read it (last workout text + Nudge): share one listener.
+    _last = shareLatest(workouts.watch(l.id, limit: 3));
+  }
+
+  bool _nudged = false; // one tap per visit: no spamming the client
+
+  /// SPEC §5: one-tap Nudge for a client with no workout in 7 days.
+  /// The server writes the text ("Your coach is checking in…").
+  void _nudge() {
+    context.read<PushService>().notify(widget.link.id, PushKind.nudge);
+    setState(() => _nudged = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).nudgeSent)),
+    );
+  }
+
+  /// Active link and no FINISHED workout in the last 7 days.
+  static bool _quiet(List<Workout> recent) {
+    final last = recent.where((w) => w.isFinished).firstOrNull;
+    return last == null || DateTime.now().difference(last.date).inDays >= 7;
   }
 
   @override
@@ -352,6 +373,25 @@ class _ClientRowState extends State<_ClientRow> {
                         ],
                       ),
                     ),
+                    if (link.isActive)
+                      StreamBuilder<List<Workout>>(
+                        stream: _last,
+                        builder: (context, s) {
+                          if (!s.hasData || !_quiet(s.data!)) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 8),
+                            child: TextButton.icon(
+                              onPressed: _nudged ? null : _nudge,
+                              icon: const Icon(
+                                Icons.notifications_active_outlined,
+                              ),
+                              label: Text(l10n.nudge),
+                            ),
+                          );
+                        },
+                      ),
                     ProgressRing(done: done, target: link.weeklyTarget),
                   ],
                 ),

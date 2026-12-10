@@ -10,11 +10,13 @@ import 'package:captain_link/providers/settings_provider.dart';
 import 'package:captain_link/services/auth_service.dart';
 import 'package:captain_link/services/invite_service.dart';
 import 'package:captain_link/services/link_service.dart';
+import 'package:captain_link/services/notifications.dart';
 import 'package:captain_link/services/prefs_service.dart';
 import 'package:captain_link/services/storage_service.dart';
 import 'package:captain_link/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,6 +30,19 @@ class _NoInvites extends InviteService {
   @override
   Stream<List<Invite>> watchOpenForCoach(String coachId) =>
       Stream.value(const []);
+}
+
+/// Push needs Firebase Messaging (not in tests): attach does nothing.
+class _NoPush extends NotificationService {
+  _NoPush(super.users);
+
+  @override
+  void attach({
+    required GoRouter router,
+    required SessionProvider session,
+    required GlobalKey<ScaffoldMessengerState> messenger,
+    required String Function() lang,
+  }) {}
 }
 
 /// Changing theme or language must NOT move the user to another page.
@@ -53,6 +68,7 @@ void main() {
           Provider.value(value: AuthService(users, StorageService())),
           Provider<LinkService>.value(value: _NoLinks()),
           Provider<InviteService>.value(value: _NoInvites()),
+          Provider<NotificationService>.value(value: _NoPush(users)),
           ChangeNotifierProvider.value(value: session),
         ],
         child: const CaptainLinkApp(),

@@ -1,9 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/workout.dart';
+import 'push_service.dart';
 
 /// links/{linkId}/workouts/{id}: the logged sessions of one link.
 class WorkoutService {
+  WorkoutService(this._push);
+
+  final PushService _push;
+
   CollectionReference<Map<String, dynamic>> _col(String linkId) =>
       FirebaseFirestore.instance
           .collection('links')
@@ -76,7 +81,12 @@ class WorkoutService {
 
   /// Finish: stamps finishedAt (the day now ticks) and, for an in-gym
   /// package, uses one session. A batch = both writes or neither.
-  Future<void> finish(Workout w, {required String notes, int? packageLeft}) {
+  /// Then the other person gets a push (SPEC §6 step 5).
+  Future<void> finish(
+    Workout w, {
+    required String notes,
+    int? packageLeft,
+  }) async {
     final batch = FirebaseFirestore.instance.batch();
     batch.update(_col(w.linkId).doc(w.id), {
       'notes': notes,
@@ -88,7 +98,8 @@ class WorkoutService {
         {'package.left': packageLeft - 1},
       );
     }
-    return batch.commit();
+    await batch.commit();
+    _push.notify(w.linkId, PushKind.finished, id: w.id);
   }
 
   /// Saves a workout and returns its id. `createdAt` comes from the

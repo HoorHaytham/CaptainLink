@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../models/app_user.dart';
 import '../models/user_role.dart';
@@ -67,5 +68,24 @@ class AuthService {
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email);
 
-  Future<void> signOut() => _auth.signOut();
+  /// Removes this phone's push token from the profile FIRST (we still
+  /// need to be signed in for the rules to allow it), then signs out.
+  Future<void> signOut() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid != null) {
+      try {
+        // Same token flow as NotificationService (see the note there).
+        // ignore: deprecated_member_use
+        final token = await FirebaseMessaging.instance.getToken();
+        if (token != null) {
+          await _users
+              .removeDevice(uid, token)
+              .timeout(const Duration(seconds: 5));
+        }
+      } catch (_) {
+        // Offline / no Play services: still sign out.
+      }
+    }
+    await _auth.signOut();
+  }
 }

@@ -8,6 +8,7 @@ import '../../providers/session_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/auth_service.dart';
 import '../../services/demo_seed.dart';
+import '../../services/push_service.dart';
 import '../../services/storage_service.dart';
 import '../../services/user_service.dart';
 import '../../widgets/photo_picker.dart';
@@ -112,7 +113,13 @@ class ProfileScreen extends StatelessWidget {
                 ButtonSegment(value: 'ar', label: Text('العربية')),
               ],
               selected: {current},
-              onSelectionChanged: (s) => settings.setLocale(Locale(s.first)),
+              onSelectionChanged: (s) {
+                settings.setLocale(Locale(s.first));
+                // Pushes are written by the server in this language.
+                if (user != null) {
+                  context.read<UserService>().updateLang(user.uid, s.first);
+                }
+              },
             ),
             const SizedBox(height: 32),
             // kDebugMode is false in release builds, so this button is
@@ -122,6 +129,17 @@ class ProfileScreen extends StatelessWidget {
                 onPressed: () => _loadDemoData(context, user),
                 icon: const Icon(Icons.science_outlined),
                 label: const Text('Load demo data (debug)'),
+              ),
+              const SizedBox(height: 12),
+              // The server waits 5 s, so there's time to leave the app
+              // and see the notification in the tray (one-phone testing).
+              FilledButton.tonalIcon(
+                onPressed: () {
+                  context.read<PushService>().notify('', PushKind.test);
+                  showSnack(context, l10n.nudgeSent);
+                },
+                icon: const Icon(Icons.notifications_outlined),
+                label: Text('${l10n.sendTestPush} (debug)'),
               ),
               const SizedBox(height: 12),
             ],
