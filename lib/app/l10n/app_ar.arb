@@ -1,4 +1,6 @@
 {
+  "loadErrorTitle": "مقدرناش نحمّل ده",
+  "loadErrorBody": "اتأكد من النت وحاول تاني.",
   "proFeature": "ميزة في باقة Pro. غيّر الباقة من البروفايل ← الاشتراك.",
   "packageTitle": "باقة الحصص",
   "packageNew": "باقة جديدة",

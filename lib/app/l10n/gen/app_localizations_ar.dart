@@ -10,6 +10,12 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get loadErrorTitle => 'مقدرناش نحمّل ده';
+
+  @override
+  String get loadErrorBody => 'اتأكد من النت وحاول تاني.';
+
+  @override
   String get proFeature =>
       'ميزة في باقة Pro. غيّر الباقة من البروفايل ← الاشتراك.';
 

@@ -18,6 +18,7 @@ import '../screens/coach/plan_builder_screen.dart';
 import '../screens/shared/chat_screen.dart';
 import '../screens/shared/profile_screen.dart';
 import '../screens/shared/session_screen.dart';
+import '../widgets/adaptive_shell.dart';
 import '../widgets/floating_nav_bar.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'redirect.dart';
@@ -217,17 +218,11 @@ class _Shell extends StatelessWidget {
   final List<NavItem> Function(AppLocalizations) items;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true, // content scrolls behind the floating bar
-      body: shell,
-      bottomNavigationBar: FloatingNavBar(
-        items: items(AppLocalizations.of(context)),
-        currentIndex: shell.currentIndex,
-        // Tapping the active tab again jumps back to that tab's first page.
-        onTap: (i) =>
-            shell.goBranch(i, initialLocation: i == shell.currentIndex),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AdaptiveShell(
+    items: items(AppLocalizations.of(context)),
+    currentIndex: shell.currentIndex,
+    // Tapping the active tab again jumps back to that tab's first page.
+    onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+    child: shell,
+  );
 }

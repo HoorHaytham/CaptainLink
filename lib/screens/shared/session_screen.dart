@@ -13,6 +13,7 @@ import '../../providers/session_provider.dart';
 import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
 import '../../services/workout_service.dart';
+import '../../widgets/adaptive_shell.dart';
 import '../../widgets/format.dart';
 import '../../widgets/number_sheet.dart';
 import '../../widgets/value_box.dart';
@@ -335,11 +336,11 @@ class _SessionState extends State<_Session> {
                 ),
             ],
           ),
-          const PositionedDirectional(
+          PositionedDirectional(
             start: 16,
             end: 16,
-            bottom: 110, // above the floating nav bar
-            child: _RestBar(),
+            bottom: AdaptiveShell.barSpace(context) + 22, // above the bar
+            child: const _RestBar(),
           ),
         ],
       ),

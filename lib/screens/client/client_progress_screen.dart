@@ -12,6 +12,7 @@ import '../../widgets/assessments_view.dart';
 import '../../widgets/client_links.dart';
 import '../../widgets/format.dart';
 import '../../widgets/progress_photos.dart';
+import '../../widgets/states.dart';
 import '../../widgets/sparkline.dart';
 
 /// Client "Progress" tab (SPEC §5): level-up card, per-exercise trend,
@@ -72,11 +73,13 @@ class _WorkoutProgressState extends State<_WorkoutProgress> {
     return StreamBuilder<List<Workout>>(
       stream: _history,
       builder: (context, snap) {
+        final state = snapshotState(snap);
+        if (state != null) return state;
         final history = snap.data ?? const <Workout>[];
         if (!history.any((w) => w.isFinished)) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 24),
-            child: Text(l10n.noProgressYet),
+          return EmptyState(
+            icon: Icons.trending_up,
+            message: l10n.noProgressYet,
           );
         }
         final bests = Progress.bests(history);

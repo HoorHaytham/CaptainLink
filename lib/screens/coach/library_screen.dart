@@ -5,10 +5,12 @@ import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../models/exercise.dart';
 import '../../providers/library_provider.dart';
+import '../../widgets/adaptive_shell.dart';
 import '../../providers/session_provider.dart';
 import '../../services/custom_exercise_service.dart';
 import '../../widgets/exercise_details_sheet.dart';
 import '../../widgets/exercise_tile.dart';
+import '../../widgets/states.dart';
 import '../auth/auth_helpers.dart';
 
 enum _Source { library, mine }
@@ -83,7 +85,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
     return Scaffold(
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 88), // above the nav bar
+        padding: EdgeInsets.only(bottom: AdaptiveShell.barSpace(context)),
         child: FloatingActionButton.extended(
           onPressed: () => _addCustom(me.uid),
           icon: const Icon(Icons.add),
@@ -203,15 +205,21 @@ class _LibraryGrid extends StatelessWidget {
 
     if (items.isEmpty) {
       return SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: lib.loading
-              ? const Center(child: CircularProgressIndicator())
-              : _Message(
-                  lib.offline ? l10n.libraryLoadFailed : l10n.noExercisesFound,
-                  onRetry: lib.offline ? lib.refresh : null,
-                ),
-        ),
+        child: lib.loading
+            ? const LoadingState()
+            : EmptyState(
+                icon: lib.offline ? Icons.cloud_off_outlined : Icons.search_off,
+                message: lib.offline
+                    ? l10n.libraryLoadFailed
+                    : l10n.noExercisesFound,
+                action: lib.offline
+                    ? OutlinedButton.icon(
+                        onPressed: lib.refresh,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(l10n.retry),
+                      )
+                    : null,
+              ),
       );
     }
 
@@ -264,20 +272,15 @@ class _MineGrid extends StatelessWidget {
     return StreamBuilder<List<Exercise>>(
       stream: stream,
       builder: (context, snap) {
-        if (!snap.hasData) {
-          return const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          );
-        }
+        // Slivers: a plain widget must be wrapped to sit in a sliver list.
+        final state = snapshotState(snap);
+        if (state != null) return SliverToBoxAdapter(child: state);
         final items = snap.data!;
         if (items.isEmpty) {
           return SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: _Message(l10n.noCustomYet),
+            child: EmptyState(
+              icon: Icons.add_circle_outline,
+              message: l10n.noCustomYet,
             ),
           );
         }
@@ -322,31 +325,6 @@ class _OfflineBanner extends StatelessWidget {
         title: Text(l10n.libraryOffline, style: TextStyle(color: c.onSoft)),
         trailing: TextButton(onPressed: onRetry, child: Text(l10n.retry)),
       ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message(this.text, {this.onRetry});
-
-  final String text;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        Text(
-          text,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-        if (onRetry != null) ...[
-          const SizedBox(height: 12),
-          OutlinedButton(onPressed: onRetry, child: Text(l10n.retry)),
-        ],
-      ],
     );
   }
 }

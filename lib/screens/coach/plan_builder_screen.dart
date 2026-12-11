@@ -7,6 +7,7 @@ import '../../models/exercise.dart';
 import '../../models/plan.dart';
 import '../../providers/plan_editor.dart';
 import '../../services/plan_service.dart';
+import '../../widgets/adaptive_shell.dart';
 import '../../widgets/exercise_tile.dart';
 import '../../widgets/number_sheet.dart';
 import '../../widgets/text_prompt.dart';
@@ -129,7 +130,9 @@ class _Builder extends StatelessWidget {
         floatingActionButton: ed.day == null
             ? null
             : Padding(
-                padding: const EdgeInsets.only(bottom: 88), // above nav bar
+                padding: EdgeInsets.only(
+                  bottom: AdaptiveShell.barSpace(context),
+                ),
                 child: FloatingActionButton.extended(
                   onPressed: () => _addExercise(context),
                   icon: const Icon(Icons.add),

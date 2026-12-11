@@ -1,4 +1,6 @@
 {
+  "loadErrorTitle": "Couldn't load this",
+  "loadErrorBody": "Check your connection and try again.",
   "proFeature": "Pro feature. Switch plans in Profile → Subscription.",
   "packageTitle": "Session package",
   "packageNew": "New package",

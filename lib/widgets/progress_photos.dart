@@ -111,8 +111,10 @@ class _ProgressPhotosSectionState extends State<ProgressPhotosSection> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: list.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
+              // Max tile width instead of a fixed count: 3 per row on a
+              // phone, more in landscape or on a tablet (L4).
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 140,
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
               ),

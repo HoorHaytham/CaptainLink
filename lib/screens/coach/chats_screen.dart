@@ -10,6 +10,7 @@ import '../../providers/session_provider.dart';
 import '../../services/link_service.dart';
 import '../../services/user_service.dart';
 import '../../widgets/format.dart';
+import '../../widgets/states.dart';
 import '../../widgets/user_avatar.dart';
 
 /// Coach's Chat tab: one row per client; tap to open that chat.
@@ -46,7 +47,17 @@ class _ChatsScreenState extends State<ChatsScreen> {
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 16),
-                if (snap.hasData && links.isEmpty) Text(l10n.noClientsYet),
+                if (snapshotState(
+                      snap,
+                      onRetry: () => setState(() => _links = null),
+                    )
+                    case final state?)
+                  state
+                else if (links.isEmpty)
+                  EmptyState(
+                    icon: Icons.forum_outlined,
+                    message: l10n.noClientsYet,
+                  ),
                 for (final l in links) _ChatRow(key: ValueKey(l.id), link: l),
               ],
             );

@@ -26,6 +26,7 @@ import '../../widgets/format.dart';
 import '../../widgets/progress_photos.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/session_card.dart';
+import '../../widgets/states.dart';
 import '../../widgets/user_avatar.dart';
 import '../../widgets/week_strip.dart';
 import '../auth/auth_helpers.dart';
@@ -45,15 +46,21 @@ class ClientPageScreen extends StatefulWidget {
 
 class _ClientPageScreenState extends State<ClientPageScreen> {
   // All live streams are opened once, here, and shared with the tabs.
-  late final Stream<Link?> _link;
-  late final Stream<AppUser?> _client;
-  late final Stream<List<Workout>> _recent; // last 7 days (week calendar)
-  late final Stream<List<Workout>> _history;
-  late final Stream<Plan?> _plan;
+  late Stream<Link?> _link;
+  late Stream<AppUser?> _client;
+  late Stream<List<Workout>> _recent; // last 7 days (week calendar)
+  late Stream<List<Workout>> _history;
+  late Stream<Plan?> _plan;
 
   @override
   void initState() {
     super.initState();
+    _listen();
+  }
+
+  /// Opens every stream. Called again by Retry, since a Firestore
+  /// listener is dead after an error.
+  void _listen() {
     final id = widget.linkId;
     // The link id is "{coachId}_{clientId}", so we know the client
     // without waiting for the link document.
@@ -79,8 +86,11 @@ class _ClientPageScreenState extends State<ClientPageScreen> {
       builder: (context, snap) {
         final link = snap.data;
         if (link == null) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          // Loading, failed, or loaded but gone (no such link / no access).
+          return Scaffold(
+            body:
+                snapshotState(snap, onRetry: () => setState(_listen)) ??
+                const ErrorState(),
           );
         }
         return StreamBuilder<AppUser?>(
@@ -338,9 +348,8 @@ class _PlanTab extends StatelessWidget {
     return StreamBuilder<Plan?>(
       stream: plan,
       builder: (context, snap) {
-        if (snap.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        final state = snapshotState(snap);
+        if (state != null) return state;
         final plan = snap.data;
         final open = FilledButton.icon(
           onPressed: () => context.go('$coachHome/$linkId/plan'),
@@ -351,7 +360,10 @@ class _PlanTab extends StatelessWidget {
           return ListView(
             padding: _pad,
             children: [
-              _Message(l10n.noPlanYet),
+              EmptyState(
+                icon: Icons.event_note_outlined,
+                message: l10n.noPlanYet,
+              ),
               const SizedBox(height: 16),
               open,
             ],
@@ -422,10 +434,13 @@ class _HistoryTab extends StatelessWidget {
       stream: history,
       builder: (context, snap) {
         final list = snap.data;
-        if (list == null) {
-          return const Center(child: CircularProgressIndicator());
+        if (list == null) return snapshotState(snap) ?? const LoadingState();
+        if (list.isEmpty) {
+          return EmptyState(
+            icon: Icons.fitness_center,
+            message: l10n.noWorkoutsYet,
+          );
         }
-        if (list.isEmpty) return _Message(l10n.noWorkoutsYet);
         return ListView(
           padding: _pad,
           children: [
@@ -549,7 +564,12 @@ class _PackageTab extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final c = Theme.of(context).extension<AppColors>()!;
-    if (link.type == LinkType.remote) return _Message(l10n.packageRemoteNote);
+    if (link.type == LinkType.remote) {
+      return EmptyState(
+        icon: Icons.wifi_tethering,
+        message: l10n.packageRemoteNote,
+      );
+    }
     final isPro = context.watch<SessionProvider>().user?.tier.isPaid ?? false;
     final total = link.packageTotal;
     final left = link.packageLeft;
@@ -625,22 +645,4 @@ class _ProNote extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Message extends StatelessWidget {
-  const _Message(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
-    ),
-  );
 }

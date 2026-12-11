@@ -15,6 +15,7 @@ import '../../widgets/client_links.dart';
 import '../../widgets/exercise_details_sheet.dart';
 import '../../widgets/exercise_tile.dart';
 import '../../widgets/format.dart';
+import '../../widgets/states.dart';
 
 /// Client "Plan" tab (SPEC §3–4):
 /// - remote client → the full plan, read-only (rules allow read only);
@@ -33,7 +34,14 @@ class ClientPlanScreen extends StatelessWidget {
             if (links == null) {
               return const Center(child: CircularProgressIndicator());
             }
-            if (links.isEmpty) return _Empty(text: l10n.noCoachYet);
+            if (links.isEmpty) {
+              return SafeArea(
+                child: EmptyState(
+                  icon: Icons.qr_code_scanner,
+                  message: l10n.noCoachYet,
+                ),
+              );
+            }
             final link = links.first; // main (active) coach
             return link.clientSeesPlan
                 ? _RemotePlan(key: ValueKey(link.id), link: link)
@@ -43,20 +51,6 @@ class ClientPlanScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Text(text, textAlign: TextAlign.center),
-    ),
-  );
 }
 
 /// Remote: day tabs (like the coach's builder, without editing).
@@ -81,11 +75,15 @@ class _RemotePlanState extends State<_RemotePlan> {
     return StreamBuilder<Plan?>(
       stream: _plan,
       builder: (context, snap) {
-        if (!snap.hasData && !snap.hasError) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        final state = snapshotState(snap);
+        if (state != null) return state;
         final days = snap.data?.days ?? const <PlanDay>[];
-        if (days.isEmpty) return _Empty(text: l10n.noPlanYet);
+        if (days.isEmpty) {
+          return EmptyState(
+            icon: Icons.event_note_outlined,
+            message: l10n.noPlanYet,
+          );
+        }
         // DefaultTabController = the TabBar and TabBarView share the
         // selected index without us keeping it in a State (L3 tabs).
         return DefaultTabController(
@@ -239,7 +237,13 @@ class _InGymSessionsState extends State<_InGymSessions> {
                 title: Text(l10n.inGymPlanNote),
               ),
             ),
-            if (snap.hasData && done.isEmpty) Text(l10n.noSessionsYet),
+            if (snapshotState(snap) case final state?)
+              state
+            else if (done.isEmpty)
+              EmptyState(
+                icon: Icons.fitness_center,
+                message: l10n.noSessionsYet,
+              ),
             for (final w in done)
               Card(
                 margin: const EdgeInsets.only(bottom: 8),

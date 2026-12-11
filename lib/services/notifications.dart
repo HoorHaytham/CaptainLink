@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app/l10n/gen/app_localizations.dart';
+import '../widgets/adaptive_shell.dart';
 import '../providers/session_provider.dart';
 import 'user_service.dart';
 
@@ -137,7 +138,12 @@ class NotificationService {
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 96), // above the nav
+          margin: EdgeInsets.fromLTRB(
+            16,
+            0,
+            16,
+            AdaptiveShell.barSpace(context) + 8, // above the bar
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

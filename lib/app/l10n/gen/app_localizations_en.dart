@@ -10,6 +10,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get loadErrorTitle => 'Couldn\'t load this';
+
+  @override
+  String get loadErrorBody => 'Check your connection and try again.';
+
+  @override
   String get proFeature =>
       'Pro feature. Switch plans in Profile → Subscription.';
 

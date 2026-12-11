@@ -19,6 +19,7 @@ import '../../services/plan_service.dart';
 import '../../services/user_service.dart';
 import '../../widgets/chat_bubbles.dart';
 import '../../widgets/photo_picker.dart';
+import '../../widgets/states.dart';
 import '../../widgets/user_avatar.dart';
 
 /// Chat for one link (SPEC §5 Shared): text, photos, voice notes, and
@@ -36,12 +37,16 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  late final Stream<Link?> _link = context.read<LinkService>().watch(
+  late Stream<Link?> _link = context.read<LinkService>().watch(widget.linkId);
+  late Stream<List<ChatMessage>> _messages = context.read<ChatService>().watch(
     widget.linkId,
   );
-  late final Stream<List<ChatMessage>> _messages = context
-      .read<ChatService>()
-      .watch(widget.linkId);
+
+  // After an error a Firestore listener is dead: listen again.
+  void _retry() => setState(() {
+    _link = context.read<LinkService>().watch(widget.linkId);
+    _messages = context.read<ChatService>().watch(widget.linkId);
+  });
   Stream<AppUser?>? _other;
 
   @override
@@ -54,8 +59,9 @@ class _ChatScreenState extends State<ChatScreen> {
       builder: (context, ls) {
         final link = ls.data;
         if (link == null) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          // Loading, failed, or loaded but gone (no such link / no access).
+          return Scaffold(
+            body: snapshotState(ls, onRetry: _retry) ?? const ErrorState(),
           );
         }
         final otherId = me == link.coachId ? link.clientId : link.coachId;
@@ -92,10 +98,14 @@ class _ChatScreenState extends State<ChatScreen> {
                   builder: (context, ms) {
                     final list = ms.data;
                     if (list == null) {
-                      return const Center(child: CircularProgressIndicator());
+                      return snapshotState(ms, onRetry: _retry) ??
+                          const LoadingState();
                     }
                     if (list.isEmpty) {
-                      return Center(child: Text(l10n.noMessagesYet));
+                      return EmptyState(
+                        icon: Icons.chat_bubble_outline,
+                        message: l10n.noMessagesYet,
+                      );
                     }
                     // Only the NEWEST time card can be confirmed (an old
                     // one would confirm the wrong time).

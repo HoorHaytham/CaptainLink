@@ -17,9 +17,11 @@ import '../../services/push_service.dart';
 import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
 import '../../services/workout_service.dart';
+import '../../widgets/adaptive_shell.dart';
 import '../../widgets/format.dart';
 import '../../widgets/invite_qr_dialog.dart';
 import '../../widgets/progress_ring.dart';
+import '../../widgets/states.dart';
 import '../../widgets/user_avatar.dart';
 import 'add_client_sheet.dart';
 
@@ -30,26 +32,39 @@ enum _Filter { all, inGym, remote, behind }
 /// StreamProvider (L6/L8): turns the live Firestore query of my links
 /// into a value that widgets below can `watch`. When a client accepts
 /// an invite on their phone, the new link arrives here by itself.
-class ClientsScreen extends StatelessWidget {
+class ClientsScreen extends StatefulWidget {
   const ClientsScreen({super.key});
+
+  @override
+  State<ClientsScreen> createState() => _ClientsScreenState();
+}
+
+class _ClientsScreenState extends State<ClientsScreen> {
+  int _attempt = 0; // Retry: a new key = a new provider = a new listener
 
   @override
   Widget build(BuildContext context) {
     final me = context.watch<SessionProvider>().user;
     if (me == null) return const SizedBox.shrink();
-    return StreamProvider<List<Link>?>(
-      // initialData null = "still loading" (different from an empty list).
-      initialData: null,
-      create: (ctx) => ctx.read<LinkService>().watchForCoach(me.uid),
-      child: _ClientsView(me: me),
+    // Each event is wrapped in an AsyncSnapshot, so the screen can tell
+    // "loading", "my links" and "failed" apart (see widgets/states.dart).
+    // Without catchError, Provider would throw the error at the reader.
+    return StreamProvider<AsyncSnapshot<List<Link>>>(
+      key: ValueKey(_attempt),
+      initialData: const AsyncSnapshot.waiting(),
+      create: (ctx) =>
+          asSnapshots(ctx.read<LinkService>().watchForCoach(me.uid)),
+      catchError: snapshotError<List<Link>>,
+      child: _ClientsView(me: me, onRetry: () => setState(() => _attempt++)),
     );
   }
 }
 
 class _ClientsView extends StatefulWidget {
-  const _ClientsView({required this.me});
+  const _ClientsView({required this.me, required this.onRetry});
 
   final AppUser me;
+  final VoidCallback onRetry;
 
   @override
   State<_ClientsView> createState() => _ClientsViewState();
@@ -86,7 +101,8 @@ class _ClientsViewState extends State<_ClientsView> {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final me = widget.me;
-    final links = context.watch<List<Link>?>();
+    final snap = context.watch<AsyncSnapshot<List<Link>>>();
+    final links = snap.data;
 
     // Ended links leave the list; paused ones stay (read-only, SPEC §7).
     final shown = (links ?? [])
@@ -107,7 +123,7 @@ class _ClientsViewState extends State<_ClientsView> {
 
     return Scaffold(
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 88), // above the nav bar
+        padding: EdgeInsets.only(bottom: AdaptiveShell.barSpace(context)),
         child: FloatingActionButton.extended(
           onPressed: _onAdd,
           icon: const Icon(Icons.person_add_alt_1),
@@ -141,14 +157,18 @@ class _ClientsViewState extends State<_ClientsView> {
             const SizedBox(height: 16),
             _PendingInvites(coachId: me.uid),
             if (links == null)
-              const Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
-              )
+              snapshotState(snap, onRetry: widget.onRetry) ??
+                  const LoadingState()
             else if (links.isEmpty)
-              _Empty(l10n.noClientsYet)
+              EmptyState(
+                icon: Icons.group_add_outlined,
+                message: l10n.noClientsYet,
+              )
             else if (shown.isEmpty)
-              _Empty(l10n.noClientsInFilter)
+              EmptyState(
+                icon: Icons.filter_alt_off_outlined,
+                message: l10n.noClientsInFilter,
+              )
             else
               for (final link in shown)
                 // A key per link: if the list order changes, each row
@@ -163,22 +183,6 @@ class _ClientsViewState extends State<_ClientsView> {
       ),
     );
   }
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 32),
-    child: Text(
-      message,
-      textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.bodyLarge,
-    ),
-  );
 }
 
 /// Open invites, with "show QR" and "cancel". Hidden when there are none.

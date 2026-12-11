@@ -7,6 +7,7 @@ import '../app/theme.dart';
 import '../models/assessment.dart';
 import '../services/assessment_service.dart';
 import 'format.dart';
+import 'states.dart';
 
 /// A link's assessments, newest first, each compared with the one
 /// before it (SPEC §5). Used by the coach's Assessments tab (with
@@ -43,11 +44,14 @@ class _AssessmentsListState extends State<AssessmentsList> {
       builder: (context, snap) {
         final all = snap.data ?? const <Assessment>[];
         if (all.isEmpty) {
+          // With no emptyText this list is an optional section (client
+          // Progress): it stays hidden while loading, empty or failed.
           if (widget.emptyText == null) return const SizedBox.shrink();
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text(widget.emptyText!, textAlign: TextAlign.center),
-          );
+          return snapshotState(snap) ??
+              EmptyState(
+                icon: Icons.monitor_weight_outlined,
+                message: widget.emptyText!,
+              );
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
