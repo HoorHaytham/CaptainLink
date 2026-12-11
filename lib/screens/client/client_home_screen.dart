@@ -16,6 +16,7 @@ import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
 import '../../services/invite_service.dart';
+import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
 import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
@@ -27,6 +28,7 @@ import '../../widgets/progress_ring.dart';
 import '../../widgets/session_card.dart';
 import '../../widgets/user_avatar.dart';
 import '../../widgets/week_strip.dart';
+import '../auth/auth_helpers.dart';
 import 'join_coach.dart';
 
 /// Client home (SPEC §5): today's workout, session time, weekly goal
@@ -143,10 +145,13 @@ class _LinkDashboardState extends State<_LinkDashboard> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (!link.isActive) const _PausedBanner(),
                 if (link.clientSeesPlan)
                   _TodayTiles(plan: _plan, history: history)
                 else
                   _NextSessionCard(link: link),
+                if (!link.clientSeesPlan && link.packageTotal != null)
+                  _PackageCard(link: link),
                 _WeekCard(link: link, history: history),
                 _Stats(link: link, history: history),
                 _Recent(link: link, history: history),
@@ -207,6 +212,96 @@ class _NextSessionCard extends StatelessWidget {
           at == null
               ? l10n.noSessionSet
               : l10n.nextSession(sessionTime(context, at)),
+        ),
+      ),
+    );
+  }
+}
+
+/// SPEC §7: a paused link stays visible but read-only.
+class _PausedBanner extends StatelessWidget {
+  const _PausedBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).extension<AppColors>()!;
+    return Card(
+      color: c.soft,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        leading: Icon(Icons.pause_circle_outline, color: c.onSoft),
+        title: Text(
+          AppLocalizations.of(context).pausedBanner,
+          style: TextStyle(color: c.onSoft),
+        ),
+      ),
+    );
+  }
+}
+
+/// In-gym package: "8 of 12 sessions left" and, for a new one, Confirm
+/// (SPEC §5: the client confirms, like a receipt both sides agree on).
+class _PackageCard extends StatefulWidget {
+  const _PackageCard({required this.link});
+
+  final Link link;
+
+  @override
+  State<_PackageCard> createState() => _PackageCardState();
+}
+
+class _PackageCardState extends State<_PackageCard> {
+  bool _busy = false;
+
+  Future<void> _confirm() async {
+    final failed = AppLocalizations.of(context).saveFailed;
+    setState(() => _busy = true);
+    try {
+      await context.read<LinkService>().confirmPackage(widget.link.id);
+    } catch (_) {
+      if (mounted) showSnack(context, failed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final link = widget.link;
+    final total = link.packageTotal!;
+    final left = link.packageLeft ?? total;
+    final ask = !link.packageConfirmed && link.isActive;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            ProgressRing(done: left, target: total, size: 56),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.packageTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    ask
+                        ? l10n.packageConfirmAsk(total)
+                        : l10n.packageLeft(left, total),
+                  ),
+                ],
+              ),
+            ),
+            if (ask)
+              FilledButton(
+                onPressed: _busy ? null : _confirm,
+                child: Text(l10n.confirm),
+              ),
+          ],
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/app_user.dart';
+import '../models/tier.dart';
 
 /// Reads and writes the `users` collection in Firestore.
 class UserService {
@@ -44,4 +45,10 @@ class UserService {
 
   Future<void> updateLang(String uid, String lang) =>
       _users.doc(uid).update({'lang': lang});
+
+  /// Coach switches plan (no real payment in the course version, SPEC §7).
+  /// The rules refuse a tier that's smaller than the active clients, so
+  /// a downgrade pauses the extra clients FIRST (see SubscriptionScreen).
+  Future<void> setTier(String uid, Tier tier) =>
+      _users.doc(uid).update({'tier': tier.name});
 }

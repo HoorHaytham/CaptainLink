@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../app/l10n/gen/app_localizations.dart';
+import '../models/assessment.dart';
 import '../models/link.dart';
 import '../models/tier.dart';
 import '../models/workout.dart';
@@ -62,4 +63,22 @@ String setSummary(SetLog s) {
   if (s.seconds != null) return '${s.seconds} s';
   final reps = '× ${s.reps ?? 0}';
   return s.weight == null ? reps : '${formatKg(s.weight!)} kg $reps';
+}
+
+/// Translated name of a template measurement.
+String metricName(AppLocalizations l10n, Metric m) => switch (m) {
+  Metric.weight => l10n.metricWeight,
+  Metric.bodyFat => l10n.metricBodyFat,
+  Metric.muscle => l10n.metricMuscle,
+  Metric.waist => l10n.metricWaist,
+  Metric.hips => l10n.metricHips,
+  Metric.chest => l10n.metricChest,
+  Metric.arm => l10n.metricArm,
+  Metric.thigh => l10n.metricThigh,
+};
+
+/// 80 → "80", 80.25 → "80.3" (one decimal is plenty for a body).
+String formatValue(num v) {
+  final r = (v * 10).round() / 10;
+  return r == r.roundToDouble() ? r.toInt().toString() : r.toString();
 }

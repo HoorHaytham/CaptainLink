@@ -151,3 +151,35 @@ create policy "chat: sender deletes" on storage.objects
   for delete to anon, authenticated
   using (bucket_id = 'chat'
          and (storage.foldername(name))[2] = public.firebase_uid());
+
+-- ============================================================
+-- Step 12: assessment files (PDF report or images) + photos. PRIVATE.
+--   {linkId}/{assessmentId}/report.pdf | photo_….jpg
+-- Both people of the link may READ; only the COACH (first part of the
+-- link id) uploads, replaces and deletes. Firestore rules still decide
+-- who may create an assessment (Pro coach, active link).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('assessments', 'assessments', false, 10485760,
+        array['application/pdf', 'image/jpeg', 'image/png'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "assessments: members read" on storage.objects;
+drop policy if exists "assessments: coach writes" on storage.objects;
+
+create policy "assessments: members read" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'assessments'
+         and public.firebase_uid() in (
+           split_part((storage.foldername(name))[1], '_', 1),
+           split_part((storage.foldername(name))[1], '_', 2)));
+
+-- for all = insert, update (upsert) and delete; the coach only.
+create policy "assessments: coach writes" on storage.objects
+  for all to anon, authenticated
+  using (bucket_id = 'assessments'
+         and split_part((storage.foldername(name))[1], '_', 1) = public.firebase_uid())
+  with check (bucket_id = 'assessments'
+              and split_part((storage.foldername(name))[1], '_', 1) = public.firebase_uid());

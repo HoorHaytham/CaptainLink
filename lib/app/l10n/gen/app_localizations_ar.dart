@@ -10,6 +10,191 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get proFeature =>
+      'ميزة في باقة Pro. غيّر الباقة من البروفايل ← الاشتراك.';
+
+  @override
+  String get packageTitle => 'باقة الحصص';
+
+  @override
+  String get packageNew => 'باقة جديدة';
+
+  @override
+  String get packageSessions => 'عدد الحصص في الباقة';
+
+  @override
+  String get packageWaiting => 'مستني العميل يأكد';
+
+  @override
+  String get packageConfirmed => 'العميل أكد';
+
+  @override
+  String get packageUsedUp => 'الحصص خلصت. تبدأ باقة جديدة؟';
+
+  @override
+  String packageConfirmAsk(int total) {
+    return 'الكابتن بدأ باقة $total حصة.';
+  }
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get assessmentNew => 'تقييم جديد';
+
+  @override
+  String get assessmentEdit => 'تعديل التقييم';
+
+  @override
+  String get assessmentNone => 'مفيش تقييمات لسه';
+
+  @override
+  String get assessmentDate => 'التاريخ';
+
+  @override
+  String get metricWeight => 'الوزن';
+
+  @override
+  String get metricBodyFat => 'نسبة الدهون';
+
+  @override
+  String get metricMuscle => 'الكتلة العضلية';
+
+  @override
+  String get metricWaist => 'الوسط';
+
+  @override
+  String get metricHips => 'الهيبس';
+
+  @override
+  String get metricChest => 'الصدر';
+
+  @override
+  String get metricArm => 'الدراع';
+
+  @override
+  String get metricThigh => 'الفخذ';
+
+  @override
+  String get assessmentTemplate => 'القياسات';
+
+  @override
+  String get assessmentCustom => 'نتايج إضافية';
+
+  @override
+  String get assessmentAddCustom => 'ضيف نتيجة';
+
+  @override
+  String get resultValue => 'القيمة';
+
+  @override
+  String get resultUnit => 'الوحدة';
+
+  @override
+  String get assessmentFile => 'ملف التقرير (PDF أو صورة)';
+
+  @override
+  String get assessmentAttach => 'إرفاق ملف';
+
+  @override
+  String get assessmentOpenFile => 'افتح التقرير';
+
+  @override
+  String get assessmentPhotos => 'الصور';
+
+  @override
+  String get assessmentDeleteTitle => 'تمسح التقييم ده؟';
+
+  @override
+  String get assessmentDeleteBody =>
+      'النتايج والتقرير والصور هيتمسحوا عندك وعند العميل.';
+
+  @override
+  String get assessmentEmpty => 'ضيف نتيجة واحدة على الأقل أو ملف.';
+
+  @override
+  String get assessmentFromFile => 'من ملف';
+
+  @override
+  String get vsLast => 'عن المرة اللي فاتت';
+
+  @override
+  String get fileTooBig => 'الملف كبير أوي (أقصى حاجة 10 ميجا).';
+
+  @override
+  String get couldNotOpen => 'مقدرناش نفتح الملف.';
+
+  @override
+  String get clientSettings => 'إعدادات العميل';
+
+  @override
+  String get pauseClient => 'إيقاف العميل مؤقتًا';
+
+  @override
+  String get resumeClient => 'رجّع العميل';
+
+  @override
+  String get pauseExplain =>
+      'العميل الموقوف بيفضل معاه البرنامج والسجل للقراية بس، وبيفضّي مكان في باقتك.';
+
+  @override
+  String get pausedBanner =>
+      'موقوف مؤقتًا: للقراية بس دلوقتي. الكابتن يقدر يرجّعه.';
+
+  @override
+  String get paused => 'موقوف';
+
+  @override
+  String get subscription => 'الاشتراك';
+
+  @override
+  String get subscriptionNote => 'نسخة المشروع: مفيش دفع حقيقي، التغيير ببلاش.';
+
+  @override
+  String tierClients(int max) {
+    return 'لحد $max عميل نشط';
+  }
+
+  @override
+  String get tierNoLimit => 'من غير حد للعملاء';
+
+  @override
+  String get tierFeaturesFree => 'البرامج، التسجيل، الشات، مكتبة التمارين';
+
+  @override
+  String get tierFeaturesPaid =>
+      'كل اللي في Free + ملخصات AI، تقييمات، باقات حصص';
+
+  @override
+  String get tierPriceTbd => 'السعر لسه متحددش';
+
+  @override
+  String get tierCurrent => 'باقتك الحالية';
+
+  @override
+  String tierSwitch(String tier) {
+    return 'حوّل لـ $tier';
+  }
+
+  @override
+  String tierChanged(String tier) {
+    return 'إنت دلوقتي على $tier.';
+  }
+
+  @override
+  String get downgradeTitle => 'اختار مين يفضل نشط';
+
+  @override
+  String downgradeBody(String tier, int max) {
+    return 'باقة $tier بتسمح بـ $max عميل نشط. الباقيين هيتوقفوا مؤقتًا: البرنامج والسجل يفضلوا معاهم للقراية بس.';
+  }
+
+  @override
+  String downgradeConfirm(int count) {
+    return 'أوقف $count وحوّل';
+  }
+
+  @override
   String get aiSummary => 'ملخص الأسبوع بالذكاء الاصطناعي';
 
   @override

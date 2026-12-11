@@ -85,7 +85,7 @@ Later (not this version): AI plan draft from a prompt.
 - `plans/{linkId}`: version, days[{id, name, order, exercises[{exerciseId|custom, name, type, sets, repMin, repMax, reps, seconds, weight?, restSec, supersetWithNext, videoUrl?, youtube?, note?}]}]
 - `library/{coachId}/exercises/{id}`: custom exercises
 - `links/{linkId}/workouts/{id}` (nested under the link so rules check membership from the path): dayId, dayName, date, loggedBy, sets[{exercise, weight, reps|seconds, levelUp}], notes, edited, createdAt
-- `assessments/{id}`: linkId, date, source (template|file), results{}, photoUrls, fileUrl, note
+- `links/{linkId}/assessments/{id}` (nested like workouts, decided Dec 11): date, source (template|file), results{metric: value}, custom[{name, value, unit}], photoPaths, filePath, fileName, note. Template = weight, body fat %, muscle mass, waist, hips, chest, arm, thigh; files = PDF or image (Supabase bucket `assessments`)
 - `photos/{id}`: clientId, url, sharedWithCoach, createdAt
 - `chats/{linkId}/messages/{id}`: senderId, type (text|image|voice|sessionTime|workoutDay), payload, createdAt
 - `summaries/{linkId_week}`: text, createdAt

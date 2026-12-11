@@ -36,6 +36,34 @@ void showSnack(BuildContext context, String text) {
     ..showSnackBar(SnackBar(content: Text(text)));
 }
 
+/// "Are you sure?" dialog. True only if the user taps [action].
+Future<bool> confirmDialog(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String action,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(action),
+        ),
+      ],
+    ),
+  );
+  return yes ?? false;
+}
+
 /// Filled button that shows a small spinner while [busy] is true
 /// and can't be tapped twice.
 class BusyButton extends StatelessWidget {

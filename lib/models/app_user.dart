@@ -20,8 +20,9 @@ class AppUser {
   final UserRole role;
   final String? photoUrl; // null until the user adds a photo (step 2b)
 
-  // Coach only. The counter is changed by the client's accept batch,
-  // never by the coach directly (see firestore.rules).
+  // Coach only. The counter moves +1 in the client's accept batch and
+  // ±1 when the coach pauses/resumes a client, always together with that
+  // link's change (see firestore.rules).
   final Tier tier;
   final int activeClientCount;
 

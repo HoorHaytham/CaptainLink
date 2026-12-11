@@ -26,7 +26,7 @@ Course requirements first; "nice to have" only if time is left. Tick boxes as we
 | 9 | Chat: text, images, voice notes (microphone), session-time card + confirm, send workout day | L8 | Dec 9 | [x] Dec 8 (private `chat` bucket per link; cards = batches with the link; only the newest session card can be confirmed) |
 | 10 | Push notifications: FCM + Supabase Edge Function; tap opens the right screen | L8 | Dec 10 | [x] Dec 10 (no Blaze: app calls a Supabase Edge Function that verifies the Firebase ID token and sends FCM v1; server-stamped freshness against spam) |
 | 11 | AI: Gemini weekly summary via Supabase Edge Function | L9 (hosted model idea) | Dec 11 | [x] Dec 10 (server counts the facts, Gemini only writes them up as schema JSON; Pro-gated with 402; model gemini-3.5-flash-lite) |
-| 12 | Assessments, session packages, tiers + paused rule | L3, L8 | Dec 12 | [ ] |
+| 12 | Assessments, session packages, tiers + paused rule | L3, L8 | Dec 12 | [x] Dec 11 (assessments nested under the link + private `assessments` bucket; pause/resume and downgrade keep the client counter right via get/getAfter rules; package needs Pro) |
 | 13 | Polish: dark mode + Arabic pass, responsiveness, empty/error states, a few widget tests | L4 | Dec 13 | [ ] |
 | 14 | Demo prep: two emulators/phones, seed accounts, demo script, final rules check | — | Dec 14 | [ ] |
 

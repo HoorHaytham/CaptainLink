@@ -1,4 +1,105 @@
 {
+  "proFeature": "Pro feature. Switch plans in Profile → Subscription.",
+  "packageTitle": "Session package",
+  "packageNew": "New package",
+  "packageSessions": "Sessions in the package",
+  "packageWaiting": "Waiting for the client to confirm",
+  "packageConfirmed": "Confirmed by the client",
+  "packageUsedUp": "All sessions used. Start a new package?",
+  "packageConfirmAsk": "Your coach started a package of {total} sessions.",
+  "@packageConfirmAsk": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "confirm": "Confirm",
+  "assessmentNew": "New assessment",
+  "assessmentEdit": "Edit assessment",
+  "assessmentNone": "No assessments yet",
+  "assessmentDate": "Date",
+  "metricWeight": "Weight",
+  "metricBodyFat": "Body fat",
+  "metricMuscle": "Muscle mass",
+  "metricWaist": "Waist",
+  "metricHips": "Hips",
+  "metricChest": "Chest",
+  "metricArm": "Arm",
+  "metricThigh": "Thigh",
+  "assessmentTemplate": "Measurements",
+  "assessmentCustom": "Custom results",
+  "assessmentAddCustom": "Add a result",
+  "resultValue": "Value",
+  "resultUnit": "Unit",
+  "assessmentFile": "Report file (PDF or image)",
+  "assessmentAttach": "Attach file",
+  "assessmentOpenFile": "Open report",
+  "assessmentPhotos": "Photos",
+  "assessmentDeleteTitle": "Delete this assessment?",
+  "assessmentDeleteBody": "Its results, report and photos are removed for you and your client.",
+  "assessmentEmpty": "Add at least one result or a file.",
+  "assessmentFromFile": "From file",
+  "vsLast": "vs last",
+  "fileTooBig": "That file is too big (max 10 MB).",
+  "couldNotOpen": "Couldn't open the file.",
+  "clientSettings": "Client settings",
+  "pauseClient": "Pause client",
+  "resumeClient": "Resume client",
+  "pauseExplain": "Paused clients keep their plan and history, read-only, and free a seat on your plan.",
+  "pausedBanner": "Paused: read-only for now. Your coach can resume it.",
+  "paused": "Paused",
+  "subscription": "Subscription",
+  "subscriptionNote": "Course version: no real payments, switching is free.",
+  "tierClients": "Up to {max} active clients",
+  "@tierClients": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tierNoLimit": "No client limit",
+  "tierFeaturesFree": "Plans, logging, chat, exercise library",
+  "tierFeaturesPaid": "Everything in Free + AI summaries, assessments, session packages",
+  "tierPriceTbd": "Price to be decided",
+  "tierCurrent": "Current plan",
+  "tierSwitch": "Switch to {tier}",
+  "@tierSwitch": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "tierChanged": "You're on {tier} now.",
+  "@tierChanged": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
+  "downgradeTitle": "Choose who stays active",
+  "downgradeBody": "{tier} allows {max} active clients. The others are paused: they keep their plan and history, read-only.",
+  "@downgradeBody": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "downgradeConfirm": "Pause {count} and switch",
+  "@downgradeConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "aiSummary": "AI weekly summary",
   "aiProOnly": "Pro feature: Gemini reads this client's week and tells you what to focus on.",
   "aiWrite": "Write this week's summary",

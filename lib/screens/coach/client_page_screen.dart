@@ -6,18 +6,22 @@ import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/redirect.dart';
 import '../../app/theme.dart';
 import '../../models/app_user.dart';
+import '../../models/assessment.dart';
 import '../../models/link.dart';
 import '../../models/plan.dart';
-import '../../models/tier.dart';
 import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
+import '../../services/assessment_service.dart';
 import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
 import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
 import '../../services/workout_service.dart';
 import '../../widgets/ai_summary_card.dart';
+import '../../widgets/assessments_view.dart';
+import '../../widgets/link_settings_sheet.dart';
+import '../../widgets/number_sheet.dart';
 import '../../widgets/format.dart';
 import '../../widgets/progress_photos.dart';
 import '../../widgets/progress_ring.dart';
@@ -25,6 +29,7 @@ import '../../widgets/session_card.dart';
 import '../../widgets/user_avatar.dart';
 import '../../widgets/week_strip.dart';
 import '../auth/auth_helpers.dart';
+import 'assessment_editor_screen.dart';
 
 /// One client, seen by the coach (SPEC §5 "Client page").
 /// Tabs: Overview · Plan · History · Assessments · Package.
@@ -111,8 +116,6 @@ class _ClientPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    void soon(int step) => showSnack(context, l10n.comingSoon(step));
-
     // DefaultTabController links the TabBar (titles) with the
     // TabBarView (pages) so swiping and tapping stay in sync.
     return DefaultTabController(
@@ -144,7 +147,8 @@ class _ClientPage extends StatelessWidget {
               icon: const Icon(Icons.chat_bubble_outline),
             ),
             IconButton(
-              onPressed: () => soon(12),
+              tooltip: l10n.clientSettings,
+              onPressed: () => showLinkSettings(context, link),
               icon: const Icon(Icons.settings_outlined),
             ),
           ],
@@ -170,7 +174,7 @@ class _ClientPage extends StatelessWidget {
             ),
             _PlanTab(plan: plan, linkId: link.id),
             _HistoryTab(history: history, linkId: link.id),
-            _SoonTab(step: 12),
+            _AssessmentsTab(link: link),
             _PackageTab(link: link),
           ],
         ),
@@ -268,7 +272,8 @@ class _OverviewTab extends StatelessWidget {
             AiSummaryCard(
               linkId: link.id,
               weekStart: days.first,
-              isPro: context.watch<SessionProvider>().user?.tier != Tier.free,
+              isPro:
+                  context.watch<SessionProvider>().user?.tier.isPaid ?? false,
               canWrite: link.isActive,
             ),
             const SizedBox(height: 12),
@@ -447,44 +452,179 @@ class _HistoryTab extends StatelessWidget {
   }
 }
 
-class _PackageTab extends StatelessWidget {
-  const _PackageTab({required this.link});
+/// Assessments (SPEC §5, Pro): "New assessment" + the list, each
+/// compared with the previous one.
+class _AssessmentsTab extends StatelessWidget {
+  const _AssessmentsTab({required this.link});
 
   final Link link;
+
+  void _open(BuildContext context, [Assessment? old]) =>
+      Navigator.of(
+        context,
+        rootNavigator: true, // full screen, above the floating nav bar
+      ).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => AssessmentEditorScreen(linkId: link.id, old: old),
+        ),
+      );
+
+  Future<void> _delete(BuildContext context, Assessment a) async {
+    final l10n = AppLocalizations.of(context);
+    final service = context.read<AssessmentService>();
+    final yes = await confirmDialog(
+      context,
+      title: l10n.assessmentDeleteTitle,
+      body: l10n.assessmentDeleteBody,
+      action: l10n.delete,
+    );
+    if (yes) await service.delete(a);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (link.type == LinkType.remote) return _Message(l10n.packageRemoteNote);
-    final total = link.packageTotal;
-    final left = link.packageLeft;
+    final isPro = context.watch<SessionProvider>().user?.tier.isPaid ?? false;
+    final canWrite = isPro && link.isActive;
     return ListView(
       padding: _pad,
       children: [
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.confirmation_number_outlined),
-            title: Text(
-              total == null || left == null
-                  ? l10n.noPackageYet
-                  : l10n.packageLeft(left, total),
+        if (!isPro)
+          _ProNote(text: l10n.proFeature)
+        else if (canWrite)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.icon(
+              onPressed: () => _open(context),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.assessmentNew),
             ),
-            subtitle: Text(l10n.comingSoon(12)),
           ),
+        const SizedBox(height: 12),
+        AssessmentsList(
+          linkId: link.id,
+          emptyText: l10n.assessmentNone,
+          onEdit: canWrite ? (a) => _open(context, a) : null,
+          onDelete: canWrite ? (a) => _delete(context, a) : null,
         ),
       ],
     );
   }
 }
 
-class _SoonTab extends StatelessWidget {
-  const _SoonTab({required this.step});
+/// In-gym session package (SPEC §5, Pro): sessions left, the client's
+/// confirmation, and "New package". Finishing a session uses one
+/// (WorkoutService.finish).
+class _PackageTab extends StatelessWidget {
+  const _PackageTab({required this.link});
 
-  final int step;
+  final Link link;
+
+  Future<void> _new(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final links = context.read<LinkService>();
+    final values = await showNumberSheet(
+      context,
+      title: l10n.packageNew,
+      fields: [
+        NumField(
+          l10n.packageSessions,
+          link.packageTotal ?? 12,
+          min: 1,
+          max: 200,
+        ),
+      ],
+    );
+    if (values == null) return;
+    try {
+      await links.setPackage(link.id, values.first.toInt());
+    } catch (_) {
+      if (context.mounted) showSnack(context, l10n.saveFailed);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) =>
-      _Message(AppLocalizations.of(context).comingSoon(step));
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    if (link.type == LinkType.remote) return _Message(l10n.packageRemoteNote);
+    final isPro = context.watch<SessionProvider>().user?.tier.isPaid ?? false;
+    final total = link.packageTotal;
+    final left = link.packageLeft;
+    final canSell = isPro && link.isActive;
+    return ListView(
+      padding: _pad,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: total == null || left == null
+                ? Text(l10n.noPackageYet, style: text.titleMedium)
+                : Row(
+                    children: [
+                      ProgressRing(done: left, target: total, size: 72),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.packageLeft(left, total),
+                              style: text.titleMedium,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              link.packageConfirmed
+                                  ? l10n.packageConfirmed
+                                  : l10n.packageWaiting,
+                              style: text.bodyMedium?.copyWith(color: c.muted),
+                            ),
+                            if (left == 0) ...[
+                              const SizedBox(height: 4),
+                              Text(l10n.packageUsedUp),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (!isPro)
+          _ProNote(text: l10n.proFeature)
+        else if (canSell)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.icon(
+              onPressed: () => _new(context),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.packageNew),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ProNote extends StatelessWidget {
+  const _ProNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).extension<AppColors>()!;
+    return Card(
+      color: c.soft,
+      child: ListTile(
+        leading: Icon(Icons.workspace_premium_outlined, color: c.onSoft),
+        title: Text(text, style: TextStyle(color: c.onSoft)),
+      ),
+    );
+  }
 }
 
 class _Message extends StatelessWidget {

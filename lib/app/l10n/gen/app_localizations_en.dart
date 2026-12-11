@@ -10,6 +10,192 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get proFeature =>
+      'Pro feature. Switch plans in Profile → Subscription.';
+
+  @override
+  String get packageTitle => 'Session package';
+
+  @override
+  String get packageNew => 'New package';
+
+  @override
+  String get packageSessions => 'Sessions in the package';
+
+  @override
+  String get packageWaiting => 'Waiting for the client to confirm';
+
+  @override
+  String get packageConfirmed => 'Confirmed by the client';
+
+  @override
+  String get packageUsedUp => 'All sessions used. Start a new package?';
+
+  @override
+  String packageConfirmAsk(int total) {
+    return 'Your coach started a package of $total sessions.';
+  }
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get assessmentNew => 'New assessment';
+
+  @override
+  String get assessmentEdit => 'Edit assessment';
+
+  @override
+  String get assessmentNone => 'No assessments yet';
+
+  @override
+  String get assessmentDate => 'Date';
+
+  @override
+  String get metricWeight => 'Weight';
+
+  @override
+  String get metricBodyFat => 'Body fat';
+
+  @override
+  String get metricMuscle => 'Muscle mass';
+
+  @override
+  String get metricWaist => 'Waist';
+
+  @override
+  String get metricHips => 'Hips';
+
+  @override
+  String get metricChest => 'Chest';
+
+  @override
+  String get metricArm => 'Arm';
+
+  @override
+  String get metricThigh => 'Thigh';
+
+  @override
+  String get assessmentTemplate => 'Measurements';
+
+  @override
+  String get assessmentCustom => 'Custom results';
+
+  @override
+  String get assessmentAddCustom => 'Add a result';
+
+  @override
+  String get resultValue => 'Value';
+
+  @override
+  String get resultUnit => 'Unit';
+
+  @override
+  String get assessmentFile => 'Report file (PDF or image)';
+
+  @override
+  String get assessmentAttach => 'Attach file';
+
+  @override
+  String get assessmentOpenFile => 'Open report';
+
+  @override
+  String get assessmentPhotos => 'Photos';
+
+  @override
+  String get assessmentDeleteTitle => 'Delete this assessment?';
+
+  @override
+  String get assessmentDeleteBody =>
+      'Its results, report and photos are removed for you and your client.';
+
+  @override
+  String get assessmentEmpty => 'Add at least one result or a file.';
+
+  @override
+  String get assessmentFromFile => 'From file';
+
+  @override
+  String get vsLast => 'vs last';
+
+  @override
+  String get fileTooBig => 'That file is too big (max 10 MB).';
+
+  @override
+  String get couldNotOpen => 'Couldn\'t open the file.';
+
+  @override
+  String get clientSettings => 'Client settings';
+
+  @override
+  String get pauseClient => 'Pause client';
+
+  @override
+  String get resumeClient => 'Resume client';
+
+  @override
+  String get pauseExplain =>
+      'Paused clients keep their plan and history, read-only, and free a seat on your plan.';
+
+  @override
+  String get pausedBanner =>
+      'Paused: read-only for now. Your coach can resume it.';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get subscription => 'Subscription';
+
+  @override
+  String get subscriptionNote =>
+      'Course version: no real payments, switching is free.';
+
+  @override
+  String tierClients(int max) {
+    return 'Up to $max active clients';
+  }
+
+  @override
+  String get tierNoLimit => 'No client limit';
+
+  @override
+  String get tierFeaturesFree => 'Plans, logging, chat, exercise library';
+
+  @override
+  String get tierFeaturesPaid =>
+      'Everything in Free + AI summaries, assessments, session packages';
+
+  @override
+  String get tierPriceTbd => 'Price to be decided';
+
+  @override
+  String get tierCurrent => 'Current plan';
+
+  @override
+  String tierSwitch(String tier) {
+    return 'Switch to $tier';
+  }
+
+  @override
+  String tierChanged(String tier) {
+    return 'You\'re on $tier now.';
+  }
+
+  @override
+  String get downgradeTitle => 'Choose who stays active';
+
+  @override
+  String downgradeBody(String tier, int max) {
+    return '$tier allows $max active clients. The others are paused: they keep their plan and history, read-only.';
+  }
+
+  @override
+  String downgradeConfirm(int count) {
+    return 'Pause $count and switch';
+  }
+
+  @override
   String get aiSummary => 'AI weekly summary';
 
   @override

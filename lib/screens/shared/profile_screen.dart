@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../models/app_user.dart';
+import '../../models/user_role.dart';
 import '../../providers/session_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/auth_service.dart';
@@ -11,10 +12,12 @@ import '../../services/demo_seed.dart';
 import '../../services/push_service.dart';
 import '../../services/storage_service.dart';
 import '../../services/user_service.dart';
+import '../../widgets/format.dart';
 import '../../widgets/photo_picker.dart';
 import '../../widgets/text_prompt.dart';
 import '../../widgets/user_avatar.dart';
 import '../auth/auth_helpers.dart';
+import '../coach/subscription_screen.dart';
 
 /// Profile + settings, shared by coach (tab) and client (tap avatar).
 /// Name and photo are editable.
@@ -79,7 +82,26 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
+              // Coaches only: plan + client limit (SPEC §7).
+              if (user.role == UserRole.coach)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.workspace_premium_outlined),
+                    title: Text(l10n.subscription),
+                    trailing: Text(
+                      tierName(user.tier),
+                      style: text.titleMedium,
+                    ),
+                    onTap: () =>
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SubscriptionScreen(),
+                          ),
+                        ),
+                  ),
+                ),
+              const SizedBox(height: 24),
             ],
             Text(l10n.settings, style: text.headlineMedium),
             const SizedBox(height: 24),

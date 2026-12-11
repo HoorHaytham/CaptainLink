@@ -8,6 +8,7 @@ import '../../models/progress.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
 import '../../services/workout_service.dart';
+import '../../widgets/assessments_view.dart';
 import '../../widgets/client_links.dart';
 import '../../widgets/format.dart';
 import '../../widgets/progress_photos.dart';
@@ -39,6 +40,8 @@ class ClientProgressScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 if (link != null)
                   _WorkoutProgress(key: ValueKey(link.id), link: link),
+                if (link != null)
+                  _Assessments(key: ValueKey('a${link.id}'), linkId: link.id),
                 ProgressPhotosSection(uid: uid, link: link),
               ],
             );
@@ -227,4 +230,24 @@ class _TrendCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The coach's assessments of me, read-only (SPEC §4 "view own").
+/// Hidden until the coach has made one.
+class _Assessments extends StatelessWidget {
+  const _Assessments({super.key, required this.linkId});
+
+  final String linkId;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: AssessmentsList(
+      linkId: linkId,
+      header: Text(
+        AppLocalizations.of(context).tabAssessments,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+    ),
+  );
 }

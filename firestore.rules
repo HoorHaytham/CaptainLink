@@ -31,6 +31,24 @@ service cloud.firestore {
     function tierLimit(tier) {
       return {'free': 3, 'pro': 15, 'studio': 40, 'unlimited': 1000000}.get(tier, 3);
     }
+    // Pro and above: assessments, packages, AI (SPEC §7).
+    function isPaid(uid) {
+      return get(userPath(uid)).data.get('tier', 'free') in ['pro', 'studio', 'unlimited'];
+    }
+    // The coach's counter may move by 1 only together with ONE link of
+    // theirs flipping in the same batch (pause = -1, resume = +1). The
+    // write names that link in `countLink`; get() = before the batch,
+    // getAfter() = after it.
+    function countMatchesFlip(linkId, before, after) {
+      let was = get(linkPath(linkId)).data;
+      let now = getAfter(linkPath(linkId)).data;
+      return was.coachId == me()
+        && ((was.status == 'active' && now.status in ['paused', 'ended']
+              && after == before - 1)
+          || (was.status == 'paused' && now.status == 'active'
+              && after == before + 1
+              && before < tierLimit(resource.data.get('tier', 'free'))));
+    }
 
     // ---------- users/{uid} ----------
     match /users/{uid} {
@@ -53,6 +71,22 @@ service cloud.firestore {
         // Never the role (a client can't become a coach), the tier or
         // the client counter (a coach can't reset it to dodge the limit).
         (isMe(uid) && changed().hasOnly(['name', 'photoUrl', 'lang', 'fcmTokens']))
+        ||
+        // A coach switches plan (no real payment in the course version).
+        // Never below the clients they have active: on a downgrade the
+        // app pauses the extra clients first (SPEC §7 lapse rule).
+        (isMe(uid) && myRole() == 'coach'
+          && changed().hasOnly(['tier'])
+          && request.resource.data.tier in ['free', 'pro', 'studio', 'unlimited']
+          && resource.data.get('activeClientCount', 0)
+               <= tierLimit(request.resource.data.tier))
+        ||
+        // A coach pauses (-1) or resumes (+1) one client.
+        (isMe(uid) && myRole() == 'coach'
+          && changed().hasOnly(['activeClientCount', 'countLink'])
+          && countMatchesFlip(request.resource.data.countLink,
+                              resource.data.get('activeClientCount', 0),
+                              request.resource.data.activeClientCount))
         ||
         // A client joining a coach adds exactly +1 to the coach's counter,
         // in the same batch that creates their link (new link only).
@@ -128,6 +162,45 @@ service cloud.firestore {
     }
 
     match /links/{linkId} {
+      function newLink() { return request.resource.data; }
+      function myCount() { return get(userPath(me())).data.get('activeClientCount', 0); }
+      function myCountAfter() { return getAfter(userPath(me())).data.get('activeClientCount', 0); }
+
+      // Allowed status moves, each with the matching counter change in
+      // the same batch. 'ended' is final.
+      function statusChangeOk() {
+        let from = resource.data.status;
+        let to = newLink().status;
+        return from == to
+          || (from == 'active' && to in ['paused', 'ended']
+              && myCountAfter() == myCount() - 1)
+          || (from == 'paused' && to == 'active'
+              && myCountAfter() == myCount() + 1)
+          || (from == 'paused' && to == 'ended');
+      }
+
+      function settingsOk() {
+        return newLink().type in ['inGym', 'remote']
+          && newLink().weeklyTarget is int
+          && newLink().weeklyTarget >= 1 && newLink().weeklyTarget <= 7
+          && newLink().weekStart is int
+          && newLink().weekStart >= 1 && newLink().weekStart <= 7;
+      }
+
+      // A NEW or changed package needs Pro (SPEC §7) and sane numbers.
+      // Finishing a session (-1 left) always works, even after a lapse.
+      function packageChangeOk() {
+        let before = resource.data.get('package', {});
+        let after = newLink().get('package', {});
+        return !changed().hasAny(['package'])
+          || (after.diff(before).affectedKeys().hasOnly(['left'])
+              && after.left == before.left - 1
+              && after.left >= 0)
+          || (isPaid(me())
+              && after.total is int && after.total >= 1 && after.total <= 200
+              && after.left is int && after.left >= 0 && after.left <= after.total);
+      }
+
       allow read: if signedIn()
         && (resource.data.coachId == me() || resource.data.clientId == me());
 
@@ -158,8 +231,10 @@ service cloud.firestore {
         (resource.data.coachId == me()
           && changed().hasOnly(['type', 'status', 'weeklyTarget', 'weekStart',
                                 'nextSession', 'package'])
-          && request.resource.data.status in ['active', 'paused', 'ended']
-          && (resource.data.status != 'paused' || changed().hasOnly(['status'])))
+          && (resource.data.status != 'paused' || changed().hasOnly(['status']))
+          && statusChangeOk()
+          && settingsOk()
+          && packageChangeOk())
         ||
         // Client: only confirms the session time / package.
         (resource.data.clientId == me()
@@ -170,6 +245,34 @@ service cloud.firestore {
       );
 
       allow delete: if false;
+
+      // ---------- links/{linkId}/assessments/{id} ----------
+      // Coach creates/edits (Pro, active link); both people read them.
+      match /assessments/{aId} {
+        function theLink() { return get(linkPath(linkId)).data; }
+        function a() { return request.resource.data; }
+
+        allow read: if signedIn()
+          && (theLink().coachId == me() || theLink().clientId == me());
+
+        allow create, update: if signedIn()
+          && theLink().coachId == me()
+          && theLink().status == 'active'
+          && isPaid(me())
+          && a().date is timestamp
+          && a().source in ['template', 'file']
+          && a().results is map
+          && a().custom is list && a().custom.size() <= 30
+          && a().photoPaths is list && a().photoPaths.size() <= 6
+          && a().note is string && a().note.size() <= 1000
+          // A file must sit in THIS assessment's folder in Storage.
+          && (a().filePath == null
+              || a().filePath.matches(linkId + '/' + aId + '/.*'));
+
+        allow delete: if signedIn()
+          && theLink().coachId == me()
+          && theLink().status == 'active';
+      }
 
       // ---------- links/{linkId}/workouts/{workoutId} ----------
       match /workouts/{workoutId} {

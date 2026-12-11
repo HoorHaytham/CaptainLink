@@ -59,6 +59,20 @@ const linkData = (extra = {}) => ({
   ...extra,
 });
 
+/** Coach pauses/resumes: link status + counter ±1 in one batch
+ *  (like LinkService.setPaused). */
+function pauseBatch(db, paused, { count = true, linkId = LINK } = {}) {
+  const b = writeBatch(db);
+  b.update(doc(db, 'links', linkId), { status: paused ? 'paused' : 'active' });
+  if (count) {
+    b.update(doc(db, 'users', COACH), {
+      activeClientCount: increment(paused ? -1 : 1),
+      countLink: linkId,
+    });
+  }
+  return b.commit();
+}
+
 /** The client's accept: link + invite + coach counter +1 in one batch
  *  (like InviteService.accept). */
 function acceptBatch(db, uid, inviteId, linkOverrides = {}, { bump = true } = {}) {
@@ -150,10 +164,18 @@ describe('tier limit (SPEC §7)', () => {
   test('you cannot join without counting yourself', async () => {
     await assertFails(acceptBatch(as(CLIENT), CLIENT, 'inv1', {}, { bump: false }));
   });
-  test('nobody can edit the counter or tier by hand', async () => {
+  test('nobody can edit the counter by hand', async () => {
     await assertFails(updateDoc(doc(as(CLIENT), 'users', COACH), { activeClientCount: increment(1) }));
     await assertFails(updateDoc(doc(as(COACH), 'users', COACH), { activeClientCount: 0 }));
-    await assertFails(updateDoc(doc(as(COACH), 'users', COACH), { tier: 'unlimited' }));
+  });
+  test('a coach picks a plan, but never below their active clients', async () => {
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { activeClientCount: 4, tier: 'pro' }));
+    await assertFails(updateDoc(doc(as(COACH), 'users', COACH), { tier: 'free' }));
+    await assertFails(updateDoc(doc(as(COACH), 'users', COACH), { tier: 'gold' }));
+    await assertFails(updateDoc(doc(as(CLIENT), 'users', CLIENT), { tier: 'pro' }));
+    await assertSucceeds(updateDoc(doc(as(COACH), 'users', COACH), { tier: 'studio' }));
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { activeClientCount: 3 }));
+    await assertSucceeds(updateDoc(doc(as(COACH), 'users', COACH), { tier: 'free' }));
   });
 });
 
@@ -177,10 +199,113 @@ describe('links', () => {
   });
   test('a paused link is read-only, except un-pausing', async () => {
     const db = as(COACH);
-    await assertSucceeds(updateDoc(doc(db, 'links', LINK), { status: 'paused' }));
+    await seed((d) => updateDoc(doc(d, 'users', COACH), { activeClientCount: 1 }));
+    await assertSucceeds(pauseBatch(db, true));
     await assertFails(updateDoc(doc(db, 'links', LINK), { weeklyTarget: 5 }));
     await assertFails(setDoc(doc(db, 'plans', LINK), { version: 1, days: [] }));
-    await assertSucceeds(updateDoc(doc(db, 'links', LINK), { status: 'active' }));
+    await assertSucceeds(pauseBatch(db, false));
+  });
+  test('the coach changes target and week start, within limits', async () => {
+    const db = as(COACH);
+    await assertSucceeds(updateDoc(doc(db, 'links', LINK), { weeklyTarget: 4, weekStart: 1 }));
+    await assertFails(updateDoc(doc(db, 'links', LINK), { weeklyTarget: 9 }));
+  });
+});
+
+describe('pause and resume (SPEC §7 "paused, never cut off")', () => {
+  beforeEach(() =>
+    seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData());
+      await updateDoc(doc(db, 'users', COACH), { activeClientCount: 1 });
+    }),
+  );
+  test('pausing must free the seat in the same batch', async () => {
+    await assertFails(pauseBatch(as(COACH), true, { count: false }));
+    await assertSucceeds(pauseBatch(as(COACH), true));
+  });
+  test('the counter cannot drop without a client really being paused', async () => {
+    await assertFails(
+      updateDoc(doc(as(COACH), 'users', COACH), { activeClientCount: increment(-1), countLink: LINK }),
+    );
+  });
+  test('resuming needs a free seat', async () => {
+    await assertSucceeds(pauseBatch(as(COACH), true)); // count 1 -> 0
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { activeClientCount: 3 })); // free: full
+    await assertFails(pauseBatch(as(COACH), false));
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { activeClientCount: 2 }));
+    await assertSucceeds(pauseBatch(as(COACH), false));
+  });
+  test('the client cannot pause or resume', async () => {
+    await assertFails(updateDoc(doc(as(CLIENT), 'links', LINK), { status: 'paused' }));
+  });
+});
+
+describe('session packages (SPEC §5, Pro)', () => {
+  const pkg = { package: { total: 10, left: 10, confirmed: false } };
+  beforeEach(() => seed((db) => setDoc(doc(db, 'links', LINK), linkData())));
+
+  test('a free coach cannot sell packages; a pro coach can', async () => {
+    await assertFails(updateDoc(doc(as(COACH), 'links', LINK), pkg));
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { tier: 'pro' }));
+    await assertSucceeds(updateDoc(doc(as(COACH), 'links', LINK), pkg));
+    await assertFails(
+      updateDoc(doc(as(COACH), 'links', LINK), { package: { total: 5, left: 9, confirmed: false } }),
+    );
+  });
+  test('the client confirms, but cannot change the numbers', async () => {
+    await seed((db) => updateDoc(doc(db, 'links', LINK), pkg));
+    await assertFails(updateDoc(doc(as(CLIENT), 'links', LINK), { 'package.left': 20 }));
+    await assertSucceeds(updateDoc(doc(as(CLIENT), 'links', LINK), { 'package.confirmed': true }));
+  });
+  test('finishing a session uses one, even after the coach went back to free', async () => {
+    await seed((db) => updateDoc(doc(db, 'links', LINK), pkg));
+    await assertSucceeds(updateDoc(doc(as(COACH), 'links', LINK), { 'package.left': 9 }));
+    await assertFails(updateDoc(doc(as(COACH), 'links', LINK), { 'package.left': 20 }));
+  });
+});
+
+describe('assessments (SPEC §5, Pro)', () => {
+  const path = (id) => ['links', LINK, 'assessments', id];
+  const a = (extra = {}) => ({
+    date: Timestamp.now(),
+    source: 'template',
+    results: { weight: 80.5 },
+    custom: [],
+    note: '',
+    filePath: null,
+    fileName: null,
+    photoPaths: [],
+    ...extra,
+  });
+  beforeEach(() => seed((db) => setDoc(doc(db, 'links', LINK), linkData())));
+
+  test('only a pro coach writes them', async () => {
+    await assertFails(setDoc(doc(as(COACH), ...path('a1')), a()));
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { tier: 'pro' }));
+    await assertSucceeds(setDoc(doc(as(COACH), ...path('a1')), a()));
+    await assertFails(setDoc(doc(as(CLIENT), ...path('a2')), a()));
+  });
+  test('both people of the link read them; nobody else', async () => {
+    await seed((db) => setDoc(doc(db, ...path('a1')), a()));
+    await assertSucceeds(getDoc(doc(as(CLIENT), ...path('a1'))));
+    await assertSucceeds(getDocs(collection(as(COACH), 'links', LINK, 'assessments')));
+    await assertFails(getDoc(doc(as(EVE), ...path('a1'))));
+  });
+  test('a file must be in this assessment’s folder', async () => {
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { tier: 'pro' }));
+    await assertSucceeds(
+      setDoc(doc(as(COACH), ...path('a1')), a({ source: 'file', filePath: `${LINK}/a1/report.pdf` })),
+    );
+    await assertFails(
+      setDoc(doc(as(COACH), ...path('a2')), a({ source: 'file', filePath: 'other_link/x/report.pdf' })),
+    );
+  });
+  test('no new assessments on a paused link', async () => {
+    await seed(async (db) => {
+      await updateDoc(doc(db, 'users', COACH), { tier: 'pro' });
+      await updateDoc(doc(db, 'links', LINK), { status: 'paused' });
+    });
+    await assertFails(setDoc(doc(as(COACH), ...path('a1')), a()));
   });
 });
 

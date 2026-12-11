@@ -98,6 +98,342 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// No description provided for @proFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro feature. Switch plans in Profile → Subscription.'**
+  String get proFeature;
+
+  /// No description provided for @packageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session package'**
+  String get packageTitle;
+
+  /// No description provided for @packageNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New package'**
+  String get packageNew;
+
+  /// No description provided for @packageSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions in the package'**
+  String get packageSessions;
+
+  /// No description provided for @packageWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the client to confirm'**
+  String get packageWaiting;
+
+  /// No description provided for @packageConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by the client'**
+  String get packageConfirmed;
+
+  /// No description provided for @packageUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'All sessions used. Start a new package?'**
+  String get packageUsedUp;
+
+  /// No description provided for @packageConfirmAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach started a package of {total} sessions.'**
+  String packageConfirmAsk(int total);
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @assessmentNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New assessment'**
+  String get assessmentNew;
+
+  /// No description provided for @assessmentEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit assessment'**
+  String get assessmentEdit;
+
+  /// No description provided for @assessmentNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No assessments yet'**
+  String get assessmentNone;
+
+  /// No description provided for @assessmentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get assessmentDate;
+
+  /// No description provided for @metricWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get metricWeight;
+
+  /// No description provided for @metricBodyFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat'**
+  String get metricBodyFat;
+
+  /// No description provided for @metricMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle mass'**
+  String get metricMuscle;
+
+  /// No description provided for @metricWaist.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get metricWaist;
+
+  /// No description provided for @metricHips.
+  ///
+  /// In en, this message translates to:
+  /// **'Hips'**
+  String get metricHips;
+
+  /// No description provided for @metricChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get metricChest;
+
+  /// No description provided for @metricArm.
+  ///
+  /// In en, this message translates to:
+  /// **'Arm'**
+  String get metricArm;
+
+  /// No description provided for @metricThigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Thigh'**
+  String get metricThigh;
+
+  /// No description provided for @assessmentTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurements'**
+  String get assessmentTemplate;
+
+  /// No description provided for @assessmentCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom results'**
+  String get assessmentCustom;
+
+  /// No description provided for @assessmentAddCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a result'**
+  String get assessmentAddCustom;
+
+  /// No description provided for @resultValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get resultValue;
+
+  /// No description provided for @resultUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get resultUnit;
+
+  /// No description provided for @assessmentFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Report file (PDF or image)'**
+  String get assessmentFile;
+
+  /// No description provided for @assessmentAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get assessmentAttach;
+
+  /// No description provided for @assessmentOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open report'**
+  String get assessmentOpenFile;
+
+  /// No description provided for @assessmentPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get assessmentPhotos;
+
+  /// No description provided for @assessmentDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this assessment?'**
+  String get assessmentDeleteTitle;
+
+  /// No description provided for @assessmentDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its results, report and photos are removed for you and your client.'**
+  String get assessmentDeleteBody;
+
+  /// No description provided for @assessmentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one result or a file.'**
+  String get assessmentEmpty;
+
+  /// No description provided for @assessmentFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'From file'**
+  String get assessmentFromFile;
+
+  /// No description provided for @vsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'vs last'**
+  String get vsLast;
+
+  /// No description provided for @fileTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is too big (max 10 MB).'**
+  String get fileTooBig;
+
+  /// No description provided for @couldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the file.'**
+  String get couldNotOpen;
+
+  /// No description provided for @clientSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Client settings'**
+  String get clientSettings;
+
+  /// No description provided for @pauseClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause client'**
+  String get pauseClient;
+
+  /// No description provided for @resumeClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume client'**
+  String get resumeClient;
+
+  /// No description provided for @pauseExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused clients keep their plan and history, read-only, and free a seat on your plan.'**
+  String get pauseExplain;
+
+  /// No description provided for @pausedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: read-only for now. Your coach can resume it.'**
+  String get pausedBanner;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// No description provided for @subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get subscription;
+
+  /// No description provided for @subscriptionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Course version: no real payments, switching is free.'**
+  String get subscriptionNote;
+
+  /// No description provided for @tierClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {max} active clients'**
+  String tierClients(int max);
+
+  /// No description provided for @tierNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No client limit'**
+  String get tierNoLimit;
+
+  /// No description provided for @tierFeaturesFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans, logging, chat, exercise library'**
+  String get tierFeaturesFree;
+
+  /// No description provided for @tierFeaturesPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in Free + AI summaries, assessments, session packages'**
+  String get tierFeaturesPaid;
+
+  /// No description provided for @tierPriceTbd.
+  ///
+  /// In en, this message translates to:
+  /// **'Price to be decided'**
+  String get tierPriceTbd;
+
+  /// No description provided for @tierCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current plan'**
+  String get tierCurrent;
+
+  /// No description provided for @tierSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {tier}'**
+  String tierSwitch(String tier);
+
+  /// No description provided for @tierChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re on {tier} now.'**
+  String tierChanged(String tier);
+
+  /// No description provided for @downgradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who stays active'**
+  String get downgradeTitle;
+
+  /// No description provided for @downgradeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{tier} allows {max} active clients. The others are paused: they keep their plan and history, read-only.'**
+  String downgradeBody(String tier, int max);
+
+  /// No description provided for @downgradeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {count} and switch'**
+  String downgradeConfirm(int count);
+
   /// No description provided for @aiSummary.
   ///
   /// In en, this message translates to:

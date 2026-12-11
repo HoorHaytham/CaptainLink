@@ -29,6 +29,7 @@ import 'services/plan_service.dart';
 import 'services/prefs_service.dart';
 import 'services/push_service.dart';
 import 'services/storage_service.dart';
+import 'services/assessment_service.dart';
 import 'services/summary_service.dart';
 import 'services/user_service.dart';
 import 'services/workout_service.dart';
@@ -78,6 +79,7 @@ Future<void> main() async {
         Provider.value(value: ChatService(push)),
         Provider.value(value: push),
         Provider.value(value: SummaryService()),
+        Provider.value(value: AssessmentService()),
         Provider.value(value: NotificationService(users)),
         // lazy (the default): made the first time the Library tab opens,
         // then kept, so switching tabs doesn't refetch.

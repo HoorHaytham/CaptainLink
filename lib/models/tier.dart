@@ -12,6 +12,10 @@ enum Tier {
   /// Must match tierLimit() in firestore.rules (the server enforces it).
   final int? maxClients;
 
+  /// Pro and above: AI summaries, assessments, packages (SPEC §7).
+  /// Must match isPaid() in firestore.rules.
+  bool get isPaid => this != Tier.free;
+
   bool hasRoomFor(int activeClients) =>
       maxClients == null || activeClients < maxClients!;
 

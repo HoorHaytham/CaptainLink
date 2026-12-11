@@ -35,6 +35,37 @@ class LinkService {
   Future<void> update(String linkId, Map<String, dynamic> fields) =>
       _links.doc(linkId).update(fields);
 
+  /// Pause / resume a client (SPEC §7 "paused, never cut off").
+  /// The coach's active-client counter must move in the SAME batch:
+  /// pause = −1 (frees a seat), resume = +1 (needs a free seat).
+  /// `countLink` tells the rules which link this ±1 belongs to, so
+  /// they can check that link really flipped (no free −1 to cheat).
+  Future<void> setPaused(Link link, {required bool paused}) {
+    final batch = FirebaseFirestore.instance.batch()
+      ..update(_links.doc(link.id), {
+        'status': (paused ? LinkStatus.paused : LinkStatus.active).name,
+      })
+      ..update(
+        FirebaseFirestore.instance.collection('users').doc(link.coachId),
+        {
+          'activeClientCount': FieldValue.increment(paused ? -1 : 1),
+          'countLink': link.id,
+        },
+      );
+    return batch.commit();
+  }
+
+  /// Coach starts a new session package (in-gym, Pro). The client must
+  /// confirm it, like a receipt both sides agree on.
+  Future<void> setPackage(String linkId, int sessions) =>
+      _links.doc(linkId).update({
+        'package': {'total': sessions, 'left': sessions, 'confirmed': false},
+      });
+
+  /// Client confirms the package (rules: only the `confirmed` flag).
+  Future<void> confirmPackage(String linkId) =>
+      _links.doc(linkId).update({'package.confirmed': true});
+
   List<Link> _toList(QuerySnapshot<Map<String, dynamic>> q) => [
     for (final d in q.docs) Link.fromMap(d.id, d.data()),
   ];
