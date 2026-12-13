@@ -325,7 +325,7 @@
   "inviteGone": "This invite was used or cancelled",
   "myCoach": "Your coach",
   "libraryBrowse": "Library",
-  "searchExercises": "Search exercises (English)",
+  "searchExercises": "Search exercises",
   "libraryOffline": "Offline: showing saved exercises",
   "libraryLoadFailed": "Couldn't load exercises. Check your connection.",
   "retry": "Retry",

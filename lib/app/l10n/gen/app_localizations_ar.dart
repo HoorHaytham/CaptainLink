@@ -594,7 +594,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get libraryBrowse => 'المكتبة';
 
   @override
-  String get searchExercises => 'ابحث عن تمرين (بالإنجليزية)';
+  String get searchExercises => 'ابحث عن تمرين';
 
   @override
   String get libraryOffline => 'لا يوجد اتصال: هذه التمارين المحفوظة';

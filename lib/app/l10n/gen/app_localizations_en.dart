@@ -590,7 +590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryBrowse => 'Library';
 
   @override
-  String get searchExercises => 'Search exercises (English)';
+  String get searchExercises => 'Search exercises';
 
   @override
   String get libraryOffline => 'Offline: showing saved exercises';

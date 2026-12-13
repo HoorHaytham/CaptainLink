@@ -1139,7 +1139,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchExercises.
   ///
   /// In en, this message translates to:
-  /// **'Search exercises (English)'**
+  /// **'Search exercises'**
   String get searchExercises;
 
   /// No description provided for @libraryOffline.

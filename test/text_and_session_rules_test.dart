@@ -43,4 +43,11 @@ void main() {
       expect(link(null).upcomingSession(now), isNull);
     });
   });
+
+  test('search matches Arabic typed with other letter forms', () {
+    expect(searchKey('إطالة الظهر'), searchKey('اطاله الظهر'));
+    expect(searchKey('ضَغْط'), searchKey('ضغط'));
+    expect(searchKey('مستشفى'), searchKey('مستشفي'));
+    expect(searchKey('Bench Press').contains(searchKey('bench')), isTrue);
+  });
 }

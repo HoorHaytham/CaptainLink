@@ -5,6 +5,7 @@ import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../models/exercise.dart';
 import '../../models/saved_workout.dart';
+import '../../models/text_case.dart';
 import '../../services/saved_workout_service.dart';
 import '../../widgets/format.dart';
 import '../../widgets/text_prompt.dart';
@@ -227,12 +228,13 @@ class _LibraryGrid extends StatelessWidget {
   Widget _grid(BuildContext context, List<Exercise> own) {
     final l10n = AppLocalizations.of(context);
     final lib = context.watch<LibraryProvider>();
-    final q = lib.query.toLowerCase();
+    // Own exercises may be named in Arabic: match loosely (see searchKey).
+    final q = searchKey(lib.query);
     final bp = lib.bodyPart;
     final service = context.read<CustomExerciseService>();
     final items = [
       for (final e in own)
-        if (e.name.toLowerCase().contains(q) &&
+        if (searchKey(e.name).contains(q) &&
             (bp == null || e.bodyParts.contains(bp)))
           e,
       ...lib.items,
