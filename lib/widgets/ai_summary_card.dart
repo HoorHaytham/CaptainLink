@@ -7,6 +7,7 @@ import '../app/theme.dart';
 import '../models/weekly_summary.dart';
 import '../screens/auth/auth_helpers.dart';
 import '../services/summary_service.dart';
+import 'format.dart';
 
 /// The Pro "AI weekly summary" card on the coach's client page (SPEC §5).
 /// Free coaches see what it does (the upgrade hook, SPEC §7); Pro coaches
@@ -42,6 +43,7 @@ class _AiSummaryCardState extends State<AiSummaryCard> {
       await context.read<SummaryService>().generate(
         widget.linkId,
         widget.weekStart,
+        lang: Localizations.localeOf(context).languageCode,
       );
     } on FunctionException catch (e) {
       debugPrint('summary failed: ${e.status} ${e.details}');
@@ -92,7 +94,8 @@ class _AiSummaryCardState extends State<AiSummaryCard> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (s != null) _Body(summary: s),
+                      if (s != null)
+                        _Body(summary: s, weekStart: widget.weekStart),
                       if (_writing) ...[
                         const LinearProgressIndicator(),
                         const SizedBox(height: 8),
@@ -145,9 +148,10 @@ class _ProChip extends StatelessWidget {
 
 /// The summary itself: headline, sessions, wins, stalled, focus.
 class _Body extends StatelessWidget {
-  const _Body({required this.summary});
+  const _Body({required this.summary, required this.weekStart});
 
   final WeeklySummary summary;
+  final DateTime weekStart;
 
   @override
   Widget build(BuildContext context) {
@@ -178,9 +182,24 @@ class _Body extends StatelessWidget {
       ),
     );
 
+    final at = s.createdAt;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Which week this is about, and how fresh it is (#30).
+        if (at != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              l10n.aiCovers(
+                shortDate(context, weekStart),
+                DateUtils.isSameDay(at, DateTime.now())
+                    ? TimeOfDay.fromDateTime(at).format(context)
+                    : shortDate(context, at),
+              ),
+              style: text.labelSmall?.copyWith(color: c.muted),
+            ),
+          ),
         Text(s.headline, style: text.titleSmall),
         const SizedBox(height: 4),
         Text(s.sessions),
@@ -203,7 +222,7 @@ class _Body extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.aiFocus,
+                s.focusThisWeek ? l10n.aiFocusThisWeek : l10n.aiFocus,
                 style: text.labelLarge?.copyWith(color: c.onSoft),
               ),
               const SizedBox(height: 4),

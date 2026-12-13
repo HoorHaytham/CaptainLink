@@ -51,24 +51,30 @@ const SCHEMA = {
   required: ["headline", "sessions", "wins", "stalled", "missed", "focus"],
 };
 
-function instructions(lang: Lang) {
+function instructions(lang: Lang, focusFor: "thisWeek" | "nextWeek") {
   return [
     "You help a personal trainer. Write a SHORT weekly summary of one client for the trainer.",
     "Use ONLY the facts in the JSON. Never invent numbers, exercises or days. The numbers are already counted: copy them.",
     "headline: one line, how the week is going.",
     "sessions: sessionsDone vs weeklyTarget, and how many days are left.",
-    "wins: level ups and personal bests, one per item (empty if none).",
+    "wins: level ups and personal bests, one per item. If there are none, give ONE concrete win that is true in the facts (e.g. sessions done, a day trained, consistency). Never leave wins empty when sessionsDone > 0.",
     "stalled: the stalled exercises, one per item, with a short tip (empty if none).",
     "missed: one line about missed sessions if sessionsDone is behind the pace for daysPassed, else an empty string.",
-    "focus: ONE concrete focus for next week.",
+    focusFor === "thisWeek"
+      ? "focus: ONE concrete focus for the rest of THIS week (days are still left)."
+      : "focus: ONE concrete focus for NEXT week (this week is over or almost over).",
     "Each line under 15 words. Friendly, direct, no emojis.",
     lang === "ar"
-      ? "Write in simple Egyptian Arabic. Keep exercise names in English."
+      ? "Write in clear Modern Standard Arabic (fusha), not dialect. Keep exercise names in English."
       : "Write in English.",
   ].join("\n");
 }
 
-async function askGemini(input: unknown, lang: Lang) {
+async function askGemini(
+  input: unknown,
+  lang: Lang,
+  focusFor: "thisWeek" | "nextWeek",
+) {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) throw new Error("GEMINI_API_KEY is not set");
   const r = await fetch(
@@ -77,7 +83,7 @@ async function askGemini(input: unknown, lang: Lang) {
       method: "POST",
       headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instructions(lang) }] },
+        systemInstruction: { parts: [{ text: instructions(lang, focusFor) }] },
         contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
         generationConfig: {
           responseMimeType: "application/json",
@@ -121,10 +127,11 @@ Deno.serve(async (req) => {
     const me = await callerUid(req).catch(() => {
       throw new HttpError(401, "bad token");
     });
-    const { linkId, week, weekStart } = await req.json() as {
+    const { linkId, week, weekStart, lang: asked } = await req.json() as {
       linkId: string;
       week: string; // "2026-12-05": the week's first day, for the doc id
       weekStart: string; // that day's midnight on the phone, as UTC ISO
+      lang?: string; // the language the app shows right now
     };
     const now = Date.now();
     const weekStartMs = Date.parse(weekStart);
@@ -160,15 +167,19 @@ Deno.serve(async (req) => {
     const plan = await getDoc(`plans/${linkId}`);
 
     // 3. + 4. Facts → Gemini (no names, no emails).
-    const lang: Lang = coach.lang === "ar" ? "ar" : "en";
+    // The app's current language wins over the saved profile setting.
+    const lang: Lang = (asked ?? coach.lang) === "ar" ? "ar" : "en";
+    const f = facts(workouts, weekStartMs, now, link);
+    // "Focus this week" while 2+ days are left, else "next week" (#30).
+    const focusFor = f.daysLeft >= 2 ? "thisWeek" : "nextWeek";
     const input = {
-      facts: facts(workouts, weekStartMs, now, link),
+      facts: f,
       planDays: (plan?.days ?? []).map((d: Doc) => ({
         name: d.name,
         exercises: (d.exercises ?? []).map((e: Doc) => e.name),
       })),
     };
-    const summary = await askGemini(input, lang);
+    const summary = await askGemini(input, lang, focusFor);
 
     // 5. Save (only this server can write summaries) and tell the coach.
     await setDoc(`summaries/${id}`, {
@@ -179,6 +190,7 @@ Deno.serve(async (req) => {
       lang,
       model: MODEL,
       ...summary,
+      focusFor,
       sessionsDone: input.facts.sessionsDone,
       weeklyTarget: input.facts.weeklyTarget,
     }, "createdAt");

@@ -212,7 +212,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiStalled => 'واقف مكانه';
 
   @override
-  String get aiFocus => 'ركّز الأسبوع الجاي على';
+  String get aiFocus => 'ركّز الأسبوع القادم على';
 
   @override
   String get aiFailed => 'معرفناش نكتب الملخص. جرّب تاني.';
@@ -1214,4 +1214,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noMediaYet => 'لا يوجد شيء هنا بعد.';
+
+  @override
+  String get aiFocusThisWeek => 'ركّز بقية هذا الأسبوع على';
+
+  @override
+  String aiCovers(String week, String when) {
+    return 'أسبوع $week · كُتب $when';
+  }
 }

@@ -11,6 +11,7 @@ class WeeklySummary {
     this.stalled = const [],
     this.missed = '',
     required this.focus,
+    this.focusThisWeek = false,
     this.createdAt,
   });
 
@@ -19,7 +20,8 @@ class WeeklySummary {
   final List<String> wins; // level ups + personal bests
   final List<String> stalled; // exercises stuck for 3 sessions
   final String missed; // empty when on track
-  final String focus; // one thing for next week
+  final String focus; // one concrete thing to work on
+  final bool focusThisWeek; // days still left: "this week", else "next"
   final DateTime? createdAt;
 
   factory WeeklySummary.fromMap(Map<String, dynamic> m) => WeeklySummary(
@@ -29,6 +31,7 @@ class WeeklySummary {
     stalled: [for (final s in m['stalled'] as List? ?? const []) s as String],
     missed: m['missed'] as String? ?? '',
     focus: m['focus'] as String? ?? '',
+    focusThisWeek: m['focusFor'] == 'thisWeek',
     createdAt: (m['createdAt'] as Timestamp?)?.toDate(),
   );
 

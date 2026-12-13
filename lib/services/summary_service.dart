@@ -19,7 +19,12 @@ class SummaryService {
   /// Asks the server to write it. Takes a few seconds (Gemini); the
   /// result arrives through [watch], so we only wait for success here.
   /// Throws [FunctionException] (e.g. 402 = not Pro, 429 = AI busy).
-  Future<void> generate(String linkId, DateTime weekStart) async {
+  /// [lang]: the language the app shows now, so the summary matches it.
+  Future<void> generate(
+    String linkId,
+    DateTime weekStart, {
+    required String lang,
+  }) async {
     await Supabase.instance.client.functions.invoke(
       'summary',
       body: {
@@ -28,6 +33,7 @@ class SummaryService {
         // Midnight on THIS phone, in UTC: the server counts days from it,
         // so "Tuesday" means the coach's Tuesday, not the server's.
         'weekStart': weekStart.toUtc().toIso8601String(),
+        'lang': lang,
       },
     );
   }

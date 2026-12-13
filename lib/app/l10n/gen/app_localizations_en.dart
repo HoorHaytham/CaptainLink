@@ -1214,4 +1214,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMediaYet => 'Nothing here yet.';
+
+  @override
+  String get aiFocusThisWeek => 'Focus for the rest of this week';
+
+  @override
+  String aiCovers(String week, String when) {
+    return 'Week of $week · written $when';
+  }
 }

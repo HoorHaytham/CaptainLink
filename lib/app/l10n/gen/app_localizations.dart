@@ -2227,6 +2227,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing here yet.'**
   String get noMediaYet;
+
+  /// No description provided for @aiFocusThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus for the rest of this week'**
+  String get aiFocusThisWeek;
+
+  /// No description provided for @aiCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {week} · written {when}'**
+  String aiCovers(String week, String when);
 }
 
 class _AppLocalizationsDelegate
