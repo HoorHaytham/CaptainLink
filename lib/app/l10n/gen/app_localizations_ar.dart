@@ -29,18 +29,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get packageSessions => 'عدد الحصص في الباقة';
 
   @override
-  String get packageWaiting => 'مستني العميل يأكد';
-
-  @override
-  String get packageConfirmed => 'العميل أكد';
-
-  @override
   String get packageUsedUp => 'الحصص خلصت. تبدأ باقة جديدة؟';
-
-  @override
-  String packageConfirmAsk(int total) {
-    return 'الكابتن بدأ باقة $total حصة.';
-  }
 
   @override
   String get confirm => 'تأكيد';
@@ -1109,4 +1098,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dayRest => 'يوم راحة. استعِد نشاطك.';
+
+  @override
+  String weekTargetLine(int n, String day) {
+    return '$n في الأسبوع · يبدأ يوم $day';
+  }
 }

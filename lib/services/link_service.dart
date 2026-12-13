@@ -62,10 +62,6 @@ class LinkService {
         'package': {'total': sessions, 'left': sessions, 'confirmed': false},
       });
 
-  /// Client confirms the package (rules: only the `confirmed` flag).
-  Future<void> confirmPackage(String linkId) =>
-      _links.doc(linkId).update({'package.confirmed': true});
-
   List<Link> _toList(QuerySnapshot<Map<String, dynamic>> q) => [
     for (final d in q.docs) Link.fromMap(d.id, d.data()),
   ];

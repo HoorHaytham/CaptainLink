@@ -5,10 +5,7 @@
   "packageTitle": "باقة الحصص",
   "packageNew": "باقة جديدة",
   "packageSessions": "عدد الحصص في الباقة",
-  "packageWaiting": "مستني العميل يأكد",
-  "packageConfirmed": "العميل أكد",
   "packageUsedUp": "الحصص خلصت. تبدأ باقة جديدة؟",
-  "packageConfirmAsk": "الكابتن بدأ باقة {total} حصة.",
   "confirm": "تأكيد",
   "assessmentNew": "تقييم جديد",
   "assessmentEdit": "تعديل التقييم",
@@ -325,5 +322,6 @@
   "dayWorkoutReady": "تمرين اليوم جاهز",
   "dayDoneToday": "أحسنت اليوم 💪",
   "dayWeekDone": "حقّقت هدف الأسبوع. أحسنت!",
-  "dayRest": "يوم راحة. استعِد نشاطك."
+  "dayRest": "يوم راحة. استعِد نشاطك.",
+  "weekTargetLine": "{n} في الأسبوع · يبدأ يوم {day}"
 }

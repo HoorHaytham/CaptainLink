@@ -16,7 +16,6 @@ import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
 import '../../services/invite_service.dart';
-import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
 import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
@@ -28,7 +27,6 @@ import '../../widgets/progress_ring.dart';
 import '../../widgets/session_card.dart';
 import '../../widgets/user_avatar.dart';
 import '../../widgets/week_strip.dart';
-import '../auth/auth_helpers.dart';
 import 'join_coach.dart';
 
 /// Client home (SPEC §5): today's workout, session time, weekly goal
@@ -293,38 +291,17 @@ class _PausedBanner extends StatelessWidget {
 }
 
 /// In-gym package: "8 of 12 sessions left" and, for a new one, Confirm
-/// (SPEC §5: the client confirms, like a receipt both sides agree on).
-class _PackageCard extends StatefulWidget {
+/// The client only sees it; no confirm step (decided Dec 13).
+class _PackageCard extends StatelessWidget {
   const _PackageCard({required this.link});
 
   final Link link;
 
   @override
-  State<_PackageCard> createState() => _PackageCardState();
-}
-
-class _PackageCardState extends State<_PackageCard> {
-  bool _busy = false;
-
-  Future<void> _confirm() async {
-    final failed = AppLocalizations.of(context).saveFailed;
-    setState(() => _busy = true);
-    try {
-      await context.read<LinkService>().confirmPackage(widget.link.id);
-    } catch (_) {
-      if (mounted) showSnack(context, failed);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final link = widget.link;
     final total = link.packageTotal!;
     final left = link.packageLeft ?? total;
-    final ask = !link.packageConfirmed && link.isActive;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -341,19 +318,10 @@ class _PackageCardState extends State<_PackageCard> {
                     l10n.packageTitle,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  Text(
-                    ask
-                        ? l10n.packageConfirmAsk(total)
-                        : l10n.packageLeft(left, total),
-                  ),
+                  Text(l10n.packageLeft(left, total)),
                 ],
               ),
             ),
-            if (ask)
-              FilledButton(
-                onPressed: _busy ? null : _confirm,
-                child: Text(l10n.confirm),
-              ),
           ],
         ),
       ),

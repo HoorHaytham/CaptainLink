@@ -5,17 +5,7 @@
   "packageTitle": "Session package",
   "packageNew": "New package",
   "packageSessions": "Sessions in the package",
-  "packageWaiting": "Waiting for the client to confirm",
-  "packageConfirmed": "Confirmed by the client",
   "packageUsedUp": "All sessions used. Start a new package?",
-  "packageConfirmAsk": "Your coach started a package of {total} sessions.",
-  "@packageConfirmAsk": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "confirm": "Confirm",
   "assessmentNew": "New assessment",
   "assessmentEdit": "Edit assessment",
@@ -609,5 +599,16 @@
   "dayWorkoutReady": "Today's workout is ready",
   "dayDoneToday": "Great work today 💪",
   "dayWeekDone": "Week goal reached. Well done!",
-  "dayRest": "Rest day. Recover well."
+  "dayRest": "Rest day. Recover well.",
+  "weekTargetLine": "{n} per week · starts {day}",
+  "@weekTargetLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  }
 }

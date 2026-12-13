@@ -134,29 +134,11 @@ abstract class AppLocalizations {
   /// **'Sessions in the package'**
   String get packageSessions;
 
-  /// No description provided for @packageWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for the client to confirm'**
-  String get packageWaiting;
-
-  /// No description provided for @packageConfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmed by the client'**
-  String get packageConfirmed;
-
   /// No description provided for @packageUsedUp.
   ///
   /// In en, this message translates to:
   /// **'All sessions used. Start a new package?'**
   String get packageUsedUp;
-
-  /// No description provided for @packageConfirmAsk.
-  ///
-  /// In en, this message translates to:
-  /// **'Your coach started a package of {total} sessions.'**
-  String packageConfirmAsk(int total);
 
   /// No description provided for @confirm.
   ///
@@ -2053,6 +2035,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rest day. Recover well.'**
   String get dayRest;
+
+  /// No description provided for @weekTargetLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} per week · starts {day}'**
+  String weekTargetLine(int n, String day);
 }
 
 class _AppLocalizationsDelegate

@@ -142,12 +142,16 @@ class _ClientPage extends StatelessWidget {
                 radius: 18,
               ),
               const SizedBox(width: 12),
-              Expanded(
+              Flexible(
                 child: Text(
                   client?.name ?? '…',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 8),
+              // In-gym / Remote as a small pill next to the name (replaces
+              // the old "Client type" row).
+              _TypePill(link.type),
             ],
           ),
           actions: [
@@ -261,32 +265,53 @@ class _OverviewTab extends StatelessWidget {
                         ? l10n.noSessionSet
                         : sessionTime(context, link.upcomingSession()!),
                   ),
-                  subtitle: Text(linkTypeName(l10n, link.type)),
                 ),
               ),
             const SizedBox(height: 12),
+            // Tap the week card to change the target or the week start
+            // (they are not asked in the invite). The gear does the same.
             Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(l10n.thisWeek, style: text.titleMedium),
-                        ),
-                        ProgressRing(
-                          done: week.length,
-                          target: link.weeklyTarget,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    // Week calendar: a day ticks when a workout was logged
-                    // on it (the coach never ticks by hand, SPEC §5).
-                    WeekStrip(days: days, workouts: week),
-                  ],
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: link.isActive
+                    ? () => showLinkSettings(context, link)
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l10n.thisWeek, style: text.titleMedium),
+                                Text(
+                                  l10n.weekTargetLine(
+                                    link.weeklyTarget,
+                                    weekdayName(context, link.weekStart),
+                                  ),
+                                  style: text.bodySmall?.copyWith(
+                                    color: c.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ProgressRing(
+                            done: week.length,
+                            target: link.weeklyTarget,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      // Week calendar: a day ticks when a workout was logged
+                      // on it (the coach never ticks by hand, SPEC §5).
+                      WeekStrip(days: days, workouts: week),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -303,44 +328,32 @@ class _OverviewTab extends StatelessWidget {
             const SizedBox(height: 12),
             // Only photos the client chose to send (SPEC §4).
             SharedPhotosStrip(coachId: link.coachId, clientId: link.clientId),
-            Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    title: Text(l10n.weeklyTarget),
-                    // Not asked in the invite, so the coach sets it here.
-                    onTap: link.isActive
-                        ? () => showLinkSettings(context, link)
-                        : null,
-                    trailing: Text(
-                      '${link.weeklyTarget}',
-                      style: text.titleMedium,
-                    ),
-                  ),
-                  ListTile(
-                    title: Text(l10n.weekStartsOn),
-                    // Not asked in the invite, so the coach sets it here.
-                    onTap: link.isActive
-                        ? () => showLinkSettings(context, link)
-                        : null,
-                    trailing: Text(
-                      weekdayName(context, link.weekStart),
-                      style: text.titleMedium,
-                    ),
-                  ),
-                  ListTile(
-                    title: Text(l10n.clientType),
-                    trailing: Text(
-                      linkTypeName(l10n, link.type),
-                      style: text.titleMedium?.copyWith(color: c.muted),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
         );
       },
+    );
+  }
+}
+
+class _TypePill extends StatelessWidget {
+  const _TypePill(this.type);
+
+  final LinkType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).extension<AppColors>()!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: c.soft,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        linkTypeName(AppLocalizations.of(context), type),
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: c.onSoft),
+      ),
     );
   }
 }
@@ -585,7 +598,6 @@ class _PackageTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final c = Theme.of(context).extension<AppColors>()!;
     if (link.type == LinkType.remote) {
       return EmptyState(
         icon: Icons.wifi_tethering,
@@ -615,13 +627,6 @@ class _PackageTab extends StatelessWidget {
                             Text(
                               l10n.packageLeft(left, total),
                               style: text.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              link.packageConfirmed
-                                  ? l10n.packageConfirmed
-                                  : l10n.packageWaiting,
-                              style: text.bodyMedium?.copyWith(color: c.muted),
                             ),
                             if (left == 0) ...[
                               const SizedBox(height: 4),

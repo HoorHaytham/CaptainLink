@@ -26,7 +26,7 @@ CaptainLink connects personal trainers ("Captain" is what Egyptian clients call 
 | Edit a logged workout | logger only, within 24 h, marked "Edited" | no | logger only, within 24 h |
 | View sessions and progress | linked clients only | own | own |
 | Set next session time | yes | confirms | not used |
-| Session package | creates/updates | views, confirms | not used |
+| Session package | creates/updates | views (no confirm step, decided Dec 13) | not used |
 | Assessments | create/edit/upload | view own | view own |
 | Progress photos | only photos the client sends | private by default; can send | same |
 | Chat, voice notes | linked clients only | own coach | own coach |
@@ -38,11 +38,11 @@ A paused link is read-only for both sides.
 ## 5. Features
 **Coach**
 - Client list: today's sessions, weekly progress ring per client, filters (all / in-gym / remote / behind), one-tap Nudge for clients with no workout in 7 days. Rows show: in-gym → next session time; remote → last workout. (NOT the next workout name.)
-- Client page: next session card (suggested day = next in sequence, "Other day" to pick another, Change time), this week's calendar, package left, level ups, recent sessions, tabs Overview / Plan / History / Assessments / Package, Pro AI summary card, chat + settings icons.
+- Client page: name with an In-gym/Remote pill (**decided Dec 13**, replaces the settings card; tap "This week" or ⚙ to change target and week start), next session card (suggested day = next in sequence, "Other day" to pick another, Change time), this week's calendar, package left, level ups, recent sessions, tabs Overview / Plan / History / Assessments / Package, Pro AI summary card, chat + settings icons.
 - Plan builder: days named freely by the coach (Arabic or English) + automatic number; long-press day tabs → x to delete, + to add; day name shown big with an edit button (no "Arabic or English" label); exercises from GIF library or custom; type = **rep range | fixed reps | time**; sets, reps, rest, optional weight shown as large tappable values; superset link; coach video / YouTube / note. Changes apply from the next session; plan has a version number.
 - Coached session: table Set | Last time | kg | Reps | ✓, rest timer (+15 s, Skip), notes, up-next list, Finish session.
 - Assessments: several per client, from a template OR an uploaded file; results compared with the previous one; add custom results; photos.
-- Session packages (in-gym): sessions left, confirmed by client.
+- Session packages (in-gym): sessions left; the client sees "X of Y sessions left" (**decided Dec 13:** no client confirm step).
 **Client**
 - Home: today's workout with GIF tiles, session time, weekly goal ring, streak, stats, recent sessions.
 - Progress: level-up card, per-exercise trend, personal bests.

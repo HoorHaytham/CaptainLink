@@ -29,18 +29,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packageSessions => 'Sessions in the package';
 
   @override
-  String get packageWaiting => 'Waiting for the client to confirm';
-
-  @override
-  String get packageConfirmed => 'Confirmed by the client';
-
-  @override
   String get packageUsedUp => 'All sessions used. Start a new package?';
-
-  @override
-  String packageConfirmAsk(int total) {
-    return 'Your coach started a package of $total sessions.';
-  }
 
   @override
   String get confirm => 'Confirm';
@@ -1109,4 +1098,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayRest => 'Rest day. Recover well.';
+
+  @override
+  String weekTargetLine(int n, String day) {
+    return '$n per week · starts $day';
+  }
 }
