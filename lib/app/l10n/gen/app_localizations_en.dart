@@ -1393,4 +1393,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get myStepsHelp =>
       'Any language. Copied into plans when you add this exercise.';
+
+  @override
+  String get splashQuote1 => 'Train with your Captain';
+
+  @override
+  String get splashQuote2 => 'Every set counts.';
+
+  @override
+  String get splashQuote3 => 'Stronger than last week.';
+
+  @override
+  String get splashQuote4 => 'Show up. Your coach sees every rep.';
+
+  @override
+  String get splashQuote5 => 'Small steps, every week.';
 }

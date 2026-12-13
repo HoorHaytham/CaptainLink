@@ -24,6 +24,7 @@ import '../widgets/floating_nav_bar.dart';
 import '../widgets/user_avatar.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'redirect.dart';
+import 'splash_gate.dart';
 
 /// All the app's screens and the rules for reaching them.
 ///
@@ -31,34 +32,50 @@ import 'redirect.dart';
 /// - `refreshListenable` re-runs it whenever the session changes, so
 ///   signing in/out moves the user automatically.
 /// - StatefulShellRoute = the bottom bar; each tab keeps its own history.
-GoRouter createRouter(SessionProvider session) {
+GoRouter createRouter(SessionProvider session, {SplashGate? gate}) {
   // The top navigator, ABOVE the tabs. Routes with this parentNavigatorKey
   // cover the bottom bar (chat: keyboard + composer get the full screen).
   final rootKey = GlobalKey<NavigatorState>();
   return GoRouter(
     navigatorKey: rootKey,
     initialLocation: splashPath,
-    refreshListenable: session,
+    // Re-run the guard when the session changes OR the splash's minimum
+    // time is over (Listenable.merge = "either of them").
+    refreshListenable: gate == null
+        ? session
+        : Listenable.merge([session, gate]),
     redirect: (context, state) => appRedirect(
       role: session.role,
-      loading: session.loading,
+      // "Loading" until both the session is known and the splash has
+      // shown for its minimum time.
+      loading: session.loading || !(gate?.done ?? true),
       location: state.matchedLocation,
     ),
     routes: [
-      GoRoute(path: splashPath, builder: (_, _) => const SplashScreen()),
-      GoRoute(path: loginPath, builder: (_, _) => const LoginScreen()),
+      // Splash → app is a cross-fade (see _fade), not a sideways slide.
+      GoRoute(
+        path: splashPath,
+        pageBuilder: (_, state) => _fade(state, const SplashScreen()),
+      ),
+      GoRoute(
+        path: loginPath,
+        pageBuilder: (_, state) => _fade(state, const LoginScreen()),
+      ),
       GoRoute(path: signUpPath, builder: (_, _) => const SignUpScreen()),
 
       // Coach: Clients · Library · Chat · Profile
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => _Shell(
-          shell: shell,
-          items: (context, l10n) => [
-            NavItem(Icons.groups_outlined, l10n.tabClients),
-            NavItem(Icons.fitness_center, l10n.tabLibrary),
-            NavItem(Icons.chat_bubble_outline, l10n.tabChat),
-            _profileItem(context, l10n),
-          ],
+        pageBuilder: (context, state, shell) => _fade(
+          state,
+          _Shell(
+            shell: shell,
+            items: (context, l10n) => [
+              NavItem(Icons.groups_outlined, l10n.tabClients),
+              NavItem(Icons.fitness_center, l10n.tabLibrary),
+              NavItem(Icons.chat_bubble_outline, l10n.tabChat),
+              _profileItem(context, l10n),
+            ],
+          ),
         ),
         branches: [
           StatefulShellBranch(
@@ -146,15 +163,18 @@ GoRouter createRouter(SessionProvider session) {
       // SPEC §4: in-gym clients can't see the plan. Step 4 (links) will
       // show "Sessions" instead of "Plan" for them.
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => _Shell(
-          shell: shell,
-          items: (context, l10n) => [
-            NavItem(Icons.home_outlined, l10n.tabHome),
-            NavItem(Icons.assignment_outlined, l10n.tabPlan),
-            NavItem(Icons.insights_outlined, l10n.tabProgress),
-            NavItem(Icons.chat_bubble_outline, l10n.tabChat),
-            _profileItem(context, l10n),
-          ],
+        pageBuilder: (context, state, shell) => _fade(
+          state,
+          _Shell(
+            shell: shell,
+            items: (context, l10n) => [
+              NavItem(Icons.home_outlined, l10n.tabHome),
+              NavItem(Icons.assignment_outlined, l10n.tabPlan),
+              NavItem(Icons.insights_outlined, l10n.tabProgress),
+              NavItem(Icons.chat_bubble_outline, l10n.tabChat),
+              _profileItem(context, l10n),
+            ],
+          ),
         ),
         branches: [
           StatefulShellBranch(
@@ -252,3 +272,17 @@ NavItem _profileItem(BuildContext context, AppLocalizations l10n) {
           ),
   );
 }
+
+/// A page that fades in (and the old one fades out under it), used
+/// when the splash hands over to the app: the berry screen melts into
+/// the first real screen instead of sliding away.
+CustomTransitionPage<void> _fade(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 500),
+      transitionsBuilder: (context, animation, _, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      ),
+    );

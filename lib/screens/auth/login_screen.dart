@@ -74,12 +74,12 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: const EdgeInsets.all(24),
             children: [
               const SizedBox(height: 32),
+              // Symbol + name side by side, in the logo's colours.
               const Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: AppLogo(size: 80),
+                child: BrandMark(),
               ),
-              const SizedBox(height: 20),
-              Text(l10n.appTitle, style: text.displaySmall),
+              const SizedBox(height: 12),
               const SizedBox(height: 8),
               Text(l10n.welcome, style: text.bodyLarge),
               const SizedBox(height: 40),

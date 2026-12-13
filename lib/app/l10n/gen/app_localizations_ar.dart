@@ -1393,4 +1393,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get myStepsHelp => 'بأي لغة. تُنسخ إلى الخطط عند إضافة هذا التمرين.';
+
+  @override
+  String get splashQuote1 => 'تدرّب مع كابتنك';
+
+  @override
+  String get splashQuote2 => 'كل مجموعة تُحتسب.';
+
+  @override
+  String get splashQuote3 => 'أقوى من الأسبوع الماضي.';
+
+  @override
+  String get splashQuote4 => 'احضر، فمدرّبك يرى كل تكرار.';
+
+  @override
+  String get splashQuote5 => 'خطوات صغيرة كل أسبوع.';
 }

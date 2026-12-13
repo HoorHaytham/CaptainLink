@@ -2551,6 +2551,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any language. Copied into plans when you add this exercise.'**
   String get myStepsHelp;
+
+  /// No description provided for @splashQuote1.
+  ///
+  /// In en, this message translates to:
+  /// **'Train with your Captain'**
+  String get splashQuote1;
+
+  /// No description provided for @splashQuote2.
+  ///
+  /// In en, this message translates to:
+  /// **'Every set counts.'**
+  String get splashQuote2;
+
+  /// No description provided for @splashQuote3.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger than last week.'**
+  String get splashQuote3;
+
+  /// No description provided for @splashQuote4.
+  ///
+  /// In en, this message translates to:
+  /// **'Show up. Your coach sees every rep.'**
+  String get splashQuote4;
+
+  /// No description provided for @splashQuote5.
+  ///
+  /// In en, this message translates to:
+  /// **'Small steps, every week.'**
+  String get splashQuote5;
 }
 
 class _AppLocalizationsDelegate

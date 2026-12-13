@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/l10n/gen/app_localizations.dart';
 import 'app/router.dart';
+import 'app/splash_gate.dart';
 import 'app/supabase_config.dart';
 import 'app/theme.dart';
 import 'firebase_options.dart';
@@ -104,13 +105,17 @@ Future<void> main() async {
           ),
         ),
       ],
-      child: const CaptainLinkApp(),
+      // Holds the splash for a moment so its animation can play.
+      child: CaptainLinkApp(gate: SplashGate()),
     ),
   );
 }
 
 class CaptainLinkApp extends StatefulWidget {
-  const CaptainLinkApp({super.key});
+  const CaptainLinkApp({super.key, this.gate});
+
+  /// Minimum splash time (null in tests: no waiting).
+  final SplashGate? gate;
 
   @override
   State<CaptainLinkApp> createState() => _CaptainLinkAppState();
@@ -119,7 +124,10 @@ class CaptainLinkApp extends StatefulWidget {
 class _CaptainLinkAppState extends State<CaptainLinkApp> {
   // Created once. Rebuilding the app (e.g. theme change) must not
   // create a new router, or navigation history would reset.
-  late final GoRouter _router = createRouter(context.read<SessionProvider>());
+  late final GoRouter _router = createRouter(
+    context.read<SessionProvider>(),
+    gate: widget.gate,
+  );
   // Lets NotificationService show a SnackBar from outside any screen.
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 

@@ -77,15 +77,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
             padding: const EdgeInsets.all(24),
             children: [
               const SizedBox(height: 24),
-              Row(
-                children: [
-                  const AppLogo(size: 44),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(l10n.createAccount, style: text.headlineMedium),
-                  ),
-                ],
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: BrandMark(size: 22),
               ),
+              const SizedBox(height: 16),
+              Text(l10n.createAccount, style: text.headlineMedium),
               const SizedBox(height: 24),
               Center(
                 child: Column(

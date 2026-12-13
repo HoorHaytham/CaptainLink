@@ -788,5 +788,10 @@
   "myPhoto": "My photo",
   "removePhoto": "Remove photo",
   "mySteps": "My steps (one per line)",
-  "myStepsHelp": "Any language. Copied into plans when you add this exercise."
+  "myStepsHelp": "Any language. Copied into plans when you add this exercise.",
+  "splashQuote1": "Train with your Captain",
+  "splashQuote2": "Every set counts.",
+  "splashQuote3": "Stronger than last week.",
+  "splashQuote4": "Show up. Your coach sees every rep.",
+  "splashQuote5": "Small steps, every week."
 }
