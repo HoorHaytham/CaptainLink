@@ -1087,4 +1087,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get startAnotherBody =>
       'انتهت جلسة اليوم بالفعل. الجلسة الجديدة تُحتسب جلسة أخرى.';
+
+  @override
+  String letsGo(String name) {
+    return 'هيّا يا $name!';
+  }
+
+  @override
+  String dayTrainToday(String time) {
+    return 'لديك تمرين اليوم الساعة $time';
+  }
+
+  @override
+  String get dayWorkoutReady => 'تمرين اليوم جاهز';
+
+  @override
+  String get dayDoneToday => 'أحسنت اليوم 💪';
+
+  @override
+  String get dayWeekDone => 'حقّقت هدف الأسبوع. أحسنت!';
+
+  @override
+  String get dayRest => 'يوم راحة. استعِد نشاطك.';
 }

@@ -319,5 +319,11 @@
   "doneToday": "تمّ اليوم: {day}",
   "startAnother": "ابدأ جلسة أخرى",
   "startAnotherTitle": "أتريد بدء جلسة ثانية اليوم؟",
-  "startAnotherBody": "انتهت جلسة اليوم بالفعل. الجلسة الجديدة تُحتسب جلسة أخرى."
+  "startAnotherBody": "انتهت جلسة اليوم بالفعل. الجلسة الجديدة تُحتسب جلسة أخرى.",
+  "letsGo": "هيّا يا {name}!",
+  "dayTrainToday": "لديك تمرين اليوم الساعة {time}",
+  "dayWorkoutReady": "تمرين اليوم جاهز",
+  "dayDoneToday": "أحسنت اليوم 💪",
+  "dayWeekDone": "حقّقت هدف الأسبوع. أحسنت!",
+  "dayRest": "يوم راحة. استعِد نشاطك."
 }

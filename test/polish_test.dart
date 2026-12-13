@@ -158,11 +158,19 @@ void main() {
   });
 
   group('responsive shell (L4)', () {
-    const items = [
-      NavItem(Icons.people, 'Clients'),
-      NavItem(Icons.fitness_center, 'Library'),
-      NavItem(Icons.chat_bubble_outline, 'Chat'),
-      NavItem(Icons.person_outline, 'Profile'),
+    // Five tabs (the client's bar) with an avatar on Profile: the most
+    // crowded bar we have, so it's the one to test for overflow.
+    final items = [
+      const NavItem(Icons.people, 'Clients'),
+      const NavItem(Icons.fitness_center, 'Library'),
+      const NavItem(Icons.insights_outlined, 'Progress'),
+      const NavItem(Icons.chat_bubble_outline, 'Chat'),
+      NavItem(
+        Icons.person_outline,
+        'Profile',
+        picture: (size) =>
+            CircleAvatar(radius: size / 2, child: const Text('S')),
+      ),
     ];
     Widget shell(Widget child, {String lang = 'en'}) => MaterialApp(
       locale: Locale(lang),

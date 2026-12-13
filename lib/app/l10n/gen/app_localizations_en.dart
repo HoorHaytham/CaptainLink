@@ -1087,4 +1087,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get startAnotherBody =>
       'A session was already finished today. A new one counts as another session.';
+
+  @override
+  String letsGo(String name) {
+    return 'Let\'s go, $name!';
+  }
+
+  @override
+  String dayTrainToday(String time) {
+    return 'Training today at $time';
+  }
+
+  @override
+  String get dayWorkoutReady => 'Today\'s workout is ready';
+
+  @override
+  String get dayDoneToday => 'Great work today 💪';
+
+  @override
+  String get dayWeekDone => 'Week goal reached. Well done!';
+
+  @override
+  String get dayRest => 'Rest day. Recover well.';
 }

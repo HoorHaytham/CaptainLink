@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../providers/session_provider.dart';
 import '../screens/auth/login_screen.dart';
@@ -20,6 +21,7 @@ import '../screens/shared/profile_screen.dart';
 import '../screens/shared/session_screen.dart';
 import '../widgets/adaptive_shell.dart';
 import '../widgets/floating_nav_bar.dart';
+import '../widgets/user_avatar.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'redirect.dart';
 
@@ -51,11 +53,11 @@ GoRouter createRouter(SessionProvider session) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _Shell(
           shell: shell,
-          items: (l10n) => [
+          items: (context, l10n) => [
             NavItem(Icons.groups_outlined, l10n.tabClients),
             NavItem(Icons.fitness_center, l10n.tabLibrary),
             NavItem(Icons.chat_bubble_outline, l10n.tabChat),
-            NavItem(Icons.person_outline, l10n.tabProfile),
+            _profileItem(context, l10n),
           ],
         ),
         branches: [
@@ -137,17 +139,18 @@ GoRouter createRouter(SessionProvider session) {
         ],
       ),
 
-      // Client: Home · Plan · Progress · Chat
+      // Client: Home · Plan · Progress · Chat · Profile
       // SPEC §4: in-gym clients can't see the plan. Step 4 (links) will
       // show "Sessions" instead of "Plan" for them.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => _Shell(
           shell: shell,
-          items: (l10n) => [
+          items: (context, l10n) => [
             NavItem(Icons.home_outlined, l10n.tabHome),
             NavItem(Icons.assignment_outlined, l10n.tabPlan),
             NavItem(Icons.insights_outlined, l10n.tabProgress),
             NavItem(Icons.chat_bubble_outline, l10n.tabChat),
+            _profileItem(context, l10n),
           ],
         ),
         branches: [
@@ -157,11 +160,6 @@ GoRouter createRouter(SessionProvider session) {
                 path: clientHome,
                 builder: (_, _) => const ClientHomeScreen(),
                 routes: [
-                  // /client/home/profile: opened from the avatar
-                  GoRoute(
-                    path: 'profile',
-                    builder: (_, _) => const ProfileScreen(),
-                  ),
                   // /client/home/scan: camera to scan the coach's QR
                   GoRoute(
                     path: 'scan',
@@ -204,6 +202,14 @@ GoRouter createRouter(SessionProvider session) {
               ),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/client/profile',
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
         ],
       ),
     ],
@@ -215,14 +221,31 @@ class _Shell extends StatelessWidget {
   const _Shell({required this.shell, required this.items});
 
   final StatefulNavigationShell shell;
-  final List<NavItem> Function(AppLocalizations) items;
+  final List<NavItem> Function(BuildContext, AppLocalizations) items;
 
   @override
   Widget build(BuildContext context) => AdaptiveShell(
-    items: items(AppLocalizations.of(context)),
+    items: items(context, AppLocalizations.of(context)),
     currentIndex: shell.currentIndex,
     // Tapping the active tab again jumps back to that tab's first page.
     onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
     child: shell,
+  );
+}
+
+/// Profile tab: my own photo instead of an icon, so it's clear it's me.
+/// watch: a new photo or name updates the bar at once.
+NavItem _profileItem(BuildContext context, AppLocalizations l10n) {
+  final me = context.watch<SessionProvider>().user;
+  return NavItem(
+    Icons.person_outline,
+    l10n.tabProfile,
+    picture: me == null
+        ? null
+        : (size) => UserAvatar(
+            name: me.name,
+            photoUrl: me.photoUrl,
+            radius: size / 2,
+          ),
   );
 }

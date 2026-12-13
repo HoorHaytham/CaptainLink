@@ -52,7 +52,7 @@ void main() {
     test('can open client pages, including nested ones', () {
       expect(appRedirect(role: UserRole.client, location: clientHome), isNull);
       expect(
-        appRedirect(role: UserRole.client, location: '/client/home/profile'),
+        appRedirect(role: UserRole.client, location: '/client/profile'),
         isNull,
       );
     });

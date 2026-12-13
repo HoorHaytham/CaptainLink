@@ -3,9 +3,13 @@ import 'package:flutter/material.dart';
 import '../app/theme.dart';
 
 class NavItem {
-  const NavItem(this.icon, this.label);
+  const NavItem(this.icon, this.label, {this.picture});
   final IconData icon;
   final String label;
+
+  /// Drawn instead of [icon] when set, e.g. the user's avatar on the
+  /// Profile tab. Gets the size the icon would have.
+  final Widget Function(double size)? picture;
 }
 
 /// The dark floating bottom bar from the wireframes: the active tab is a
@@ -146,11 +150,15 @@ class _NavButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  item.icon,
-                  size: active ? 20 : 22,
-                  color: active ? colors.onProgress : colors.navMuted,
-                ),
+                if (item.picture case final picture?)
+                  // The tab's name is the label, not the initials inside.
+                  ExcludeSemantics(child: picture(active ? 24 : 28))
+                else
+                  Icon(
+                    item.icon,
+                    size: active ? 20 : 22,
+                    color: active ? colors.onProgress : colors.navMuted,
+                  ),
                 if (withLabel) ...[
                   const SizedBox(width: 8),
                   Flexible(

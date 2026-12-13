@@ -34,7 +34,7 @@ import 'join_coach.dart';
 /// Client home (SPEC §5): today's workout, session time, weekly goal
 /// ring + calendar, streak, stats, recent sessions. Plus invites waiting
 /// for me and "Scan your coach's QR" while I have no coach yet.
-/// Tapping the avatar opens Profile/Settings (clients have no Profile tab).
+/// Tapping the avatar opens the Profile tab.
 class ClientHomeScreen extends StatefulWidget {
   const ClientHomeScreen({super.key});
 
@@ -63,25 +63,33 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
           builder: (context, links) => ListView(
             padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 120),
             children: [
+              // Greeting: my photo on the start side (tap = Profile tab),
+              // then a name that feels personal. The line under it
+              // depends on the day; it comes from the first link below.
               Row(
                 children: [
-                  Expanded(
-                    child: Text(l10n.tabHome, style: text.headlineMedium),
-                  ),
-                  IconButton(
-                    tooltip: l10n.tabProfile,
-                    onPressed: () => context.go('/client/home/profile'),
-                    icon: UserAvatar(
+                  InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => context.go('/client/profile'),
+                    child: UserAvatar(
                       name: me.name,
                       photoUrl: me.photoUrl,
-                      radius: 20,
+                      radius: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.letsGo(me.name.split(' ').first),
+                      style: text.headlineSmall,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              for (final l in links ?? const <Link>[])
-                _LinkDashboard(key: ValueKey(l.id), link: l),
+              const SizedBox(height: 4),
+              for (final (i, l) in (links ?? const <Link>[]).indexed)
+                _LinkDashboard(key: ValueKey(l.id), link: l, first: i == 0),
+              if (links == null || links.isEmpty) const SizedBox(height: 12),
               _Invites(invites: _invites),
               if (links != null && links.isEmpty)
                 OutlinedButton.icon(
@@ -99,9 +107,10 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
 
 /// Everything about one coach link. Its streams are opened once here.
 class _LinkDashboard extends StatefulWidget {
-  const _LinkDashboard({super.key, required this.link});
+  const _LinkDashboard({super.key, required this.link, required this.first});
 
   final Link link;
+  final bool first; // only the first coach gets the line under the greeting
 
   @override
   State<_LinkDashboard> createState() => _LinkDashboardState();
@@ -127,6 +136,13 @@ class _LinkDashboardState extends State<_LinkDashboard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.first)
+          StreamBuilder<List<Workout>>(
+            stream: _history,
+            builder: (context, hs) =>
+                _DayLine(link: link, history: hs.data ?? const <Workout>[]),
+          ),
+        const SizedBox(height: 16),
         _CoachCard(link: link, coach: _coach),
         const SizedBox(height: 12),
         // In-gym: "LIVE now" while the coach logs my session.
@@ -161,6 +177,43 @@ class _LinkDashboardState extends State<_LinkDashboard> {
         ),
         const SizedBox(height: 24),
       ],
+    );
+  }
+}
+
+/// The line under "Let's go, Sara!": what today means for me.
+class _DayLine extends StatelessWidget {
+  const _DayLine({required this.link, required this.history});
+
+  final Link link;
+  final List<Workout> history;
+
+  String _line(AppLocalizations l10n, BuildContext context) {
+    final now = DateTime.now();
+    final weekStart = Week.startOf(now, link.weekStart);
+    final done = history.where((w) => w.isFinished);
+    final thisWeek = done.where((w) => !w.date.isBefore(weekStart)).length;
+    final trainedToday = done.any((w) => Week.sameDay(w.date, now));
+    // The order matters: the most useful news first.
+    if (thisWeek >= link.weeklyTarget) return l10n.dayWeekDone;
+    if (trainedToday) return l10n.dayDoneToday;
+    final at = link.upcomingSession(now);
+    if (!link.clientSeesPlan && at != null && Week.sameDay(at, now)) {
+      return l10n.dayTrainToday(TimeOfDay.fromDateTime(at).format(context));
+    }
+    // A remote client can train any day; in-gym = no session today.
+    return link.clientSeesPlan ? l10n.dayWorkoutReady : l10n.dayRest;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).extension<AppColors>()!;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 60, top: 2),
+      child: Text(
+        _line(AppLocalizations.of(context), context),
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: c.muted),
+      ),
     );
   }
 }

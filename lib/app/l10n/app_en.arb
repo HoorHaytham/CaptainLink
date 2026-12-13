@@ -589,5 +589,25 @@
   },
   "startAnother": "Start another",
   "startAnotherTitle": "Start a second session today?",
-  "startAnotherBody": "A session was already finished today. A new one counts as another session."
+  "startAnotherBody": "A session was already finished today. A new one counts as another session.",
+  "letsGo": "Let's go, {name}!",
+  "@letsGo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dayTrainToday": "Training today at {time}",
+  "@dayTrainToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayWorkoutReady": "Today's workout is ready",
+  "dayDoneToday": "Great work today 💪",
+  "dayWeekDone": "Week goal reached. Well done!",
+  "dayRest": "Rest day. Recover well."
 }

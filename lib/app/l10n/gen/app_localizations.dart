@@ -2017,6 +2017,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A session was already finished today. A new one counts as another session.'**
   String get startAnotherBody;
+
+  /// No description provided for @letsGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go, {name}!'**
+  String letsGo(String name);
+
+  /// No description provided for @dayTrainToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Training today at {time}'**
+  String dayTrainToday(String time);
+
+  /// No description provided for @dayWorkoutReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s workout is ready'**
+  String get dayWorkoutReady;
+
+  /// No description provided for @dayDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Great work today 💪'**
+  String get dayDoneToday;
+
+  /// No description provided for @dayWeekDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Week goal reached. Well done!'**
+  String get dayWeekDone;
+
+  /// No description provided for @dayRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day. Recover well.'**
+  String get dayRest;
 }
 
 class _AppLocalizationsDelegate
