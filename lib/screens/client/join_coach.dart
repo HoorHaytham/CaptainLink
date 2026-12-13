@@ -21,12 +21,7 @@ Future<bool> confirmAndJoin(BuildContext context, Invite invite) async {
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(l10n.joinCoachTitle(invite.coachName)),
-      content: Text(
-        l10n.inviteDetails(
-          linkTypeName(l10n, invite.type),
-          invite.weeklyTarget,
-        ),
-      ),
+      content: Text(linkTypeName(l10n, invite.type)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),

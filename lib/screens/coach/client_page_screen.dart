@@ -294,6 +294,10 @@ class _OverviewTab extends StatelessWidget {
                 children: [
                   ListTile(
                     title: Text(l10n.weeklyTarget),
+                    // Not asked in the invite, so the coach sets it here.
+                    onTap: link.isActive
+                        ? () => showLinkSettings(context, link)
+                        : null,
                     trailing: Text(
                       '${link.weeklyTarget}',
                       style: text.titleMedium,
@@ -301,6 +305,10 @@ class _OverviewTab extends StatelessWidget {
                   ),
                   ListTile(
                     title: Text(l10n.weekStartsOn),
+                    // Not asked in the invite, so the coach sets it here.
+                    onTap: link.isActive
+                        ? () => showLinkSettings(context, link)
+                        : null,
                     trailing: Text(
                       weekdayName(context, link.weekStart),
                       style: text.titleMedium,

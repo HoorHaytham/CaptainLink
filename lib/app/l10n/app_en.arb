@@ -332,17 +332,6 @@
       }
     }
   },
-  "inviteDetails": "{type} · {target} sessions a week",
-  "@inviteDetails": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      },
-      "target": {
-        "type": "int"
-      }
-    }
-  },
   "accept": "Accept",
   "scanCoachQr": "Scan your coach's QR",
   "pointCamera": "Point the camera at your coach's QR code",

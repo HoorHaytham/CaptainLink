@@ -1118,12 +1118,6 @@ abstract class AppLocalizations {
   /// **'{coach} invited you'**
   String inviteFrom(String coach);
 
-  /// No description provided for @inviteDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'{type} · {target} sessions a week'**
-  String inviteDetails(String type, int target);
-
   /// No description provided for @accept.
   ///
   /// In en, this message translates to:

@@ -579,12 +579,7 @@ class _Invites extends StatelessWidget {
                   child: ListTile(
                     leading: const Icon(Icons.mail_outline),
                     title: Text(l10n.inviteFrom(inv.coachName)),
-                    subtitle: Text(
-                      l10n.inviteDetails(
-                        linkTypeName(l10n, inv.type),
-                        inv.weeklyTarget,
-                      ),
-                    ),
+                    subtitle: Text(linkTypeName(l10n, inv.type)),
                     trailing: FilledButton(
                       onPressed: () => confirmAndJoin(context, inv),
                       child: Text(l10n.accept),

@@ -582,11 +582,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String inviteDetails(String type, int target) {
-    return '$type · $target sessions a week';
-  }
-
-  @override
   String get accept => 'Accept';
 
   @override

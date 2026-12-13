@@ -219,12 +219,7 @@ class _PendingInvites extends StatelessWidget {
                       inv.email == null ? Icons.qr_code_2 : Icons.mail_outline,
                     ),
                     title: Text(inv.email ?? l10n.qrInvite),
-                    subtitle: Text(
-                      l10n.inviteDetails(
-                        linkTypeName(l10n, inv.type),
-                        inv.weeklyTarget,
-                      ),
-                    ),
+                    subtitle: Text(linkTypeName(l10n, inv.type)),
                     onTap: inv.email == null
                         ? () => showInviteQr(context, inv.id)
                         : null,

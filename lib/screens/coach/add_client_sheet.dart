@@ -6,7 +6,6 @@ import '../../models/app_user.dart';
 import '../../models/invite.dart';
 import '../../models/link.dart';
 import '../../services/invite_service.dart';
-import '../../widgets/format.dart';
 import '../../widgets/invite_qr_dialog.dart';
 import '../auth/auth_helpers.dart';
 
@@ -39,8 +38,12 @@ class _AddClientSheetState extends State<_AddClientSheet> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   LinkType _type = LinkType.inGym;
-  int _target = 3;
-  int _weekStart = DateTime.saturday; // most Egyptian gyms start on Saturday
+  // Not asked in the invite (decided Dec 13): the coach changes both later
+  // in the client's settings. The invite still carries starting values,
+  // because the client's phone creates the link and the rules make the
+  // link copy the invite exactly.
+  static const _defaultTarget = 3;
+  static const _defaultWeekStart = DateTime.saturday; // usual week in Egypt
   _Method _method = _Method.qr;
   bool _busy = false;
 
@@ -69,8 +72,8 @@ class _AddClientSheetState extends State<_AddClientSheet> {
           coachId: widget.coach.uid,
           coachName: widget.coach.name,
           type: _type,
-          weeklyTarget: _target,
-          weekStart: _weekStart,
+          weeklyTarget: _defaultTarget,
+          weekStart: _defaultWeekStart,
           email: byEmail ? email : null,
         ),
       );
@@ -132,51 +135,6 @@ class _AddClientSheetState extends State<_AddClientSheet> {
                     ? l10n.typeInGymHint
                     : l10n.typeRemoteHint,
                 style: text.bodySmall,
-              ),
-              const SizedBox(height: 20),
-
-              // Weekly target: − 3 + stepper (1 to 7, same limits as the rules).
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(l10n.weeklyTarget, style: text.titleMedium),
-                  ),
-                  IconButton.outlined(
-                    onPressed: _target > 1
-                        ? () => setState(() => _target--)
-                        : null,
-                    icon: const Icon(Icons.remove),
-                  ),
-                  SizedBox(
-                    width: 48,
-                    child: Text(
-                      '$_target',
-                      textAlign: TextAlign.center,
-                      style: text.headlineSmall,
-                    ),
-                  ),
-                  IconButton.outlined(
-                    onPressed: _target < 7
-                        ? () => setState(() => _target++)
-                        : null,
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              DropdownButtonFormField<int>(
-                initialValue: _weekStart,
-                decoration: InputDecoration(labelText: l10n.weekStartsOn),
-                items: [
-                  // Saturday first: the usual order in Egypt.
-                  for (final d in const [6, 7, 1, 2, 3, 4, 5])
-                    DropdownMenuItem(
-                      value: d,
-                      child: Text(weekdayName(context, d)),
-                    ),
-                ],
-                onChanged: (d) => setState(() => _weekStart = d!),
               ),
               const SizedBox(height: 20),
 

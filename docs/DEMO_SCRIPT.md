@@ -24,7 +24,8 @@ Show: client list with weekly rings, filters, Profile → Subscription (tiers).
 
 ## 2. Invite → sign up (2 min)
 
-1. Coach: **Add client** → In-gym, 3 per week, week starts Saturday → choose **Email** → type the new email.
+1. Coach: **Add client** → In-gym → choose **Email** → type the new email.
+   Say: "The invite only asks what's needed to start. Sessions per week and week start are set later on the client's page."
    (The other choice, **QR code**, shows a QR: "On real phones the client scans this; emulator cameras can't scan another screen.")
 2. Client: **New here? Create an account** → name "Sara", role **Client**, profile photo from **camera** → sign up.
    Say: "Firebase Auth; the role is fixed at sign-up by the security rules; the photo goes to Supabase Storage."
@@ -34,6 +35,7 @@ Show: client list with weekly rings, filters, Profile → Subscription (tiers).
 
 ## 3. Plan + package (2 min, coach)
 
+0. Sara's page → tap **Sessions per week** → keep 3 (or change it); Week starts on → Saturday.
 1. Sara → **Plan** tab → **Build a plan**: day "Push", add 2 exercises from the library (search "bench"), one rep range 8–12, Save → "version 1".
    Say: "The library comes from the ExerciseDB REST API, cached in SharedPreferences."
 2. **Package** tab → New package → 10 sessions.
