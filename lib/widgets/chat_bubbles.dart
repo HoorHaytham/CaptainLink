@@ -8,7 +8,9 @@ import '../app/l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
 import '../models/chat_message.dart';
 import '../models/link.dart';
+import '../models/progress_photo.dart';
 import '../services/chat_service.dart';
+import '../services/photo_service.dart';
 import 'format.dart';
 
 /// One message. Mine on the end side (right in English, left in
@@ -54,8 +56,7 @@ class ChatBubble extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final c = Theme.of(context).extension<AppColors>()!;
     final m = message;
-    final isCard =
-        m.type == MessageType.sessionTime || m.type == MessageType.workoutDay;
+    final isCard = m.isCard;
     final Widget body = switch (m.type) {
       MessageType.text => Text(
         m.text,
@@ -69,6 +70,7 @@ class ChatBubble extends StatelessWidget {
         canConfirm: !mine && isLatestSessionCard,
       ),
       MessageType.workoutDay => _WorkoutDayCard(message: m),
+      MessageType.photo => _PhotoCard(message: m),
     };
     final time = TimeOfDay.fromDateTime(m.createdAt).format(context);
     return Align(
@@ -160,6 +162,130 @@ class _ChatImage extends StatelessWidget {
       },
     );
   }
+}
+
+/// "📸 Progress photo · date" (decided Dec 13). Listens to the photo:
+/// once the client stops sharing it says so instead of showing it.
+class _PhotoCard extends StatelessWidget {
+  const _PhotoCard({required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    final photos = context.read<PhotoService>();
+    final taken = message.takenAt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.progressPhotoCard(
+            taken == null ? '' : shortDate(context, taken),
+          ),
+          style: text.titleSmall,
+        ),
+        const SizedBox(height: 8),
+        StreamBuilder<ProgressPhoto?>(
+          stream: photos.watchOne(message.photoId ?? ''),
+          builder: (context, snap) {
+            if (snap.connectionState == ConnectionState.waiting) {
+              return const SizedBox(
+                height: 120,
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            final p = snap.data;
+            if (p == null || p.sharedPath == null) {
+              return Text(
+                l10n.photoNoLongerShared,
+                style: text.bodyMedium?.copyWith(color: c.muted),
+              );
+            }
+            return _SignedImage(url: photos.url(p.sharedPath!), size: 220);
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// A square thumbnail of a chat picture or shared progress photo, for
+/// the Media grid (#27). Same tap-to-zoom as in the chat.
+class ChatThumb extends StatelessWidget {
+  const ChatThumb({super.key, required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = message;
+    if (m.type == MessageType.image) {
+      return _SignedImage(url: context.read<ChatService>().url(m.path!));
+    }
+    final photos = context.read<PhotoService>();
+    return StreamBuilder<ProgressPhoto?>(
+      stream: photos.watchOne(m.photoId ?? ''),
+      builder: (context, snap) {
+        final p = snap.data;
+        if (p?.sharedPath == null) {
+          final c = Theme.of(context).extension<AppColors>()!;
+          return Container(
+            decoration: BoxDecoration(
+              color: c.soft,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(Icons.hide_image_outlined, color: c.onSoft),
+          );
+        }
+        return _SignedImage(url: photos.url(p!.sharedPath!));
+      },
+    );
+  }
+}
+
+/// A picture from a signed link; tap = full screen with pinch zoom.
+/// [size] null = fill the space it's given (grid tiles).
+class _SignedImage extends StatelessWidget {
+  const _SignedImage({required this.url, this.size});
+
+  final Future<String> url;
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String>(
+    future: url,
+    builder: (context, snap) {
+      if (!snap.hasData) {
+        return const SizedBox(
+          height: 120,
+          child: Center(child: CircularProgressIndicator()),
+        );
+      }
+      final u = snap.data!;
+      return GestureDetector(
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (_) => Dialog(
+            clipBehavior: Clip.antiAlias,
+            child: InteractiveViewer(child: Image.network(u)),
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: Image.network(
+            u,
+            width: size ?? double.infinity,
+            height: size ?? double.infinity,
+            fit: BoxFit.cover,
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// ▶ / ❚❚ + progress bar + length. One AudioPlayer per bubble, made

@@ -339,5 +339,20 @@
   "unlinkSuperset": "إلغاء السوبر سِت",
   "repRangeShort": "نطاق",
   "fixedShort": "ثابت",
-  "timeShort": "وقت"
+  "timeShort": "وقت",
+  "statDuration": "المدة",
+  "statSets": "المجموعات",
+  "statVolume": "الحجم",
+  "bestSetLabel": "الأفضل {value}",
+  "vsLastKg": "{kg} كجم عن المرة السابقة",
+  "vsLastReps": "{n} عدّة عن المرة السابقة",
+  "vsLastSame": "مثل المرة السابقة",
+  "firstTime": "أول مرة",
+  "coachNote": "ملاحظة",
+  "progressPhotoCard": "📸 صورة تقدّم · {date}",
+  "photoNoLongerShared": "لم تعد الصورة مشارَكة",
+  "chatMedia": "الوسائط",
+  "mediaPhotos": "الصور",
+  "mediaVoice": "الرسائل الصوتية",
+  "noMediaYet": "لا يوجد شيء هنا بعد."
 }

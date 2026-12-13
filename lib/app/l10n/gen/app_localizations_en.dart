@@ -1161,4 +1161,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeShort => 'Time';
+
+  @override
+  String get statDuration => 'Duration';
+
+  @override
+  String get statSets => 'Sets';
+
+  @override
+  String get statVolume => 'Volume';
+
+  @override
+  String bestSetLabel(String value) {
+    return 'Best $value';
+  }
+
+  @override
+  String vsLastKg(String kg) {
+    return '$kg kg vs last';
+  }
+
+  @override
+  String vsLastReps(String n) {
+    return '$n reps vs last';
+  }
+
+  @override
+  String get vsLastSame => 'Same as last';
+
+  @override
+  String get firstTime => 'First time';
+
+  @override
+  String get coachNote => 'Note';
+
+  @override
+  String progressPhotoCard(String date) {
+    return '📸 Progress photo · $date';
+  }
+
+  @override
+  String get photoNoLongerShared => 'Photo no longer shared';
+
+  @override
+  String get chatMedia => 'Media';
+
+  @override
+  String get mediaPhotos => 'Photos';
+
+  @override
+  String get mediaVoice => 'Voice notes';
+
+  @override
+  String get noMediaYet => 'Nothing here yet.';
 }

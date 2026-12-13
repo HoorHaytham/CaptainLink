@@ -543,6 +543,22 @@ describe('chat (SPEC §4)', () => {
     await assertSucceeds(setDoc(m(CLIENT, 't1'), text(CLIENT)));
     await assertFails(deleteDoc(m(CLIENT, 't1')));
   });
+
+  test('progress-photo card: only the client, only for their own photo', async () => {
+    await seed(async (db) => {
+      await setDoc(doc(db, 'photos', 'mine'), { clientId: CLIENT, path: 'x', sharedWithCoach: true });
+      await setDoc(doc(db, 'photos', 'eves'), { clientId: EVE, path: 'y', sharedWithCoach: true });
+    });
+    const card = (uid, photoId) => ({
+      senderId: uid,
+      type: 'photo',
+      payload: { photoId, path: 'shared/x.jpg', takenAt: Timestamp.now() },
+      createdAt: serverTimestamp(),
+    });
+    await assertSucceeds(setDoc(m(CLIENT, 'p1'), card(CLIENT, 'mine')));
+    await assertFails(setDoc(m(CLIENT, 'p2'), card(CLIENT, 'eves'))); // not hers
+    await assertFails(setDoc(m(COACH, 'p3'), card(COACH, 'mine'))); // coach can't
+  });
 });
 
 describe('summaries (AI)', () => {

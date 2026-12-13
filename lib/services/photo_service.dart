@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -54,19 +55,53 @@ class PhotoService {
 
   /// "Send to coach": copy the file into the coach's shared folder,
   /// then flip the flag (rules check we have an active link).
+  ///
+  /// Also posts a "📸 Progress photo · date" card in the chat (decided
+  /// Dec 13). Batch: the share and the card happen together or not at all.
   Future<void> share(ProgressPhoto p, String coachId) async {
     final shared = 'shared/$coachId/${p.clientId}/${p.id}.jpg';
     await _bucket.copy(p.path, shared);
-    await _photos.doc(p.id).update({
-      'sharedWithCoach': true,
-      'coachId': coachId,
-      'sharedPath': shared,
-      // Server time: the push function only announces a FRESH share.
-      'sharedAt': FieldValue.serverTimestamp(),
-    });
     // link id = coach uid + "_" + client uid (SPEC §9)
-    _push.notify('${coachId}_${p.clientId}', PushKind.photo, id: p.id);
+    final linkId = '${coachId}_${p.clientId}';
+    final db = FirebaseFirestore.instance;
+    final card = db.collection('chats').doc(linkId).collection('messages');
+    await (db.batch()
+          ..update(_photos.doc(p.id), {
+            'sharedWithCoach': true,
+            'coachId': coachId,
+            'sharedPath': shared,
+            // Server time: the push function only announces a FRESH share.
+            'sharedAt': FieldValue.serverTimestamp(),
+          })
+          ..set(card.doc(), {
+            'senderId': p.clientId,
+            'type': 'photo',
+            'payload': {
+              'photoId': p.id,
+              'path': shared,
+              'takenAt': Timestamp.fromDate(p.createdAt),
+            },
+            'createdAt': FieldValue.serverTimestamp(),
+          }))
+        .commit();
+    _push.notify(linkId, PushKind.photo, id: p.id);
   }
+
+  /// One photo, live. For the coach the read is refused once the client
+  /// stops sharing (rules), so an error = "no longer shared" = null.
+  Stream<ProgressPhoto?> watchOne(String id) => _photos
+      .doc(id)
+      .snapshots()
+      .map<ProgressPhoto?>(
+        (s) => s.exists ? ProgressPhoto.fromMap(s.id, s.data()!) : null,
+      )
+      // A refused read becomes a value (null), not a stuck stream.
+      .transform(
+        StreamTransformer<ProgressPhoto?, ProgressPhoto?>.fromHandlers(
+          handleError: (_, _, sink) => sink.add(null),
+        ),
+      )
+      .map((p) => p != null && p.sharedWithCoach ? p : null);
 
   /// "Stop sharing": flag off first (coach's list drops it at once),
   /// then delete the copy so an old link stops working too.

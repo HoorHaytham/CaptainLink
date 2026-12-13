@@ -18,6 +18,7 @@ import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
 import '../../services/user_service.dart';
 import '../../widgets/chat_bubbles.dart';
+import 'chat_media_screen.dart';
 import '../../widgets/photo_picker.dart';
 import '../../widgets/states.dart';
 import '../../widgets/user_avatar.dart';
@@ -89,6 +90,20 @@ class _ChatScreenState extends State<ChatScreen> {
                 ],
               ),
             ),
+            actions: [
+              // Media (#27): every picture and voice note in one place.
+              IconButton(
+                tooltip: AppLocalizations.of(context).chatMedia,
+                icon: const Icon(Icons.perm_media_outlined),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        ChatMediaScreen(link: link, messages: _messages),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
           ),
           body: Column(
             children: [

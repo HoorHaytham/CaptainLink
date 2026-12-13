@@ -91,6 +91,26 @@ void main() {
     });
   });
 
+  group('past session summary (#24)', () {
+    final now = [
+      set('Bench', kg: 40, reps: 10),
+      set('Bench', kg: 42.5, reps: 8),
+      set('Bench', kg: 42.5, reps: 9),
+    ];
+    test('volume = kg × reps over all sets', () {
+      expect(SessionLogic.volume(now), 400 + 340 + 382.5);
+    });
+    test('best set: heaviest, then most reps', () {
+      final b = SessionLogic.bestSet(now)!;
+      expect((b.weight, b.reps), (42.5, 9));
+    });
+    test('change vs last time', () {
+      final before = [set('Bench', kg: 40, reps: 10)];
+      expect(SessionLogic.change(now, before), (2.5, -1));
+      expect(SessionLogic.change(now, const []), isNull);
+    });
+  });
+
   group('NumCell (inline editing, #32)', () {
     Future<List<num?>> pump(
       WidgetTester t,

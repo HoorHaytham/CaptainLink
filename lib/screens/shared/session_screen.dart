@@ -306,7 +306,9 @@ class _SessionState extends State<_Session> {
     }
     final mine = w.loggedBy == me;
     _current = w;
-    if (mine && !_extrasLoaded) _loadExtras();
+    // The history is also needed to compare a past session with the one
+    // before it (#24), for both sides.
+    if ((mine || w.isFinished) && !_extrasLoaded) _loadExtras();
     if (!mine) _celebrate(w);
     if (!_notesLoaded) {
       _notes.text = w.notes;
@@ -405,7 +407,7 @@ class _SessionState extends State<_Session> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
-              ] else if (w.notes.isNotEmpty)
+              ] else if (w.notes.isNotEmpty && !w.isFinished)
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.notes),
@@ -466,7 +468,10 @@ class _SessionState extends State<_Session> {
   /// client too: the logger's phone writes the live part (LiveInfo).
   List<Widget> _watchView(BuildContext context, Workout w) {
     final l10n = AppLocalizations.of(context);
-    final live = w.isFinished ? null : w.live;
+    if (w.isFinished) {
+      return [_PastSession(workout: w, history: _history)];
+    }
+    final live = w.live;
     final names = <String>[];
     for (final s in w.sets) {
       if (!names.contains(s.exercise)) names.add(s.exercise);
@@ -600,6 +605,176 @@ class _RestCountdownState extends State<_RestCountdown> {
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(color: scheme.onInverseSurface),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A finished session (rehearsal #24): a header with the numbers that
+/// matter, then one compact row per exercise with its best set and how it
+/// compares with last time, then the note.
+class _PastSession extends StatelessWidget {
+  const _PastSession({required this.workout, required this.history});
+
+  final Workout workout;
+  final List<Workout> history; // empty until loaded: no comparisons yet
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    final w = workout;
+    final minutes = w.finishedAt?.difference(w.date).inMinutes;
+    final levelUps = w.sets.where((s) => s.levelUp).length;
+    final names = <String>[];
+    for (final s in w.sets) {
+      if (!names.contains(s.exercise)) names.add(s.exercise);
+    }
+
+    Widget stat(String label, String value) => Expanded(
+      child: Column(
+        children: [
+          Text(value, style: text.titleLarge),
+          Text(label, style: text.labelSmall?.copyWith(color: c.muted)),
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          margin: const EdgeInsets.only(top: 12),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    stat(
+                      l10n.statDuration,
+                      minutes == null ? '—' : l10n.minutesCount(minutes),
+                    ),
+                    stat(l10n.statSets, '${w.sets.length}'),
+                    stat(
+                      l10n.statVolume,
+                      ltr(
+                        '${formatNum(SessionLogic.volume(w.sets).round())} kg',
+                      ),
+                    ),
+                  ],
+                ),
+                if (levelUps > 0) ...[
+                  const SizedBox(height: 12),
+                  _LevelUpChip(label: l10n.levelUpCount(levelUps)),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (w.notes.isNotEmpty)
+          Card(
+            margin: const EdgeInsets.only(top: 12),
+            child: ListTile(
+              leading: const Icon(Icons.sticky_note_2_outlined),
+              title: Text(l10n.coachNote, style: text.labelMedium),
+              subtitle: Text(w.notes, style: text.bodyLarge),
+            ),
+          ),
+        Card(
+          margin: const EdgeInsets.only(top: 12),
+          child: Column(
+            children: [
+              for (final (i, name) in names.indexed) ...[
+                if (i > 0) const Divider(height: 1),
+                _exerciseRow(context, name),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _exerciseRow(BuildContext context, String name) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    final sets = SessionLogic.setsOf(workout, name);
+    final best = SessionLogic.bestSet(sets)!;
+    final before = SessionLogic.lastTime(
+      name,
+      history,
+      skipId: workout.id,
+      before: workout.date,
+    );
+    final diff = SessionLogic.change(sets, before);
+    String signed(num n) => n > 0 ? '+${formatNum(n)}' : formatNum(n);
+    // Better = green you can read: lime text on white is too pale.
+    final good = Theme.of(context).brightness == Brightness.dark
+        ? c.progress
+        : const Color(0xFF557A12);
+
+    // Weight change wins; same weight → compare reps (or seconds).
+    final (String label, Color? color) = switch (diff) {
+      null when history.isEmpty => ('', null),
+      null => (l10n.firstTime, c.muted),
+      (final kg, _) when kg != 0 => (
+        l10n.vsLastKg(ltr(signed(kg))),
+        kg > 0 ? good : Theme.of(context).colorScheme.error,
+      ),
+      (_, final n) when n != 0 => (
+        l10n.vsLastReps(ltr(signed(n))),
+        n > 0 ? good : Theme.of(context).colorScheme.error,
+      ),
+      _ => (l10n.vsLastSame, c.muted),
+    };
+
+    // "45 kg × 10"; without weight just "10 reps" ("× 10" alone is odd).
+    final bestText = best.weight == null
+        ? (best.seconds != null
+              ? ltr('${best.seconds} s')
+              : '${best.reps ?? 0} ${l10n.colReps}')
+        : ltr(
+            [
+              '${formatNum(best.weight!)} kg',
+              if (best.reps != null) '× ${best.reps}',
+              if (best.seconds != null) '${best.seconds} s',
+            ].join(' '),
+          );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: text.titleSmall),
+                Text(
+                  '${l10n.setsCount(sets.length)} · '
+                  '${l10n.bestSetLabel(bestText)}',
+                  style: text.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+          if (sets.any((s) => s.levelUp))
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: Icon(Icons.arrow_upward, size: 18, color: good),
+            ),
+          if (label.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: Text(
+                label,
+                textAlign: TextAlign.end,
+                style: text.labelMedium?.copyWith(color: color),
+              ),
+            ),
         ],
       ),
     );

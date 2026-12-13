@@ -1161,4 +1161,57 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get timeShort => 'وقت';
+
+  @override
+  String get statDuration => 'المدة';
+
+  @override
+  String get statSets => 'المجموعات';
+
+  @override
+  String get statVolume => 'الحجم';
+
+  @override
+  String bestSetLabel(String value) {
+    return 'الأفضل $value';
+  }
+
+  @override
+  String vsLastKg(String kg) {
+    return '$kg كجم عن المرة السابقة';
+  }
+
+  @override
+  String vsLastReps(String n) {
+    return '$n عدّة عن المرة السابقة';
+  }
+
+  @override
+  String get vsLastSame => 'مثل المرة السابقة';
+
+  @override
+  String get firstTime => 'أول مرة';
+
+  @override
+  String get coachNote => 'ملاحظة';
+
+  @override
+  String progressPhotoCard(String date) {
+    return '📸 صورة تقدّم · $date';
+  }
+
+  @override
+  String get photoNoLongerShared => 'لم تعد الصورة مشارَكة';
+
+  @override
+  String get chatMedia => 'الوسائط';
+
+  @override
+  String get mediaPhotos => 'الصور';
+
+  @override
+  String get mediaVoice => 'الرسائل الصوتية';
+
+  @override
+  String get noMediaYet => 'لا يوجد شيء هنا بعد.';
 }

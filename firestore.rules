@@ -371,7 +371,8 @@ service cloud.firestore {
         && msg().senderId == me()
         && msg().createdAt == request.time     // server clock, can't fake
         && msg().keys().hasOnly(['senderId', 'type', 'payload', 'createdAt'])
-        && msg().type in ['text', 'image', 'voice', 'sessionTime', 'workoutDay']
+        && msg().type in ['text', 'image', 'voice', 'sessionTime', 'workoutDay',
+                          'photo']
         // Cards come from the coach only; a new time starts unconfirmed.
         && (!(msg().type in ['sessionTime', 'workoutDay'])
             || theLink().coachId == me())
@@ -382,7 +383,14 @@ service cloud.firestore {
                 && msg().payload.text.size() <= 2000))
         // Media must sit in MY folder of THIS chat in Storage.
         && (!(msg().type in ['image', 'voice'])
-            || msg().payload.path.matches(linkId + '/' + me() + '/.*'));
+            || msg().payload.path.matches(linkId + '/' + me() + '/.*'))
+        // "📸 Progress photo" card (decided Dec 13): only the client, and
+        // only for a photo that is really theirs.
+        && (msg().type != 'photo'
+            || (theLink().clientId == me()
+                && msg().payload.photoId is string
+                && get(/databases/$(database)/documents/photos/$(msg().payload.photoId))
+                     .data.clientId == me()));
 
       // The client confirms a session-time card (nothing else changes).
       allow update: if signedIn()

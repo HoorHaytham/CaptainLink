@@ -667,5 +667,48 @@
   "unlinkSuperset": "Unlink superset",
   "repRangeShort": "Range",
   "fixedShort": "Fixed",
-  "timeShort": "Time"
+  "timeShort": "Time",
+  "statDuration": "Duration",
+  "statSets": "Sets",
+  "statVolume": "Volume",
+  "bestSetLabel": "Best {value}",
+  "@bestSetLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "vsLastKg": "{kg} kg vs last",
+  "@vsLastKg": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "vsLastReps": "{n} reps vs last",
+  "@vsLastReps": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "vsLastSame": "Same as last",
+  "firstTime": "First time",
+  "coachNote": "Note",
+  "progressPhotoCard": "📸 Progress photo · {date}",
+  "@progressPhotoCard": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "photoNoLongerShared": "Photo no longer shared",
+  "chatMedia": "Media",
+  "mediaPhotos": "Photos",
+  "mediaVoice": "Voice notes",
+  "noMediaYet": "Nothing here yet."
 }

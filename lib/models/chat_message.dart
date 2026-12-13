@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// What a chat bubble holds (SPEC §9: type + payload).
-enum MessageType { text, image, voice, sessionTime, workoutDay }
+enum MessageType { text, image, voice, sessionTime, workoutDay, photo }
 
 /// One message in `chats/{linkId}/messages/{id}`.
 /// [payload] depends on [type]:
@@ -11,6 +11,8 @@ enum MessageType { text, image, voice, sessionTime, workoutDay }
 /// - sessionTime: {at, confirmed}   coach proposes, client confirms
 /// - workoutDay: {dayName, lines}   one plan day, copied as text, so an
 ///   in-gym client sees that day without access to the whole plan.
+/// - photo: {photoId, path, takenAt}   a progress photo the client shared
+///   (path = the shared copy). Shows "no longer shared" once unshared.
 class ChatMessage {
   const ChatMessage({
     required this.id,
@@ -36,7 +38,14 @@ class ChatMessage {
     for (final l in payload['lines'] as List? ?? const []) l as String,
   ];
 
+  String? get photoId => payload['photoId'] as String?;
+  DateTime? get takenAt => (payload['takenAt'] as Timestamp?)?.toDate();
+
   bool get hasMedia => type == MessageType.image || type == MessageType.voice;
+  bool get isCard =>
+      type == MessageType.sessionTime ||
+      type == MessageType.workoutDay ||
+      type == MessageType.photo;
 
   factory ChatMessage.fromMap(String id, Map<String, dynamic> m) => ChatMessage(
     id: id,

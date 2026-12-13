@@ -2137,6 +2137,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time'**
   String get timeShort;
+
+  /// No description provided for @statDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get statDuration;
+
+  /// No description provided for @statSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get statSets;
+
+  /// No description provided for @statVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get statVolume;
+
+  /// No description provided for @bestSetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {value}'**
+  String bestSetLabel(String value);
+
+  /// No description provided for @vsLastKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg vs last'**
+  String vsLastKg(String kg);
+
+  /// No description provided for @vsLastReps.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} reps vs last'**
+  String vsLastReps(String n);
+
+  /// No description provided for @vsLastSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as last'**
+  String get vsLastSame;
+
+  /// No description provided for @firstTime.
+  ///
+  /// In en, this message translates to:
+  /// **'First time'**
+  String get firstTime;
+
+  /// No description provided for @coachNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get coachNote;
+
+  /// No description provided for @progressPhotoCard.
+  ///
+  /// In en, this message translates to:
+  /// **'📸 Progress photo · {date}'**
+  String progressPhotoCard(String date);
+
+  /// No description provided for @photoNoLongerShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo no longer shared'**
+  String get photoNoLongerShared;
+
+  /// No description provided for @chatMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get chatMedia;
+
+  /// No description provided for @mediaPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get mediaPhotos;
+
+  /// No description provided for @mediaVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes'**
+  String get mediaVoice;
+
+  /// No description provided for @noMediaYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get noMediaYet;
 }
 
 class _AppLocalizationsDelegate

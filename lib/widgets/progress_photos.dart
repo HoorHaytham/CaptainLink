@@ -153,6 +153,7 @@ class _Thumb extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           PrivatePhoto(photo.path),
+          _DateTag(photo.createdAt),
           if (photo.sharedWithCoach)
             PositionedDirectional(
               top: 6,
@@ -171,6 +172,41 @@ class _Thumb extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The day a photo was taken, on a dark fade at its bottom (#25), so
+/// photos can be compared week by week.
+class _DateTag extends StatelessWidget {
+  const _DateTag(this.date);
+
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.bottomCenter,
+    child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(6, 14, 6, 4),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.transparent, Color(0xAA000000)],
+        ),
+      ),
+      child: Text(
+        shortDate(context, date),
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+  );
 }
 
 /// Big photo + Send to coach / Stop sharing / Delete.
@@ -345,7 +381,13 @@ class _SharedPhotosStripState extends State<SharedPhotosStrip> {
                         borderRadius: BorderRadius.circular(14),
                         child: SizedBox(
                           width: 90,
-                          child: PrivatePhoto(p.sharedPath!),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              PrivatePhoto(p.sharedPath!),
+                              _DateTag(p.createdAt),
+                            ],
+                          ),
                         ),
                       ),
                     );

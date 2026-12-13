@@ -32,9 +32,11 @@ class SessionLogic {
     String exercise,
     List<Workout> history, {
     String? skipId,
+    DateTime? before, // only sessions before this one (past-session view)
   }) {
     for (final w in history) {
       if (!w.isFinished || w.id == skipId) continue;
+      if (before != null && !w.date.isBefore(before)) continue;
       final sets = w.sets.where((s) => s.exercise == exercise).toList();
       if (sets.isNotEmpty) return sets;
     }
@@ -100,5 +102,36 @@ class SessionLogic {
       }
     }
     return LiveInfo(totalSets: total, restUntil: restUntil);
+  }
+
+  /// Total kg moved: weight × reps over all sets (timed sets count 0).
+  static double volume(List<SetLog> sets) =>
+      sets.fold(0, (sum, s) => sum + (s.weight ?? 0) * (s.reps ?? 0));
+
+  /// The best set: heaviest, then most reps (or longest for timed sets).
+  static SetLog? bestSet(List<SetLog> sets) {
+    SetLog? best;
+    for (final s in sets) {
+      if (best == null) {
+        best = s;
+        continue;
+      }
+      final kg = s.weight ?? 0, bestKg = best.weight ?? 0;
+      final v = s.reps ?? s.seconds ?? 0;
+      final bestV = best.reps ?? best.seconds ?? 0;
+      if (kg > bestKg || (kg == bestKg && v > bestV)) best = s;
+    }
+    return best;
+  }
+
+  /// Best set now vs best set last time, as (kg change, reps-or-seconds
+  /// change). Null when there is no last time to compare with.
+  static (double, int)? change(List<SetLog> now, List<SetLog> before) {
+    final a = bestSet(now), b = bestSet(before);
+    if (a == null || b == null) return null;
+    return (
+      (a.weight ?? 0) - (b.weight ?? 0),
+      (a.reps ?? a.seconds ?? 0) - (b.reps ?? b.seconds ?? 0),
+    );
   }
 }

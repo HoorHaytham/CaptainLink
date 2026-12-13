@@ -39,16 +39,16 @@ A paused link is read-only for both sides.
 **Coach**
 - Client list: today's sessions, weekly progress ring per client, filters (all / in-gym / remote / behind), one-tap Nudge for clients with no workout in 7 days. Rows show: in-gym → next session time; remote → last workout. (NOT the next workout name.)
 - Client page: name with an In-gym/Remote pill (**decided Dec 13**, replaces the settings card; tap "This week" or ⚙ to change target and week start), next session card (suggested day = next in sequence, "Other day" to pick another, Change time), this week's calendar, package left, level ups, recent sessions, tabs Overview / Plan / History / Assessments / Package, Pro AI summary card, chat + settings icons.
-- Plan builder: days named freely by the coach (Arabic or English) + automatic number; long-press day tabs → x to delete, + to add; day name shown big with an edit button (no "Arabic or English" label); exercises from GIF library or custom; type = **rep range | fixed reps | time**; sets, reps, rest, optional weight shown as large tappable values; superset link; coach video / YouTube / note. Changes apply from the next session; plan has a version number.
+- Plan builder: days named freely by the coach (Arabic or English) + automatic number; long-press day tabs → x to delete, + to add; day name shown big with an edit button (no "Arabic or English" label); exercises from GIF library or custom; type = **rep range | fixed reps | time**; sets, reps, rest, optional weight shown as large tappable values; superset link; coach video / YouTube / note. Changes apply from the next session; plan has a version number (kept internally; **decided Dec 13:** the coach sees "Updated today", and sessions per week follow the number of days).
 - Coached session: table Set | Last time | kg | Reps | ✓, rest timer (+15 s, Skip), notes, up-next list, Finish session.
 - Assessments: several per client, from a template OR an uploaded file; results compared with the previous one; add custom results; photos.
 - Session packages (in-gym): sessions left; the client sees "X of Y sessions left" (**decided Dec 13:** no client confirm step).
 **Client**
 - Home: today's workout with GIF tiles, session time, weekly goal ring, streak, stats, recent sessions.
 - Progress: level-up card, per-exercise trend, personal bests.
-- Progress photos: private by default; "Send to coach".
+- Progress photos: private by default, each shows its date; "Send to coach" also posts a "📸 Progress photo · date" card in the chat (**decided Dec 13**), which shows "no longer shared" after Stop sharing.
 **Shared**
-- Chat: text, images, voice notes, "Set session time" card (client confirms), "Send workout day" card.
+- Chat: text, images, voice notes, "Set session time" card (client confirms), "Send workout day" card, progress-photo card; a Media view with all pictures and voice notes (**decided Dec 13**).
 - Week tracking: a day ticks automatically when its session is logged (coach never ticks by hand); missed days show; resets on the week start day.
 - **Level up:** when ANY set reaches the top of its rep range → suggest a heavier weight next time. Only for rep-range exercises. Fixed-rep and timed exercises track personal bests instead.
 - Push notifications that open the related screen.
@@ -87,7 +87,7 @@ Later (not this version): AI plan draft from a prompt.
 - `links/{linkId}/workouts/{id}` (nested under the link so rules check membership from the path): dayId, dayName, date, loggedBy, sets[{exercise, weight, reps|seconds, levelUp}], notes, edited, createdAt
 - `links/{linkId}/assessments/{id}` (nested like workouts, decided Dec 11): date, source (template|file), results{metric: value}, custom[{name, value, unit}], photoPaths, filePath, fileName, note. Template = weight, body fat %, muscle mass, waist, hips, chest, arm, thigh; files = PDF or image (Supabase bucket `assessments`)
 - `photos/{id}`: clientId, url, sharedWithCoach, createdAt
-- `chats/{linkId}/messages/{id}`: senderId, type (text|image|voice|sessionTime|workoutDay), payload, createdAt
+- `chats/{linkId}/messages/{id}`: senderId, type (text|image|voice|sessionTime|workoutDay|photo), payload, createdAt
 - `summaries/{linkId_week}`: text, createdAt
 Storage (**Supabase Storage**; Firebase Storage needs Blaze): profile images, progress photos, chat images, voice notes, assessment files, coach videos.
 
