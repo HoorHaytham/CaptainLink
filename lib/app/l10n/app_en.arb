@@ -610,5 +610,46 @@
         "type": "String"
       }
     }
-  }
+  },
+  "newSet": "New",
+  "lastShort": "Last: {value}",
+  "@lastShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "setsProgress": "{done} of {total} sets done",
+  "@setsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "upNextTitle": "Up next",
+  "setXofY": "Set {n} of {of}",
+  "@setXofY": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "of": {
+        "type": "int"
+      }
+    }
+  },
+  "levelUpMoment": "Level up! {name}",
+  "@levelUpMoment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restingNow": "Resting"
 }

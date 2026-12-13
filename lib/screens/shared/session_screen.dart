@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -15,8 +18,8 @@ import '../../services/plan_service.dart';
 import '../../services/workout_service.dart';
 import '../../widgets/adaptive_shell.dart';
 import '../../widgets/format.dart';
+import '../../widgets/num_cell.dart';
 import '../../widgets/number_sheet.dart';
-import '../../widgets/value_box.dart';
 import '../auth/auth_helpers.dart';
 
 /// One workout, live (SPEC §5 "Coached session", §6 step 4).
@@ -92,10 +95,63 @@ class _SessionState extends State<_Session> {
   final _draft = <String, (double?, int?)>{};
   bool _editing = false; // editing a FINISHED workout (within 24 h)
 
+  // For the watcher's live view (rehearsal #21).
+  Workout? _current; // the workout as last built
+  RestTimer? _timer;
+  DateTime? _sharedRestEnd; // the rest end the other phone already has
+  int _seenSets = -1; // watcher: sets seen so far (-1 = first build)
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer ??= context.read<RestTimer>()..addListener(_onTimer);
+  }
+
   @override
   void dispose() {
+    _timer?.removeListener(_onTimer);
     _notes.dispose();
     super.dispose();
+  }
+
+  /// +15 s / Skip / rest over: share the new end time. The timer notifies
+  /// every second, so only write when the END changed.
+  void _onTimer() {
+    final w = _current;
+    final end = _timer?.endsAt;
+    if (w == null || w.isFinished || !_isMine(w)) return;
+    if (end == _sharedRestEnd) return;
+    _sharedRestEnd = end;
+    context.read<WorkoutService>().setRestUntil(w, end).catchError((_) {});
+  }
+
+  bool _isMine(Workout w) =>
+      w.loggedBy == context.read<SessionProvider>().user?.uid;
+
+  /// The live summary for the other phone, from what this phone shows.
+  LiveInfo? _live(Workout w, List<SetLog> sets) {
+    final day = _plan?.days.where((d) => d.id == w.dayId).firstOrNull;
+    if (day == null || w.isFinished) return null;
+    final last = {
+      for (final e in day.exercises)
+        e.name: SessionLogic.lastTime(e.name, _history, skipId: w.id),
+    };
+    _sharedRestEnd = _timer?.endsAt;
+    return SessionLogic.liveInfo(
+      day,
+      sets,
+      (e, i) =>
+          _draft['${e.name}#$i'] ??
+          SessionLogic.startValues(e, last[e.name] ?? const [], i),
+      restUntil: _sharedRestEnd,
+    );
+  }
+
+  /// Values typed in rows not ticked yet (they carry down, #31).
+  void _setDrafts(Workout w, Map<String, (double?, int?)> values) {
+    setState(() => _draft.addAll(values));
+    // The watcher's "Up next" shows these numbers too.
+    if (!w.isFinished) _write(w, w.sets);
   }
 
   /// Only the logger needs the plan, the link and the history. An in-gym
@@ -141,6 +197,7 @@ class _SessionState extends State<_Session> {
         w,
         sets,
         edited: w.isFinished,
+        live: _live(w, sets),
       );
     } catch (_) {
       if (mounted) showSnack(context, l10n.saveFailed);
@@ -157,11 +214,12 @@ class _SessionState extends State<_Session> {
       levelUp: SessionLogic.isLevelUp(e, isTime ? null : value),
     );
     _draft.remove('${e.name}#$setIndex');
-    _write(w, [...w.sets, set]);
+    // Rest first, so the same write shares its end time.
     // In a superset you go straight to the next exercise: rest after it.
     if (!w.isFinished && !e.supersetWithNext) {
       context.read<RestTimer>().start(e.restSec);
     }
+    _write(w, [...w.sets, set]);
   }
 
   /// Undo = remove the LAST logged set of this exercise.
@@ -247,7 +305,9 @@ class _SessionState extends State<_Session> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final mine = w.loggedBy == me;
+    _current = w;
     if (mine && !_extrasLoaded) _loadExtras();
+    if (!mine) _celebrate(w);
     if (!_notesLoaded) {
       _notes.text = w.notes;
       _notesLoaded = true;
@@ -274,7 +334,7 @@ class _SessionState extends State<_Session> {
         ),
         actions: [
           if (!w.isFinished)
-            const _LiveBadge()
+            _SessionClock(start: w.date)
           else if (w.edited)
             Chip(label: Text(l10n.edited)),
           if (w.isFinished && mine)
@@ -311,7 +371,7 @@ class _SessionState extends State<_Session> {
                     workout: w,
                     last: SessionLogic.lastTime(e.name, _history, skipId: w.id),
                     draft: _draft,
-                    onDraft: (k, v) => setState(() => _draft[k] = v),
+                    onDrafts: (values) => _setDrafts(w, values),
                     onTick: (i, kg, v) => _tick(w, e, i, kg, v),
                     onUntick: () => _untick(w, e.name),
                     onReplace: (n, kg, v) => _replace(w, e, n, kg, v),
@@ -365,19 +425,184 @@ class _SessionState extends State<_Session> {
     );
   }
 
-  /// Read-only: logged sets grouped by exercise, in the order they came.
-  /// Needs no plan, so it works for an in-gym client too.
+  /// Watcher: when a new set arrives with a level up, make it a moment
+  /// (a short buzz and a banner), not just a small chip.
+  void _celebrate(Workout w) {
+    final before = _seenSets;
+    _seenSets = w.sets.length;
+    if (before < 0 || w.sets.length <= before) return; // first load / undo
+    final s = w.sets.last;
+    if (!s.levelUp) return;
+    final l10n = AppLocalizations.of(context);
+    final what = [
+      if (s.weight != null) '${formatNum(s.weight!)} kg',
+      if (s.reps != null) '× ${s.reps}',
+    ].join(' ');
+    HapticFeedback.mediumImpact();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+            content: Row(
+              children: [
+                const Icon(Icons.arrow_upward, color: Colors.white),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.levelUpMoment('${s.exercise} $what')),
+                ),
+              ],
+            ),
+          ),
+        );
+    });
+  }
+
+  /// Read-only: the live panel (progress, rest, up next), then the logged
+  /// sets grouped by exercise. Needs no plan, so it works for an in-gym
+  /// client too: the logger's phone writes the live part (LiveInfo).
   List<Widget> _watchView(BuildContext context, Workout w) {
     final l10n = AppLocalizations.of(context);
-    if (w.sets.isEmpty) return [_Banner(l10n.noSetsYet)];
+    final live = w.isFinished ? null : w.live;
     final names = <String>[];
     for (final s in w.sets) {
       if (!names.contains(s.exercise)) names.add(s.exercise);
     }
     return [
-      for (final name in names)
-        _ExerciseWatch(name: name, sets: SessionLogic.setsOf(w, name)),
+      if (live != null) _LivePanel(live: live, done: w.sets.length),
+      if (w.sets.isEmpty)
+        _Banner(l10n.noSetsYet)
+      else
+        for (final name in names)
+          _ExerciseWatch(name: name, sets: SessionLogic.setsOf(w, name)),
     ];
+  }
+}
+
+/// The watcher's view of the session right now: "5 of 12 sets done",
+/// the shared rest countdown, and what comes next with which numbers.
+class _LivePanel extends StatelessWidget {
+  const _LivePanel({required this.live, required this.done});
+
+  final LiveInfo live;
+  final int done;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    final total = live.totalSets;
+    final next = live.nextExercise;
+    final numbers = [
+      if (live.nextKg != null) '${formatNum(live.nextKg!)} kg',
+      if (live.nextValue != null)
+        live.nextIsTime ? '${live.nextValue} s' : '× ${live.nextValue}',
+    ].join(' ');
+    return Card(
+      margin: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (total > 0) ...[
+              Text(
+                l10n.setsProgress(done > total ? total : done, total),
+                style: text.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (done / total).clamp(0.0, 1.0),
+                  minHeight: 8,
+                  color: c.progress,
+                  backgroundColor: c.border,
+                ),
+              ),
+            ],
+            if (live.restUntil != null) _RestCountdown(until: live.restUntil!),
+            if (next != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                l10n.upNextTitle,
+                style: text.labelMedium?.copyWith(color: c.muted),
+              ),
+              Text(next, style: text.titleLarge),
+              Text(
+                [
+                  l10n.setXofY(live.nextSet ?? 1, live.nextOf ?? 1),
+                  if (numbers.isNotEmpty) numbers,
+                ].join(' · '),
+                style: text.bodyLarge,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Counts down to the rest end the logger shared. Each phone ticks on its
+/// own: no write per second. Hides itself at 0.
+class _RestCountdown extends StatefulWidget {
+  const _RestCountdown({required this.until});
+
+  final DateTime until;
+
+  @override
+  State<_RestCountdown> createState() => _RestCountdownState();
+}
+
+class _RestCountdownState extends State<_RestCountdown> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => setState(() {}),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final left = widget.until.difference(DateTime.now()).inSeconds;
+    if (left <= 0) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final mmss = '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}';
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.inverseSurface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.timer_outlined, color: scheme.onInverseSurface),
+          const SizedBox(width: 10),
+          Text(
+            '${l10n.restingNow} $mmss',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(color: scheme.onInverseSurface),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -462,8 +687,9 @@ class _UpNext extends StatelessWidget {
   }
 }
 
-/// One exercise as a table: Set | Last time | kg | Reps | ✓.
-/// Rows are ticked in order; only the last tick can be undone.
+/// One exercise as a table: Set (with last time under it) | kg | Reps | ✓.
+/// Values are edited right in the row (NumCell). Rows are ticked in
+/// order; only the last tick can be undone.
 class _ExerciseLog extends StatelessWidget {
   const _ExerciseLog({
     super.key,
@@ -471,7 +697,7 @@ class _ExerciseLog extends StatelessWidget {
     required this.workout,
     required this.last,
     required this.draft,
-    required this.onDraft,
+    required this.onDrafts,
     required this.onTick,
     required this.onUntick,
     required this.onReplace,
@@ -481,67 +707,52 @@ class _ExerciseLog extends StatelessWidget {
   final Workout workout;
   final List<SetLog> last;
   final Map<String, (double?, int?)> draft;
-  final void Function(String key, (double?, int?) value) onDraft;
+  final void Function(Map<String, (double?, int?)> values) onDrafts;
   final void Function(int setIndex, double? kg, int? value) onTick;
   final VoidCallback onUntick;
   final void Function(int n, double? kg, int? value) onReplace;
 
   bool get _isTime => exercise.type == ExerciseType.time;
 
-  /// Starting values for a row: what was typed, else last time's set,
-  /// else the plan's target.
-  (double?, int?) _start(int i) {
-    final typed = draft['${exercise.name}#$i'];
-    if (typed != null) return typed;
-    final prev = i < last.length ? last[i] : last.lastOrNull;
-    // Level up (SPEC §5): if ANY set hit the top of the range last time,
-    // suggest the next plate up (+2.5 kg) for every set. The coach can
-    // still change it.
-    final kg = prev?.weight == null
-        ? exercise.weight
-        : prev!.weight! + (last.any((s) => s.levelUp) ? 2.5 : 0);
-    final value = _isTime
-        ? (prev?.seconds ?? exercise.seconds)
-        : (prev?.reps ??
-              (exercise.type == ExerciseType.repRange
-                  ? exercise.repMin
-                  : exercise.reps));
-    return (kg, value);
+  String _key(int i) => '${exercise.name}#$i';
+
+  /// What row [i] shows: the logged set, else what was typed, else the
+  /// starting values (last time / plan, see SessionLogic.startValues).
+  (double?, int?) _values(int i, List<SetLog> logged) {
+    if (i < logged.length) {
+      final s = logged[i];
+      return (s.weight, _isTime ? s.seconds : s.reps);
+    }
+    return draft[_key(i)] ?? SessionLogic.startValues(exercise, last, i);
   }
 
-  Future<void> _ask(
-    BuildContext context,
-    (double?, int?) current,
-    void Function(double?, int?) done,
-  ) async {
-    final l10n = AppLocalizations.of(context);
-    final res = await showNumberSheet(
-      context,
-      title: exercise.name,
-      fields: [
-        NumField(
-          l10n.colKg,
-          current.$1 ?? 0,
-          max: 500,
-          step: 2.5,
-          unit: ' kg',
-          zeroText: l10n.noWeight,
-        ),
-        NumField(
-          _isTime ? l10n.colTime : l10n.colReps,
-          current.$2 ?? 0,
-          max: _isTime ? 600 : 100,
-          step: _isTime ? 5 : 1,
-          unit: _isTime ? ' s' : '',
-        ),
-      ],
-    );
-    if (res != null) done(res[0].toDouble(), res[1].toInt());
+  /// Change one field of row [i]. It carries down to the later rows that
+  /// aren't done yet (rehearsal #31): change set 1 to 45 kg and sets 2
+  /// and 3 follow. The other field of each row stays as it was.
+  void _change(
+    int i,
+    List<SetLog> logged,
+    int rows, {
+    double? kg,
+    int? value,
+    required bool isKg,
+  }) {
+    (double?, int?) apply((double?, int?) v) =>
+        isKg ? (kg, v.$2) : (v.$1, value);
+
+    if (i < logged.length) {
+      final v = apply(_values(i, logged));
+      onReplace(i, v.$1, v.$2);
+    }
+    onDrafts({
+      for (var j = i; j < rows; j++)
+        if (j >= logged.length) _key(j): apply(_values(j, logged)),
+    });
   }
 
-  String _fmt(double? kg, int? v) {
-    final value = _isTime ? '${v ?? 0} s' : '${v ?? 0}';
-    return kg == null ? value : '${formatNum(kg)}×$value';
+  String _fmt(SetLog s) {
+    final v = _isTime ? '${s.seconds ?? 0} s' : '${s.reps ?? 0}';
+    return s.weight == null ? v : '${formatNum(s.weight!)}×$v';
   }
 
   @override
@@ -552,11 +763,12 @@ class _ExerciseLog extends StatelessWidget {
     final logged = SessionLogic.setsOf(workout, exercise.name);
     final rows = logged.length > exercise.sets ? logged.length : exercise.sets;
     final heavier = last.any((s) => s.levelUp);
+    final label = text.labelSmall?.copyWith(color: c.muted);
 
     return Card(
       margin: const EdgeInsets.only(top: 12),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 8, 12),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -571,11 +783,33 @@ class _ExerciseLog extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: _LevelUpChip(label: l10n.goHeavier),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
+            // Column titles, once per table.
+            Row(
+              children: [
+                SizedBox(width: 76, child: Text(l10n.colSet, style: label)),
+                Expanded(
+                  child: Text(
+                    l10n.colKg,
+                    textAlign: TextAlign.center,
+                    style: label,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    _isTime ? '${l10n.colTime} (s)' : l10n.colReps,
+                    textAlign: TextAlign.center,
+                    style: label,
+                  ),
+                ),
+                const SizedBox(width: 52),
+              ],
+            ),
             for (var i = 0; i < rows; i++)
               Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: _row(context, i, logged),
+                padding: const EdgeInsets.only(top: 8),
+                child: _row(context, i, logged, rows),
               ),
           ],
         ),
@@ -583,49 +817,55 @@ class _ExerciseLog extends StatelessWidget {
     );
   }
 
-  Widget _row(BuildContext context, int i, List<SetLog> logged) {
+  Widget _row(BuildContext context, int i, List<SetLog> logged, int rows) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final c = Theme.of(context).extension<AppColors>()!;
     final done = i < logged.length;
     final active = i == logged.length;
     final prev = i < last.length ? last[i] : null;
-
-    final (double?, int?) values = done
-        ? (logged[i].weight, _isTime ? logged[i].seconds : logged[i].reps)
-        : _start(i);
-
-    void edit() => _ask(context, values, (kg, v) {
-      if (done) {
-        onReplace(i, kg, v);
-      } else {
-        onDraft('${exercise.name}#$i', (kg, v));
-      }
-    });
+    final values = _values(i, logged);
 
     return Row(
       children: [
-        SizedBox(width: 28, child: Text('${i + 1}', style: text.titleMedium)),
+        // "1" with "New" or "Last: 40×10" under it (rehearsal #23).
         SizedBox(
-          width: 72,
-          child: Text(
-            prev == null
-                ? '—'
-                : _fmt(prev.weight, _isTime ? prev.seconds : prev.reps),
-            style: text.bodySmall?.copyWith(color: c.muted),
+          width: 76,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${i + 1}', style: text.titleMedium),
+              Text(
+                prev == null ? l10n.newSet : l10n.lastShort(_fmt(prev)),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.labelSmall?.copyWith(color: c.muted),
+              ),
+            ],
           ),
         ),
-        ValueBox(
-          label: l10n.colKg,
-          value: values.$1 == null ? '—' : formatNum(values.$1!),
-          highlight: active,
-          onTap: edit,
+        Expanded(
+          child: NumCell(
+            value: values.$1,
+            step: 2.5,
+            decimal: true,
+            max: 500,
+            highlight: active,
+            onChanged: (v) =>
+                _change(i, logged, rows, kg: v?.toDouble(), isKg: true),
+          ),
         ),
-        ValueBox(
-          label: _isTime ? l10n.colTime : l10n.colReps,
-          value: '${values.$2 ?? 0}${_isTime ? ' s' : ''}',
-          highlight: active,
-          onTap: edit,
+        const SizedBox(width: 6),
+        Expanded(
+          child: NumCell(
+            value: values.$2,
+            step: _isTime ? 5 : 1,
+            max: _isTime ? 600 : 100,
+            emptyText: '0',
+            highlight: active,
+            onChanged: (v) =>
+                _change(i, logged, rows, value: v?.toInt(), isKg: false),
+          ),
         ),
         SizedBox(
           width: 52,
@@ -760,23 +1000,38 @@ class _LevelUpChip extends StatelessWidget {
   }
 }
 
-/// Pulsing "LIVE" while the session is open.
-class _LiveBadge extends StatefulWidget {
-  const _LiveBadge();
+/// Session clock (rehearsal #20): a pulsing red dot and the time since
+/// the session started, "● 23:41". Says the session is live AND how long
+/// it has run, where "LIVE" only said the first.
+class _SessionClock extends StatefulWidget {
+  const _SessionClock({required this.start});
+
+  final DateTime start;
 
   @override
-  State<_LiveBadge> createState() => _LiveBadgeState();
+  State<_SessionClock> createState() => _SessionClockState();
 }
 
-class _LiveBadgeState extends State<_LiveBadge>
+class _SessionClockState extends State<_SessionClock>
     with SingleTickerProviderStateMixin {
   late final _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
   )..repeat(reverse: true);
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => setState(() {}),
+    );
+  }
 
   @override
   void dispose() {
+    _ticker?.cancel();
     _pulse.dispose();
     super.dispose();
   }
@@ -784,6 +1039,12 @@ class _LiveBadgeState extends State<_LiveBadge>
   @override
   Widget build(BuildContext context) {
     final red = Theme.of(context).colorScheme.error;
+    final d = DateTime.now().difference(widget.start);
+    final secs = d.isNegative ? 0 : d.inSeconds;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final clock = secs >= 3600
+        ? '${secs ~/ 3600}:${two(secs % 3600 ~/ 60)}:${two(secs % 60)}'
+        : '${two(secs ~/ 60)}:${two(secs % 60)}';
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 8),
       child: Row(
@@ -794,8 +1055,13 @@ class _LiveBadgeState extends State<_LiveBadge>
           ),
           const SizedBox(width: 6),
           Text(
-            AppLocalizations.of(context).liveNow,
-            style: TextStyle(color: red, fontWeight: FontWeight.w700),
+            clock,
+            // Same-width digits, so the clock doesn't wobble each second.
+            style: TextStyle(
+              color: red,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),

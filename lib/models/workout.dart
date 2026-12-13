@@ -18,6 +18,7 @@ class Workout {
     this.edited = false,
     this.createdAt,
     this.finishedAt,
+    this.live,
   });
 
   final String id;
@@ -31,6 +32,10 @@ class Workout {
   final bool edited; // shown as "Edited" (SPEC §4)
   final DateTime? createdAt;
   final DateTime? finishedAt;
+
+  /// What the logger's phone sees right now, for the watcher (who may not
+  /// be allowed to read the plan). Null on old or finished workouts.
+  final LiveInfo? live;
 
   bool get isFinished => finishedAt != null;
 
@@ -50,6 +55,9 @@ class Workout {
         edited: m['edited'] as bool? ?? false,
         createdAt: (m['createdAt'] as Timestamp?)?.toDate(),
         finishedAt: (m['finishedAt'] as Timestamp?)?.toDate(),
+        live: m['live'] is Map
+            ? LiveInfo.fromMap(Map<String, dynamic>.from(m['live'] as Map))
+            : null,
       );
 
   Map<String, dynamic> toMap() => {
@@ -94,5 +102,53 @@ class SetLog {
     'reps': ?reps,
     'seconds': ?seconds,
     'levelUp': levelUp,
+  };
+}
+
+/// A small copy of the session's state, written by the logger with every
+/// tick so the other phone can show it without reading the plan:
+/// "Up next: Bench Press · set 2 of 3 · 40 kg × 10", "5 of 12 sets",
+/// and the shared rest countdown (an END time, so no write per second).
+class LiveInfo {
+  const LiveInfo({
+    required this.totalSets,
+    this.nextExercise,
+    this.nextSet,
+    this.nextOf,
+    this.nextKg,
+    this.nextValue,
+    this.nextIsTime = false,
+    this.restUntil,
+  });
+
+  final int totalSets; // planned sets in the day
+  final String? nextExercise; // null = all sets done
+  final int? nextSet; // 1-based
+  final int? nextOf;
+  final double? nextKg;
+  final int? nextValue; // reps, or seconds when [nextIsTime]
+  final bool nextIsTime;
+  final DateTime? restUntil;
+
+  factory LiveInfo.fromMap(Map<String, dynamic> m) => LiveInfo(
+    totalSets: (m['totalSets'] as num? ?? 0).toInt(),
+    nextExercise: m['nextExercise'] as String?,
+    nextSet: (m['nextSet'] as num?)?.toInt(),
+    nextOf: (m['nextOf'] as num?)?.toInt(),
+    nextKg: (m['nextKg'] as num?)?.toDouble(),
+    nextValue: (m['nextValue'] as num?)?.toInt(),
+    nextIsTime: m['nextIsTime'] as bool? ?? false,
+    restUntil: (m['restUntil'] as Timestamp?)?.toDate(),
+  );
+
+  Map<String, dynamic> toMap() => {
+    'totalSets': totalSets,
+    'nextExercise': nextExercise,
+    'nextSet': nextSet,
+    'nextOf': nextOf,
+    'nextKg': nextKg,
+    'nextValue': nextValue,
+    'nextIsTime': nextIsTime,
+    'restUntil': restUntil == null ? null : Timestamp.fromDate(restUntil!),
   };
 }

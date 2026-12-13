@@ -1103,4 +1103,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String weekTargetLine(int n, String day) {
     return '$n per week · starts $day';
   }
+
+  @override
+  String get newSet => 'New';
+
+  @override
+  String lastShort(String value) {
+    return 'Last: $value';
+  }
+
+  @override
+  String setsProgress(int done, int total) {
+    return '$done of $total sets done';
+  }
+
+  @override
+  String get upNextTitle => 'Up next';
+
+  @override
+  String setXofY(int n, int of) {
+    return 'Set $n of $of';
+  }
+
+  @override
+  String levelUpMoment(String name) {
+    return 'Level up! $name';
+  }
+
+  @override
+  String get restingNow => 'Resting';
 }

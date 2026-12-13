@@ -73,10 +73,24 @@ class WorkoutService {
   /// Writes the whole sets list. Only the logger writes, so there is no
   /// race between two phones. After Finish, [edited] must be true
   /// (the rules check it) so the change shows as "Edited".
-  Future<void> saveSets(Workout w, List<SetLog> sets, {bool edited = false}) =>
-      _col(w.linkId).doc(w.id).update({
-        'sets': [for (final s in sets) s.toMap()],
-        if (edited) 'edited': true,
+  /// [live] (open sessions only) goes in the same update, so the
+  /// watcher's "Up next" never lags behind the sets.
+  Future<void> saveSets(
+    Workout w,
+    List<SetLog> sets, {
+    bool edited = false,
+    LiveInfo? live,
+  }) => _col(w.linkId).doc(w.id).update({
+    'sets': [for (final s in sets) s.toMap()],
+    if (edited) 'edited': true,
+    if (live != null) 'live': live.toMap(),
+  });
+
+  /// Only the rest end time changed (+15 s, Skip): a one-field update.
+  Future<void> setRestUntil(Workout w, DateTime? until) => _col(w.linkId)
+      .doc(w.id)
+      .update({
+        'live.restUntil': until == null ? null : Timestamp.fromDate(until),
       });
 
   /// Finish: stamps finishedAt (the day now ticks) and, for an in-gym

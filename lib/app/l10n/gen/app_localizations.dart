@@ -2041,6 +2041,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n} per week · starts {day}'**
   String weekTargetLine(int n, String day);
+
+  /// No description provided for @newSet.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newSet;
+
+  /// No description provided for @lastShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {value}'**
+  String lastShort(String value);
+
+  /// No description provided for @setsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} sets done'**
+  String setsProgress(int done, int total);
+
+  /// No description provided for @upNextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get upNextTitle;
+
+  /// No description provided for @setXofY.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n} of {of}'**
+  String setXofY(int n, int of);
+
+  /// No description provided for @levelUpMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Level up! {name}'**
+  String levelUpMoment(String name);
+
+  /// No description provided for @restingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting'**
+  String get restingNow;
 }
 
 class _AppLocalizationsDelegate

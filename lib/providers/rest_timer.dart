@@ -19,6 +19,9 @@ class RestTimer extends ChangeNotifier {
 
   bool get running => _endsAt != null;
 
+  /// When the rest ends (shared with the other phone through the workout).
+  DateTime? get endsAt => _endsAt;
+
   int get secondsLeft {
     final end = _endsAt;
     if (end == null) return 0;

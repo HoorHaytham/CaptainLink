@@ -57,4 +57,48 @@ class SessionLogic {
       w.loggedBy == uid &&
       w.createdAt != null &&
       now.difference(w.createdAt!) < const Duration(hours: 24);
+
+  /// Starting values (kg, reps-or-seconds) for set [i] of [e] that isn't
+  /// logged yet: last time's set, else the plan's target. Level up
+  /// (SPEC §5): if ANY set hit the top of the range last time, suggest the
+  /// next plate up (+2.5 kg) for every set. The coach can still change it.
+  static (double?, int?) startValues(PlanExercise e, List<SetLog> last, int i) {
+    final prev = i < last.length ? last[i] : last.lastOrNull;
+    final kg = prev?.weight == null
+        ? e.weight
+        : prev!.weight! + (last.any((s) => s.levelUp) ? 2.5 : 0);
+    final value = e.type == ExerciseType.time
+        ? (prev?.seconds ?? e.seconds)
+        : (prev?.reps ?? (e.type == ExerciseType.repRange ? e.repMin : e.reps));
+    return (kg, value);
+  }
+
+  /// The [LiveInfo] the logger writes with each tick: the first exercise
+  /// (in plan order) that still has sets to do, and with which values.
+  /// [values] gives what the row shows (typed draft or start values).
+  static LiveInfo liveInfo(
+    PlanDay day,
+    List<SetLog> sets,
+    (double?, int?) Function(PlanExercise e, int setIndex) values, {
+    DateTime? restUntil,
+  }) {
+    final total = day.exercises.fold<int>(0, (n, e) => n + e.sets);
+    for (final e in day.exercises) {
+      final done = sets.where((s) => s.exercise == e.name).length;
+      if (done < e.sets) {
+        final (kg, v) = values(e, done);
+        return LiveInfo(
+          totalSets: total,
+          nextExercise: e.name,
+          nextSet: done + 1,
+          nextOf: e.sets,
+          nextKg: kg,
+          nextValue: v,
+          nextIsTime: e.type == ExerciseType.time,
+          restUntil: restUntil,
+        );
+      }
+    }
+    return LiveInfo(totalSets: total, restUntil: restUntil);
+  }
 }

@@ -323,5 +323,12 @@
   "dayDoneToday": "أحسنت اليوم 💪",
   "dayWeekDone": "حقّقت هدف الأسبوع. أحسنت!",
   "dayRest": "يوم راحة. استعِد نشاطك.",
-  "weekTargetLine": "{n} في الأسبوع · يبدأ يوم {day}"
+  "weekTargetLine": "{n} في الأسبوع · يبدأ يوم {day}",
+  "newSet": "جديد",
+  "lastShort": "السابق: {value}",
+  "setsProgress": "تمّت {done} من {total} مجموعات",
+  "upNextTitle": "التالي",
+  "setXofY": "المجموعة {n} من {of}",
+  "levelUpMoment": "ارتقاء! {name}",
+  "restingNow": "استراحة"
 }
