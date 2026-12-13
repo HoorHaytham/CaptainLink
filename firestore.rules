@@ -154,11 +154,22 @@ service cloud.firestore {
         && (inv.email == null || inv.email == myEmail());
     }
     function coachCount(u) { return u.get('activeClientCount', 0); }
-    // Client may only flip the "confirmed" flag inside a map field.
+    // Client may only flip the "confirmed" flag inside a map field that
+    // already exists: no inventing a package or a session time.
     function onlyConfirmChanged(field) {
-      return request.resource.data.get(field, {})
-        .diff(resource.data.get(field, {}))
-        .affectedKeys().hasOnly(['confirmed']);
+      return !changed().hasAny([field])
+        || (field in resource.data
+            && request.resource.data[field]
+                 .diff(resource.data[field])
+                 .affectedKeys().hasOnly(['confirmed']));
+    }
+    // Whoever writes: nextSession / package stay a map with a true/false
+    // `confirmed`. The app reads them as Map and bool, so another shape
+    // written by one person would crash the OTHER person's app.
+    function shapeOk(field) {
+      return !(field in request.resource.data)
+        || (request.resource.data[field] is map
+            && request.resource.data[field].get('confirmed', false) is bool);
     }
 
     match /links/{linkId} {
@@ -234,14 +245,16 @@ service cloud.firestore {
           && (resource.data.status != 'paused' || changed().hasOnly(['status']))
           && statusChangeOk()
           && settingsOk()
-          && packageChangeOk())
+          && packageChangeOk()
+          && shapeOk('nextSession') && shapeOk('package'))
         ||
         // Client: only confirms the session time / package.
         (resource.data.clientId == me()
           && resource.data.status == 'active'
           && changed().hasOnly(['nextSession', 'package'])
           && onlyConfirmChanged('nextSession')
-          && onlyConfirmChanged('package'))
+          && onlyConfirmChanged('package')
+          && shapeOk('nextSession') && shapeOk('package'))
       );
 
       allow delete: if false;

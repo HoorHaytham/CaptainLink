@@ -1,0 +1,102 @@
+# CaptainLink: technical report
+
+GUC CSEN1114 Mobile Application Development, Winter 2026 · Hoor Haytham (solo) · Dec 15, 2026
+
+## 1. The app
+
+Personal trainers in Egypt ("Captains") track clients in paper notebooks or spreadsheets sent over WhatsApp. CaptainLink connects a coach with their clients. The coach invites a client, builds a plan, and logs sessions; the client sees each set appear live, their weekly goal, level ups and progress. Coaches pay a monthly tier (Free 3 clients, Pro 15, Studio 40, Unlimited); clients are free. A coach who stops paying is never cut off: extra clients are paused (read-only), not deleted.
+
+Two roles, chosen at sign-up: **Coach** and **Client**. A coach–client **link** is either *in-gym* (the coach logs coached sessions; the client never sees the full plan, so they can't take it and stop renewing) or *remote* (the client follows the plan and logs their own workouts).
+
+## 2. Architecture
+
+```
+ Flutter app (Android)
+   screens/ ── read ──> providers/ (ChangeNotifier, StreamProvider)
+       │                    │
+       └──── call ────> services/  (the only code that talks to the backend)
+                            │
+   ┌────────────────────────┼─────────────────────────────┬────────────────────┐
+   Firebase Auth      Cloud Firestore               Supabase Storage      Supabase Edge Functions
+   (who you are)      (data, live streams,          (photos, voice,       push    → FCM HTTP v1
+                       security rules)               reports; private      summary → Gemini
+                                                     buckets + policies)   (hold the secrets)
+                                                                           ExerciseDB REST API (library)
+```
+
+- **Layers.** `models/` are plain classes with `fromMap`/`toMap`. `services/` hold every Firestore / Storage / HTTP call, so no screen builds a query. `providers/` hold app state. Screens only display it and call services.
+- **State (Provider).** A `MultiProvider` at the root provides the services and three ChangeNotifiers: `SessionProvider` (auth user + their `users/{uid}` doc, live), `SettingsProvider` (theme, language, saved in SharedPreferences) and `LibraryProvider` (exercise list with cache).
+- **Live data (StreamProvider).** The coach's client list is a `StreamProvider` over `links where coachId == me`, so a client accepting an invite on their phone makes a new row appear. The live session is a `StreamProvider<Workout?>` over one workout document: every ticked set on one phone redraws the other phone. Errors are wrapped in `AsyncSnapshot` (`catchError`) so a failed stream shows an error with Retry instead of throwing.
+- **Navigation.** go_router with one `redirect` guard: signed out → login; a coach can't open client pages and the other way round (unit tested). `StatefulShellRoute` keeps each bottom tab's history. Routes carry parameters (`/coach/clients/:linkId/session/:workoutId`), and push notifications open a route.
+- **Responsive.** A `LayoutBuilder` breakpoint (600 dp): bottom bar on a phone, the same bar on the side in landscape or on a tablet, content capped at 840 dp. Both layouts keep one widget tree, so rotating never resets a screen. Arabic flips every layout right-to-left.
+
+## 3. Data model (Firestore)
+
+| Path | Holds | Notes |
+|---|---|---|
+| `users/{uid}` | name, role, photoUrl, lang, tier, activeClientCount, fcmTokens | Role fixed at sign-up |
+| `invites/{id}` | coachId, type, weeklyTarget, weekStart, email?, status | The QR code holds the id |
+| `links/{coachId_clientId}` | type, status, weeklyTarget, weekStart, nextSession, package | **The id is the pair**, so "are these two linked?" is one lookup |
+| `links/{id}/workouts/{id}` | day, sets [{exercise, kg, reps/seconds, levelUp}], loggedBy, createdAt, finishedAt, edited | Nested, so membership comes from the path |
+| `links/{id}/assessments/{id}` | date, results {metric: value}, custom, note, filePath, photoPaths | Nested like workouts |
+| `plans/{linkId}` | version, days [{name, exercises […]}] | Saved with a transaction (version + 1) |
+| `chats/{linkId}/messages/{id}` | senderId, type (text, image, voice, sessionTime, workoutDay), payload | |
+| `photos/{id}` | clientId, coachId, path, sharedWithCoach | Private unless shared |
+| `summaries/{linkId}_{week}` | AI text | Written only by the server |
+| `library/{coachId}/exercises/{id}` | custom exercises | Private to the coach |
+
+Files live in private Supabase buckets (`avatars`, `progress`, `chat`, `assessments`), opened through 1-hour signed URLs. Folder names carry the uid or link id, so the storage policies can check access from the path.
+
+## 4. Security
+
+All checks run on the server, so an edited app can't skip them. **46 rules tests** run against the local emulator.
+- Only the two people in a link can read it, its workouts, chat and assessments. In-gym clients can't read `plans`.
+- A workout is written only by its logger, editable for 24 h; after Finish, edits are marked "Edited".
+- A **paused** link is read-only everywhere (sessions, chat, plan, assessments).
+- **Tier limit without a server:** accepting an invite is one batch (create link + mark invite accepted + coach counter +1). The rules compare the coach doc before (`get`) and after (`getAfter`) the batch and refuse it if the coach is full. Pause/resume moves the counter by exactly 1 in the same batch as the link status.
+- A client may only flip `confirmed` on an existing session time or package; the shape is checked so one user can't write data that crashes the other user's app.
+- Storage policies trust the Firebase ID token (Supabase third-party auth) and allow only the right folders.
+
+## 5. API integrations
+
+- **ExerciseDB (REST, `http`).** Paged list + search of exercises with GIFs. The list is cached in SharedPreferences: the app shows the cache first, then updates; without signal it keeps the cache and says so. A request counter stops a slow old answer from overwriting a newer search.
+- **Supabase Edge Function `push` → FCM HTTP v1.** The Spark plan has no Cloud Functions, so the app calls this function right after a write, with only `{linkId, kind, id}`. The function verifies the caller's Firebase ID token, re-reads the real document, checks that the caller is a member, the link is active and the event is new (server timestamps), then sends the push in the receiver's language. Taps open the related screen (app open, in background, or closed). Pushes: chat message, session-time card and confirmation, workout finished, photo shared, nudge, AI summary ready.
+- **Supabase Storage.** Avatars, progress photos, chat images and voice notes, assessment reports.
+
+## 6. AI: weekly client summary (Pro)
+
+The coach taps "Write this week's summary" on a client's page. The Edge Function `summary`:
+1. checks the token, that the caller is this link's coach and that the tier is Pro or higher (else HTTP 402);
+2. **counts the facts in code** (`facts.ts`, unit tested): sessions vs target, days left, level ups, personal bests, exercises with no progress for 3 sessions;
+3. sends only those facts (numbers and exercise names, no names or emails) to **Gemini** (`gemini-3.5-flash-lite`) with a JSON `responseSchema`, so the answer always has the same fields (headline, sessions, wins, stalled, missed, focus);
+4. saves it in `summaries/` and pushes "AI summary ready" to the coach.
+
+Why this design: the model never does maths and can't invent numbers; the key stays on the server; the app gets clean fields to display, in the coach's language.
+
+## 7. Device features and local storage
+
+Camera/gallery (`image_picker`) for profile and progress photos; **QR** code invite (`qr_flutter`) and scan (`mobile_scanner`); **microphone** voice notes (`record`, `audioplayers`); **file picker** for assessment PDFs; **vibration** when the rest timer ends. SharedPreferences stores theme, language and the cached exercise library. Firestore's offline cache lets a coach keep logging sets without signal.
+
+## 8. Key decisions
+
+| Decision | Why |
+|---|---|
+| Firebase Spark + Supabase free instead of Blaze | Blaze needs a credit card. The brief allows "any other storage backend"; Supabase Storage and Edge Functions cover files and server code. |
+| Link id = `coachId_clientId`, workouts nested under the link | One link per pair, and the rules check membership from the path with one lookup. |
+| Tier limit as a batch + rules, not a transaction | A client may not read an unlinked coach's doc, but the rules can (`get`/`getAfter`). |
+| In-gym clients never read the plan | Coaches fear a client with the full plan stops renewing (the main business risk). They still see each session live and receive single "workout day" cards. |
+| No phone numbers; invite by QR or email | Privacy for both sides. |
+| The AI writes, the server counts | Reliable numbers, no hallucinated stats, structured output. |
+| Writes in a session aren't awaited by the UI | Logging works without signal; Firestore syncs later. |
+| Lapse = pause, never delete | Coaches keep their history; clients keep read-only access. |
+
+## 9. Testing
+
+- **62 Dart tests** (`flutter test`): session rules (level up, suggested day, last time, 24 h lock), week maths, progress, redirect guards, plan editor, assessment comparison and number parsing, and widget tests for loading/empty/error states, Arabic RTL, dark mode, the responsive shell (rotation keeps state; no overflow at 320 dp with 130 % text).
+- **46 security-rules tests** (Firestore emulator), allowed and denied cases.
+- **Deno tests** for the AI fact counting.
+- Manual two-account runs on Android emulators for every step (live session, chat, push, invites).
+
+## 10. Limits and next steps
+
+No real payments (the tier is a field). The exercise GIFs come from an open dataset whose licence must be confirmed before launch. Later: AI plan draft from a prompt, data export for coaches, iOS build.

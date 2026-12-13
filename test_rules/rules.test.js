@@ -197,6 +197,11 @@ describe('links', () => {
     await assertFails(updateDoc(doc(db, 'links', LINK), { 'nextSession.at': Timestamp.now() }));
     await assertFails(updateDoc(doc(db, 'links', LINK), { weeklyTarget: 1 }));
   });
+  test('confirmed must be true/false, so nobody can break the other phone', async () => {
+    // The app reads `confirmed` as a bool: a string would crash it.
+    await assertFails(updateDoc(doc(as(CLIENT), 'links', LINK), { 'nextSession.confirmed': 'yes' }));
+    await assertFails(updateDoc(doc(as(COACH), 'links', LINK), { 'nextSession.confirmed': 'yes' }));
+  });
   test('a paused link is read-only, except un-pausing', async () => {
     const db = as(COACH);
     await seed((d) => updateDoc(doc(d, 'users', COACH), { activeClientCount: 1 }));
@@ -256,6 +261,12 @@ describe('session packages (SPEC §5, Pro)', () => {
     await seed((db) => updateDoc(doc(db, 'links', LINK), pkg));
     await assertFails(updateDoc(doc(as(CLIENT), 'links', LINK), { 'package.left': 20 }));
     await assertSucceeds(updateDoc(doc(as(CLIENT), 'links', LINK), { 'package.confirmed': true }));
+  });
+  test('the client cannot invent a package the coach never made', async () => {
+    // No package on the link: "confirming" one would create it.
+    await assertFails(
+      updateDoc(doc(as(CLIENT), 'links', LINK), { package: { confirmed: true } }),
+    );
   });
   test('finishing a session uses one, even after the coach went back to free', async () => {
     await seed((db) => updateDoc(doc(db, 'links', LINK), pkg));
