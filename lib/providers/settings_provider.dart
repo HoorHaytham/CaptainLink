@@ -34,6 +34,16 @@ class SettingsProvider extends ChangeNotifier {
     _prefs.setLanguage(locale.languageCode);
   }
 
+  /// First-run help (per account). Read once when a home screen opens.
+  bool introSeen(String uid) => _prefs.introSeen(uid);
+  void markIntroSeen(String uid) => _prefs.setIntroSeen(uid);
+
+  bool startHidden(String uid) => _prefs.startHidden(uid);
+  void hideStart(String uid) {
+    _prefs.setStartHidden(uid);
+    notifyListeners(); // the card disappears now
+  }
+
   static ThemeMode _parseTheme(String? value) => ThemeMode.values.firstWhere(
     (m) => m.name == value,
     orElse: () => ThemeMode.system,

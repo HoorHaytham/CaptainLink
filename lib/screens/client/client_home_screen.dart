@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/first_run.dart';
+
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/redirect.dart';
 import '../../app/theme.dart';
 import '../../models/app_user.dart';
-import '../../models/exercise.dart';
 import '../../models/invite.dart';
 import '../../models/link.dart';
 import '../../models/plan.dart';
@@ -15,7 +16,9 @@ import '../../models/session_logic.dart';
 import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
+import '../../services/chat_service.dart';
 import '../../services/invite_service.dart';
+import '../../services/photo_service.dart';
 import '../../services/plan_service.dart';
 import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
@@ -43,6 +46,56 @@ class ClientHomeScreen extends StatefulWidget {
 class _ClientHomeScreenState extends State<ClientHomeScreen> {
   Stream<List<Invite>>? _invites;
   String? _uid;
+  // "Getting started" data, opened once: my photos, and the chat with
+  // my first coach (did I write anything yet?).
+  Stream<bool>? _hasPhoto;
+  String? _chatLink;
+  Stream<bool>? _wrote;
+
+  Widget _gettingStarted(String uid, List<Link>? links) {
+    if (links == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final first = links.firstOrNull;
+    _hasPhoto ??= context
+        .read<PhotoService>()
+        .watchMine(uid)
+        .map((p) => p.isNotEmpty);
+    if (first?.id != _chatLink) {
+      _chatLink = first?.id;
+      _wrote = first == null
+          ? null
+          : context
+                .read<ChatService>()
+                .watch(first.id, limit: 50)
+                .map((m) => m.any((x) => x.senderId == uid));
+    }
+    return StreamBuilder<bool>(
+      stream: _hasPhoto,
+      builder: (context, photo) => StreamBuilder<bool>(
+        stream: _wrote,
+        builder: (context, wrote) => GettingStartedCard(
+          uid: uid,
+          steps: [
+            StartStep(
+              l10n.startJoin,
+              done: first != null,
+              onTap: () => context.go('/client/home/scan'),
+            ),
+            StartStep(
+              l10n.startPhoto,
+              done: photo.data ?? false,
+              onTap: () => context.go('/client/progress'),
+            ),
+            StartStep(
+              l10n.startMessage,
+              done: wrote.data ?? false,
+              onTap: first == null ? null : () => context.go('/client/chat'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +105,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     if (me == null) return const SizedBox.shrink();
     if (_uid != me.uid) {
       _uid = me.uid;
+      showIntroOnce(context, uid: me.uid, name: me.name, coach: false);
       _invites = context.read<InviteService>().watchOpenForEmail(me.email);
     }
 
@@ -85,6 +139,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                 ],
               ),
               const SizedBox(height: 4),
+              _gettingStarted(me.uid, links),
               for (final (i, l) in (links ?? const <Link>[]).indexed)
                 _LinkDashboard(key: ValueKey(l.id), link: l, first: i == 0),
               if (links == null || links.isEmpty) const SizedBox(height: 12),
@@ -94,6 +149,12 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                   onPressed: () => context.go('/client/home/scan'),
                   icon: const Icon(Icons.qr_code_scanner),
                   label: Text(l10n.scanCoachQr),
+                ),
+              if (links != null && links.isEmpty)
+                TextButton.icon(
+                  onPressed: () => joinWithCode(context),
+                  icon: const Icon(Icons.keyboard_outlined),
+                  label: Text(l10n.haveCode),
                 ),
             ],
           ),
@@ -386,7 +447,6 @@ class _ExerciseChipTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<AppColors>()!;
-    final id = exercise.exerciseId;
     return SizedBox(
       width: 130,
       child: Card(
@@ -395,12 +455,7 @@ class _ExerciseChipTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: ExerciseGif(
-                Exercise(id: id ?? '', name: exercise.name, custom: id == null),
-                animate: false,
-              ),
-            ),
+            Expanded(child: ExerciseGif(exercise.asExercise, animate: false)),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
               child: Column(

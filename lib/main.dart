@@ -18,6 +18,7 @@ import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
 import 'services/auth_service.dart';
 import 'services/chat_service.dart';
+import 'services/coach_edit_service.dart';
 import 'services/custom_exercise_service.dart';
 import 'services/saved_workout_service.dart';
 import 'services/demo_seed.dart';
@@ -33,6 +34,7 @@ import 'services/storage_service.dart';
 import 'services/assessment_service.dart';
 import 'services/summary_service.dart';
 import 'services/user_service.dart';
+import 'widgets/exercise_tile.dart';
 import 'services/workout_service.dart';
 
 Future<void> main() async {
@@ -51,6 +53,11 @@ Future<void> main() async {
   // Read saved settings BEFORE the first frame, so the app opens
   // directly in the right theme/language (no flash).
   final prefs = await PrefsService.load();
+  // Missing library GIFs found earlier: tiles skip their image area.
+  missingImages.value = prefs.missingImages.toSet();
+  missingImages.addListener(
+    () => prefs.setMissingImages(missingImages.value.toList()),
+  );
   _registerFontLicenses();
   final users = UserService();
   final storage = StorageService();
@@ -77,6 +84,7 @@ Future<void> main() async {
         Provider.value(value: workouts),
         Provider.value(value: CustomExerciseService()),
         Provider.value(value: SavedWorkoutService()),
+        Provider.value(value: CoachEditService(storage)),
         Provider.value(value: PhotoService(push)),
         Provider.value(value: ChatService(push)),
         Provider.value(value: push),

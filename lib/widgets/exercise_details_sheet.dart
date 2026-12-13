@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../app/l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
+import '../models/coach_edit.dart';
 import '../models/exercise.dart';
 import '../models/plan.dart';
 import '../providers/library_provider.dart';
@@ -20,6 +21,7 @@ Future<void> showExerciseDetails(
   Exercise e, {
   Future<void> Function()? onDelete,
   void Function(Exercise)? onPick,
+  void Function(Exercise)? onEdit,
   PlanExercise? plan,
   bool forClient = false,
 }) {
@@ -37,10 +39,12 @@ Future<void> showExerciseDetails(
           // A plan only keeps the id + name: fetch the rest once.
           ? FutureBuilder<Exercise>(
               future: ctx.read<LibraryProvider>().details(e.id),
+              // The fetched details + the coach's photo/steps we had.
               builder: (_, snap) => _Details(
-                snap.data ?? e,
+                snap.data?.withEdit(_coachPart(e)) ?? e,
                 onDelete: onDelete,
                 onPick: onPick,
+                onEdit: onEdit,
                 plan: plan,
                 forClient: forClient,
                 loading: snap.connectionState == ConnectionState.waiting,
@@ -50,12 +54,17 @@ Future<void> showExerciseDetails(
               e,
               onDelete: onDelete,
               onPick: onPick,
+              onEdit: onEdit,
               plan: plan,
               forClient: forClient,
             ),
     ),
   );
 }
+
+CoachEdit? _coachPart(Exercise e) => e.photoUrl == null && e.coachSteps == null
+    ? null
+    : CoachEdit(exerciseId: e.id, photoUrl: e.photoUrl, steps: e.coachSteps);
 
 bool _needsFetch(Exercise e) =>
     !e.custom && e.id.isNotEmpty && e.instructions.isEmpty;
@@ -65,6 +74,7 @@ class _Details extends StatelessWidget {
     this.e, {
     this.onDelete,
     this.onPick,
+    this.onEdit,
     this.plan,
     this.forClient = false,
     this.loading = false,
@@ -73,6 +83,7 @@ class _Details extends StatelessWidget {
   final Exercise e;
   final Future<void> Function()? onDelete;
   final void Function(Exercise)? onPick;
+  final void Function(Exercise)? onEdit;
   final PlanExercise? plan;
   final bool forClient;
   final bool loading;
@@ -132,11 +143,19 @@ class _Details extends StatelessWidget {
       shrinkWrap: true,
       padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 24),
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: SizedBox(height: 260, child: ExerciseGif(e)),
+        // No picture (missing GIF, custom without a photo): no image box.
+        ValueListenableBuilder<Set<String>>(
+          valueListenable: missingImages,
+          builder: (context, _, _) => hasImage(e)
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: SizedBox(height: 260, child: ExerciseGif(e)),
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
-        const SizedBox(height: 16),
         Text(e.name, style: text.headlineSmall),
         if (onPick != null) ...[
           const SizedBox(height: 12),
@@ -147,6 +166,17 @@ class _Details extends StatelessWidget {
             },
             icon: const Icon(Icons.add),
             label: Text(l10n.addToDay),
+          ),
+        ],
+        if (onEdit != null) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.pop(context);
+              onEdit!(e);
+            },
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(l10n.editPhotoSteps),
           ),
         ],
         chips(l10n.bodyPart, e.bodyParts),
@@ -198,7 +228,13 @@ class _HowToDoIt extends StatelessWidget {
     final p = plan;
     final hidden = p != null && !p.showSteps;
     if (hidden && forClient) return const SizedBox.shrink();
-    final coach = p?.coachSteps ?? const <String>[];
+    // From a plan: that plan's steps. From the library: my default steps.
+    final coach =
+        p?.coachSteps ??
+        [
+          for (final l in (exercise.coachSteps ?? '').split('\n'))
+            if (l.trim().isNotEmpty) l.trim(),
+        ];
     final steps = coach.isNotEmpty ? coach : exercise.steps;
     if (steps.isEmpty) return const SizedBox.shrink();
     final english =

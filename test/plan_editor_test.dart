@@ -1,3 +1,5 @@
+import 'package:captain_link/models/coach_edit.dart';
+import 'package:captain_link/models/exercise.dart';
 import 'package:captain_link/models/plan.dart';
 import 'package:captain_link/models/saved_workout.dart';
 import 'package:captain_link/providers/plan_editor.dart';
@@ -143,6 +145,36 @@ void main() {
     expect(
       PlanDay.fromMap(PlanDay(id: 'x', name: 'A', order: 1).toMap()).warmup,
       isEmpty,
+    );
+  });
+
+  test("the coach's photo and steps are copied into the plan and saved", () {
+    final picked = const Exercise(id: 'ex9', name: 'Bench Press').withEdit(
+      const CoachEdit(
+        exerciseId: 'ex9',
+        photoUrl: 'https://p/x.jpg',
+        steps: 'خطوة',
+      ),
+    );
+    expect(picked.imageUrl, 'https://p/x.jpg'); // photo wins over the GIF
+    final e = PlanExercise.start(
+      name: picked.name,
+      exerciseId: picked.id,
+      photoUrl: picked.photoUrl,
+      steps: picked.coachSteps,
+    );
+    final back = PlanExercise.fromMap(e.toMap());
+    expect(back.photoUrl, 'https://p/x.jpg');
+    expect(back.coachSteps, ['خطوة']);
+    expect(back.asExercise.imageUrl, 'https://p/x.jpg');
+    // A custom exercise with no photo has no picture at all.
+    expect(
+      const PlanExercise(
+        name: 'Mine',
+        type: ExerciseType.time,
+        sets: 1,
+      ).asExercise.imageUrl,
+      isNull,
     );
   });
 }

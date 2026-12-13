@@ -2305,6 +2305,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Optional: add stretches here.'**
   String get noStretchesYet;
+
+  /// No description provided for @introSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get introSkip;
+
+  /// No description provided for @introNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get introNext;
+
+  /// No description provided for @introStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s start'**
+  String get introStart;
+
+  /// No description provided for @introCoachTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, Captain {name}'**
+  String introCoachTitle1(String name);
+
+  /// No description provided for @introCoachBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'CaptainLink keeps all your clients in one place: their plans, sessions and progress.'**
+  String get introCoachBody1;
+
+  /// No description provided for @introCoachTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your clients'**
+  String get introCoachTitle2;
+
+  /// No description provided for @introCoachBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a QR code in the gym, give them a short code, or invite them by email. No phone numbers needed.'**
+  String get introCoachBody2;
+
+  /// No description provided for @introCoachTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Build their plan'**
+  String get introCoachTitle3;
+
+  /// No description provided for @introCoachBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Days, exercises, warm-up and cool-down. Save a day once and reuse it for any client.'**
+  String get introCoachBody3;
+
+  /// No description provided for @introCoachTitle4.
+  ///
+  /// In en, this message translates to:
+  /// **'Log sessions live'**
+  String get introCoachTitle4;
+
+  /// No description provided for @introCoachBody4.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick each set and your client sees it on their phone as it happens, with level ups and rest time.'**
+  String get introCoachBody4;
+
+  /// No description provided for @introClientTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String introClientTitle1(String name);
+
+  /// No description provided for @introClientBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'CaptainLink connects you with your coach: your sessions, your week and your progress, always up to date.'**
+  String get introClientBody1;
+
+  /// No description provided for @introClientTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Join your coach'**
+  String get introClientTitle2;
+
+  /// No description provided for @introClientBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your coach\'s QR code or type their invite code. Invites sent to your email show up on Home.'**
+  String get introClientBody2;
+
+  /// No description provided for @introClientTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Train together'**
+  String get introClientTitle3;
+
+  /// No description provided for @introClientBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'During a session, every set appears live on your phone. Your week ticks itself.'**
+  String get introClientBody3;
+
+  /// No description provided for @introClientTitle4.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in touch'**
+  String get introClientTitle4;
+
+  /// No description provided for @introClientBody4.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat, voice notes and progress photos. Your photos stay private until you send them.'**
+  String get introClientBody4;
+
+  /// No description provided for @gettingStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting started'**
+  String get gettingStarted;
+
+  /// No description provided for @stepsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String stepsDone(int done, int total);
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @startInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your first client'**
+  String get startInvite;
+
+  /// No description provided for @startPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Build their plan'**
+  String get startPlan;
+
+  /// No description provided for @startSessionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a session time'**
+  String get startSessionTime;
+
+  /// No description provided for @startJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join your coach'**
+  String get startJoin;
+
+  /// No description provided for @startPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a progress photo'**
+  String get startPhoto;
+
+  /// No description provided for @startMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your coach a message'**
+  String get startMessage;
+
+  /// No description provided for @orTypeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No app yet? They can install CaptainLink, sign up as a client and type this code:'**
+  String get orTypeCode;
+
+  /// No description provided for @inviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get inviteCode;
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code}'**
+  String codeLabel(String code);
+
+  /// No description provided for @waitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting · {type}'**
+  String waitingFor(String type);
+
+  /// No description provided for @haveCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an invite code?'**
+  String get haveCode;
+
+  /// No description provided for @join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get join;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @noInviteForCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No open invite with this code. Check it with your coach.'**
+  String get noInviteForCode;
+
+  /// No description provided for @editPhotoSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit photo & steps'**
+  String get editPhotoSteps;
+
+  /// No description provided for @myPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'My photo'**
+  String get myPhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @mySteps.
+  ///
+  /// In en, this message translates to:
+  /// **'My steps (one per line)'**
+  String get mySteps;
+
+  /// No description provided for @myStepsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Any language. Copied into plans when you add this exercise.'**
+  String get myStepsHelp;
 }
 
 class _AppLocalizationsDelegate

@@ -709,5 +709,84 @@
   "blankDay": "Blank day",
   "fromMyWorkouts": "From my workouts",
   "noSavedYet": "Nothing saved yet. In a plan, save a day or a stretch set to reuse it for other clients.",
-  "noStretchesYet": "Optional: add stretches here."
+  "noStretchesYet": "Optional: add stretches here.",
+  "introSkip": "Skip",
+  "introNext": "Next",
+  "introStart": "Let's start",
+  "introCoachTitle1": "Welcome, Captain {name}",
+  "@introCoachTitle1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "introCoachBody1": "CaptainLink keeps all your clients in one place: their plans, sessions and progress.",
+  "introCoachTitle2": "Invite your clients",
+  "introCoachBody2": "Show a QR code in the gym, give them a short code, or invite them by email. No phone numbers needed.",
+  "introCoachTitle3": "Build their plan",
+  "introCoachBody3": "Days, exercises, warm-up and cool-down. Save a day once and reuse it for any client.",
+  "introCoachTitle4": "Log sessions live",
+  "introCoachBody4": "Tick each set and your client sees it on their phone as it happens, with level ups and rest time.",
+  "introClientTitle1": "Welcome, {name}",
+  "@introClientTitle1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "introClientBody1": "CaptainLink connects you with your coach: your sessions, your week and your progress, always up to date.",
+  "introClientTitle2": "Join your coach",
+  "introClientBody2": "Scan your coach's QR code or type their invite code. Invites sent to your email show up on Home.",
+  "introClientTitle3": "Train together",
+  "introClientBody3": "During a session, every set appears live on your phone. Your week ticks itself.",
+  "introClientTitle4": "Stay in touch",
+  "introClientBody4": "Chat, voice notes and progress photos. Your photos stay private until you send them.",
+  "gettingStarted": "Getting started",
+  "stepsDone": "{done} of {total}",
+  "@stepsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "close": "Close",
+  "startInvite": "Invite your first client",
+  "startPlan": "Build their plan",
+  "startSessionTime": "Set a session time",
+  "startJoin": "Join your coach",
+  "startPhoto": "Add a progress photo",
+  "startMessage": "Send your coach a message",
+  "orTypeCode": "No app yet? They can install CaptainLink, sign up as a client and type this code:",
+  "inviteCode": "Invite code",
+  "codeLabel": "Code {code}",
+  "@codeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingFor": "Waiting · {type}",
+  "@waitingFor": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "haveCode": "Have an invite code?",
+  "join": "Join",
+  "copied": "Copied",
+  "noInviteForCode": "No open invite with this code. Check it with your coach.",
+  "editPhotoSteps": "Edit photo & steps",
+  "myPhoto": "My photo",
+  "removePhoto": "Remove photo",
+  "mySteps": "My steps (one per line)",
+  "myStepsHelp": "Any language. Copied into plans when you add this exercise."
 }

@@ -8,16 +8,19 @@ import '../../app/theme.dart';
 import '../../models/app_user.dart';
 import '../../models/invite.dart';
 import '../../models/link.dart';
+import '../../models/plan.dart';
 import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
 import '../../services/invite_service.dart';
 import '../../services/link_service.dart';
+import '../../services/plan_service.dart';
 import '../../services/push_service.dart';
 import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
 import '../../services/workout_service.dart';
 import '../../widgets/adaptive_shell.dart';
+import '../../widgets/first_run.dart';
 import '../../widgets/format.dart';
 import '../../widgets/invite_qr_dialog.dart';
 import '../../widgets/progress_ring.dart';
@@ -72,6 +75,57 @@ class _ClientsView extends StatefulWidget {
 
 class _ClientsViewState extends State<_ClientsView> {
   _Filter _filter = _Filter.all;
+
+  // "Build a plan" step: the first client's plan, opened once per link.
+  String? _planLink;
+  Stream<Plan?>? _plan;
+
+  @override
+  void initState() {
+    super.initState();
+    showIntroOnce(
+      context,
+      uid: widget.me.uid,
+      name: widget.me.name,
+      coach: true,
+    );
+  }
+
+  /// The self-ticking "Getting started" steps, from the real data.
+  Widget _gettingStarted(List<Link>? links) {
+    if (links == null) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final first = links.where((l) => l.status != LinkStatus.ended).firstOrNull;
+    if (first?.id != _planLink) {
+      _planLink = first?.id;
+      _plan = first == null
+          ? null
+          : context.read<PlanService>().watch(first.id);
+    }
+    return StreamBuilder<Plan?>(
+      stream: _plan,
+      builder: (context, snap) => GettingStartedCard(
+        uid: widget.me.uid,
+        steps: [
+          StartStep(l10n.startInvite, done: first != null, onTap: _onAdd),
+          StartStep(
+            l10n.startPlan,
+            done: snap.data != null,
+            onTap: first == null
+                ? null
+                : () => context.go('/coach/clients/${first.id}/plan'),
+          ),
+          StartStep(
+            l10n.startSessionTime,
+            done: links.any((l) => l.nextSessionAt != null),
+            onTap: first == null
+                ? null
+                : () => context.go('/coach/clients/${first.id}/chat'),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _onAdd() {
     final me = widget.me;
@@ -138,6 +192,7 @@ class _ClientsViewState extends State<_ClientsView> {
             const SizedBox(height: 4),
             Text(count, style: text.bodyMedium),
             const SizedBox(height: 16),
+            _gettingStarted(links),
             Wrap(
               spacing: 8,
               children: [
@@ -218,8 +273,14 @@ class _PendingInvites extends StatelessWidget {
                     leading: Icon(
                       inv.email == null ? Icons.qr_code_2 : Icons.mail_outline,
                     ),
-                    title: Text(inv.email ?? l10n.qrInvite),
-                    subtitle: Text(linkTypeName(l10n, inv.type)),
+                    // QR invites wait too: the client may install the app
+                    // later and type the code. Tap = show QR + code again.
+                    title: Text(
+                      inv.email ?? l10n.codeLabel(Invite.showCode(inv.id)),
+                    ),
+                    subtitle: Text(
+                      l10n.waitingFor(linkTypeName(l10n, inv.type)),
+                    ),
                     onTap: inv.email == null
                         ? () => showInviteQr(context, inv.id)
                         : null,

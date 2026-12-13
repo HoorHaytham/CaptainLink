@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'exercise.dart';
 import 'text_case.dart';
 
 /// How an exercise is measured (SPEC §5):
@@ -109,6 +110,7 @@ class PlanExercise {
     this.restSec = 90,
     this.supersetWithNext = false,
     this.videoUrl,
+    this.photoUrl,
     this.youtube,
     this.note,
     this.steps,
@@ -127,6 +129,7 @@ class PlanExercise {
   final int restSec;
   final bool supersetWithNext;
   final String? videoUrl;
+  final String? photoUrl; // the coach's own photo, copied from the library
   final String? youtube;
   final String? note;
 
@@ -157,6 +160,7 @@ class PlanExercise {
     restSec: (m['restSec'] as num? ?? 90).toInt(),
     supersetWithNext: m['supersetWithNext'] as bool? ?? false,
     videoUrl: m['videoUrl'] as String?,
+    photoUrl: m['photoUrl'] as String?,
     youtube: m['youtube'] as String?,
     note: m['note'] as String?,
     steps: m['steps'] as String?,
@@ -168,8 +172,12 @@ class PlanExercise {
     required String name,
     String? exerciseId,
     String? note,
+    String? photoUrl,
+    String? steps,
   }) => PlanExercise(
     exerciseId: exerciseId,
+    photoUrl: photoUrl,
+    steps: steps,
     name: name,
     type: ExerciseType.time,
     sets: 1,
@@ -184,8 +192,12 @@ class PlanExercise {
     required String name,
     String? exerciseId,
     String? note,
+    String? photoUrl,
+    String? steps,
   }) => PlanExercise(
     exerciseId: exerciseId,
+    photoUrl: photoUrl,
+    steps: steps,
     name: name,
     type: ExerciseType.repRange,
     sets: 3,
@@ -224,10 +236,20 @@ class PlanExercise {
     restSec: restSec ?? this.restSec,
     supersetWithNext: supersetWithNext ?? this.supersetWithNext,
     videoUrl: videoUrl,
+    photoUrl: photoUrl,
     youtube: youtube != null ? youtube() : this.youtube,
     note: note != null ? note() : this.note,
     steps: steps != null ? steps() : this.steps,
     showSteps: showSteps ?? this.showSteps,
+  );
+
+  /// As a library exercise, to show its picture and details. Plans keep
+  /// only the id, name and the coach's photo; the rest is fetched.
+  Exercise get asExercise => Exercise(
+    id: exerciseId ?? '',
+    name: name,
+    custom: exerciseId == null,
+    photoUrl: photoUrl,
   );
 
   /// Switch the type and fill in a sensible target for it, so a timed
@@ -267,6 +289,7 @@ class PlanExercise {
     'restSec': restSec,
     'supersetWithNext': supersetWithNext,
     'videoUrl': ?videoUrl,
+    'photoUrl': ?photoUrl,
     'youtube': ?youtube,
     'note': ?note,
     'steps': ?steps,

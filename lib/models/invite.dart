@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'link.dart';
@@ -35,6 +37,28 @@ class Invite {
   // codes apart from any other QR code (a menu, a website…).
   static const _qrPrefix = 'captainlink:invite:';
   static String qrData(String inviteId) => '$_qrPrefix$inviteId';
+
+  // Short invite codes (decided Dec 13): the code IS the invite's id, so
+  // the QR, the typed code and the email all lead to the same document.
+  // 32 letters and digits without look-alikes (no O/0, I/1): a client
+  // reading it off the coach's screen can't confuse them. 6 of them =
+  // about a billion codes, too many to guess.
+  static const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+  static String newCode([Random? random]) {
+    final r = random ?? Random.secure();
+    return [
+      for (var i = 0; i < 6; i++) codeAlphabet[r.nextInt(codeAlphabet.length)],
+    ].join();
+  }
+
+  /// "K7P2QX" → "K7P-2QX" (easier to read out). Old long ids stay as is.
+  static String showCode(String id) =>
+      id.length == 6 ? '${id.substring(0, 3)}-${id.substring(3)}' : id;
+
+  /// What the client typed → the id: "k7p 2qx", "K7P-2QX" → "K7P2QX".
+  static String codeFromInput(String raw) =>
+      raw.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
 
   /// The invite id inside a scanned QR, or null if it isn't ours.
   static String? idFromQr(String? raw) {

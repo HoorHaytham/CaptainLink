@@ -103,8 +103,9 @@ service cloud.firestore {
 
     // ---------- invites/{inviteId} ----------
     match /invites/{inviteId} {
-      // Reading ONE invite by its id = scanning the QR code. The id is a
-      // random 20-character string, so it can't be guessed.
+      // Reading ONE invite by its id = scanning the QR code or typing the
+      // short code (the code is the id: 6 of 32 characters, about a
+      // billion codes). No listing, so codes can't be browsed.
       allow get: if signedIn();
       // Lists: a coach sees their own invites; a client sees invites
       // sent to their login email.
@@ -355,6 +356,20 @@ service cloud.firestore {
         && request.resource.data.kind in ['day', 'warmup', 'cooldown']
         && request.resource.data.exercises is list
         && request.resource.data.exercises.size() <= 40;
+    }
+
+    // The coach's own photo + steps for an exercise (decided Dec 13).
+    match /library/{coachId}/edits/{exerciseId} {
+      allow read, delete: if isMe(coachId);
+      allow create, update: if isMe(coachId)
+        && myRole() == 'coach'
+        && request.resource.data.keys().hasOnly(['photoUrl', 'steps'])
+        && (request.resource.data.get('photoUrl', null) == null
+            || (request.resource.data.photoUrl is string
+                && request.resource.data.photoUrl.size() <= 500))
+        && (request.resource.data.get('steps', null) == null
+            || (request.resource.data.steps is string
+                && request.resource.data.steps.size() <= 2000));
     }
 
     match /library/{coachId}/exercises/{id} {

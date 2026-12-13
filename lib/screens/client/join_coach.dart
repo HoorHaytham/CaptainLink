@@ -48,3 +48,54 @@ Future<bool> confirmAndJoin(BuildContext context, Invite invite) async {
     return false;
   }
 }
+
+/// "Have an invite code?": the client types the code the coach showed
+/// under the QR (or sent them). The code is the invite's id, so it's one
+/// read, then the same "Join?" question as a scan.
+Future<bool> joinWithCode(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final invites = context.read<InviteService>();
+  final field = TextEditingController();
+  final raw = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l10n.haveCode),
+      content: TextField(
+        controller: field,
+        autofocus: true,
+        textCapitalization: TextCapitalization.characters,
+        textDirection: TextDirection.ltr,
+        decoration: InputDecoration(
+          labelText: l10n.inviteCode,
+          hintText: 'K7P-2QX',
+        ),
+        onSubmitted: (v) => Navigator.pop(ctx, v),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, field.text),
+          child: Text(l10n.join),
+        ),
+      ],
+    ),
+  );
+  field.dispose();
+  final code = Invite.codeFromInput(raw ?? '');
+  if (code.isEmpty || !context.mounted) return false;
+  Invite? invite;
+  try {
+    invite = await invites.get(code);
+  } catch (_) {
+    invite = null; // e.g. offline: same message, they can try again
+  }
+  if (!context.mounted) return false;
+  if (invite == null || invite.status != InviteStatus.open) {
+    showSnack(context, l10n.noInviteForCode);
+    return false;
+  }
+  return confirmAndJoin(context, invite);
+}

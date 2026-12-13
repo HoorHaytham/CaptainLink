@@ -1,6 +1,7 @@
 import 'package:captain_link/models/link.dart';
 import 'package:captain_link/models/text_case.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:captain_link/models/invite.dart';
 
 void main() {
   group('titleCase', () {
@@ -49,5 +50,15 @@ void main() {
     expect(searchKey('ضَغْط'), searchKey('ضغط'));
     expect(searchKey('مستشفى'), searchKey('مستشفي'));
     expect(searchKey('Bench Press').contains(searchKey('bench')), isTrue);
+  });
+
+  test('invite codes: 6 clear characters, shown and typed loosely', () {
+    final code = Invite.newCode();
+    expect(code.length, 6);
+    expect(code.split('').every(Invite.codeAlphabet.contains), isTrue);
+    expect(Invite.showCode('K7P2QX'), 'K7P-2QX');
+    expect(Invite.codeFromInput(' k7p-2qx '), 'K7P2QX');
+    // Old 20-character ids (QR only) are left alone.
+    expect(Invite.showCode('a' * 20), 'a' * 20);
   });
 }

@@ -24,4 +24,24 @@ class StorageService {
     final version = DateTime.now().millisecondsSinceEpoch;
     return '${bucket.getPublicUrl(path)}?v=$version';
   }
+
+  /// The coach's own exercise photo, in the coach's folder of the same
+  /// public bucket as profile photos (clients see it in plans without a
+  /// signed link): avatars/{uid}/exercises/{exerciseId}.jpg. The storage
+  /// policies already let only that uid write in its folder.
+  Future<String> uploadExercisePhoto(
+    String uid,
+    String exerciseId,
+    Uint8List bytes,
+  ) async {
+    final bucket = _db.storage.from('avatars');
+    final path = '$uid/exercises/$exerciseId.jpg';
+    await bucket.uploadBinary(
+      path,
+      bytes,
+      fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'),
+    );
+    final version = DateTime.now().millisecondsSinceEpoch;
+    return '${bucket.getPublicUrl(path)}?v=$version';
+  }
 }

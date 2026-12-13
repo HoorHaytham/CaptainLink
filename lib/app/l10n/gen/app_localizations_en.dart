@@ -1249,4 +1249,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noStretchesYet => 'Optional: add stretches here.';
+
+  @override
+  String get introSkip => 'Skip';
+
+  @override
+  String get introNext => 'Next';
+
+  @override
+  String get introStart => 'Let\'s start';
+
+  @override
+  String introCoachTitle1(String name) {
+    return 'Welcome, Captain $name';
+  }
+
+  @override
+  String get introCoachBody1 =>
+      'CaptainLink keeps all your clients in one place: their plans, sessions and progress.';
+
+  @override
+  String get introCoachTitle2 => 'Invite your clients';
+
+  @override
+  String get introCoachBody2 =>
+      'Show a QR code in the gym, give them a short code, or invite them by email. No phone numbers needed.';
+
+  @override
+  String get introCoachTitle3 => 'Build their plan';
+
+  @override
+  String get introCoachBody3 =>
+      'Days, exercises, warm-up and cool-down. Save a day once and reuse it for any client.';
+
+  @override
+  String get introCoachTitle4 => 'Log sessions live';
+
+  @override
+  String get introCoachBody4 =>
+      'Tick each set and your client sees it on their phone as it happens, with level ups and rest time.';
+
+  @override
+  String introClientTitle1(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get introClientBody1 =>
+      'CaptainLink connects you with your coach: your sessions, your week and your progress, always up to date.';
+
+  @override
+  String get introClientTitle2 => 'Join your coach';
+
+  @override
+  String get introClientBody2 =>
+      'Scan your coach\'s QR code or type their invite code. Invites sent to your email show up on Home.';
+
+  @override
+  String get introClientTitle3 => 'Train together';
+
+  @override
+  String get introClientBody3 =>
+      'During a session, every set appears live on your phone. Your week ticks itself.';
+
+  @override
+  String get introClientTitle4 => 'Stay in touch';
+
+  @override
+  String get introClientBody4 =>
+      'Chat, voice notes and progress photos. Your photos stay private until you send them.';
+
+  @override
+  String get gettingStarted => 'Getting started';
+
+  @override
+  String stepsDone(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get startInvite => 'Invite your first client';
+
+  @override
+  String get startPlan => 'Build their plan';
+
+  @override
+  String get startSessionTime => 'Set a session time';
+
+  @override
+  String get startJoin => 'Join your coach';
+
+  @override
+  String get startPhoto => 'Add a progress photo';
+
+  @override
+  String get startMessage => 'Send your coach a message';
+
+  @override
+  String get orTypeCode =>
+      'No app yet? They can install CaptainLink, sign up as a client and type this code:';
+
+  @override
+  String get inviteCode => 'Invite code';
+
+  @override
+  String codeLabel(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String waitingFor(String type) {
+    return 'Waiting · $type';
+  }
+
+  @override
+  String get haveCode => 'Have an invite code?';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get noInviteForCode =>
+      'No open invite with this code. Check it with your coach.';
+
+  @override
+  String get editPhotoSteps => 'Edit photo & steps';
+
+  @override
+  String get myPhoto => 'My photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get mySteps => 'My steps (one per line)';
+
+  @override
+  String get myStepsHelp =>
+      'Any language. Copied into plans when you add this exercise.';
 }

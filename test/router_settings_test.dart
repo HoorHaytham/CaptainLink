@@ -49,7 +49,8 @@ class _NoPush extends NotificationService {
 /// Firebase is replaced by two fake streams we control.
 void main() {
   testWidgets('settings change keeps the current page', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    // This coach already saw the intro pages (they'd cover the list).
+    SharedPreferences.setMockInitialValues({'intro_seen_u1': true});
     final prefs = await PrefsService.load();
     final settings = SettingsProvider(prefs);
     final uid = StreamController<String?>();

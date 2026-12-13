@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../app/l10n/gen/app_localizations.dart';
@@ -32,6 +33,43 @@ Future<void> showInviteQr(BuildContext context, String inviteId) {
           ),
           const SizedBox(height: 16),
           Text(l10n.scanToJoin, textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          // The same invite as a short code, for a client who doesn't have
+          // the app yet: they install it later and type the code.
+          Text(
+            l10n.orTypeCode,
+            textAlign: TextAlign.center,
+            style: Theme.of(ctx).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          // Tap to copy (Clipboard), e.g. to paste it into WhatsApp.
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () {
+              Clipboard.setData(ClipboardData(text: Invite.showCode(inviteId)));
+              ScaffoldMessenger.of(ctx)
+                  .showSnackBar(SnackBar(content: Text(l10n.copied)));
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Codes are Latin letters: keep them left to right.
+                  Text(
+                    Invite.showCode(inviteId),
+                    textDirection: TextDirection.ltr,
+                    style: Theme.of(ctx).textTheme.headlineSmall?.copyWith(
+                      letterSpacing: 3,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.copy, size: 18),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
       actions: [

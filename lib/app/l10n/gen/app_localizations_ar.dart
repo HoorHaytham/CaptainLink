@@ -1250,4 +1250,147 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noStretchesYet => 'اختياري: أضف تمارين إطالة هنا.';
+
+  @override
+  String get introSkip => 'تخطَّ';
+
+  @override
+  String get introNext => 'التالي';
+
+  @override
+  String get introStart => 'لنبدأ';
+
+  @override
+  String introCoachTitle1(String name) {
+    return 'أهلًا بك يا كابتن $name';
+  }
+
+  @override
+  String get introCoachBody1 =>
+      'يجمع CaptainLink عملاءك كلهم في مكان واحد: خططهم وجلساتهم وتقدّمهم.';
+
+  @override
+  String get introCoachTitle2 => 'ادعُ عملاءك';
+
+  @override
+  String get introCoachBody2 =>
+      'اعرض رمز QR في الصالة، أو أعطهم رمزًا قصيرًا، أو ادعهم عبر البريد الإلكتروني، دون تبادل أرقام الهواتف.';
+
+  @override
+  String get introCoachTitle3 => 'أعدّ خطتهم';
+
+  @override
+  String get introCoachBody3 =>
+      'أيام وتمارين وإحماء وتهدئة. احفظ اليوم مرة واحدة وأعد استخدامه لأي عميل.';
+
+  @override
+  String get introCoachTitle4 => 'سجّل الجلسات مباشرة';
+
+  @override
+  String get introCoachBody4 =>
+      'سجّل كل مجموعة فيراها عميلك على هاتفه في اللحظة نفسها، مع الترقيات ووقت الراحة.';
+
+  @override
+  String introClientTitle1(String name) {
+    return 'أهلًا بك يا $name';
+  }
+
+  @override
+  String get introClientBody1 =>
+      'يربطك CaptainLink بمدرّبك: جلساتك وأسبوعك وتقدّمك محدَّثة دائمًا.';
+
+  @override
+  String get introClientTitle2 => 'انضمّ إلى مدرّبك';
+
+  @override
+  String get introClientBody2 =>
+      'امسح رمز QR الخاص بمدرّبك أو اكتب رمز الدعوة. وتظهر الدعوات المرسلة إلى بريدك في الصفحة الرئيسية.';
+
+  @override
+  String get introClientTitle3 => 'تدرّبا معًا';
+
+  @override
+  String get introClientBody3 =>
+      'أثناء الجلسة تظهر كل مجموعة على هاتفك مباشرة، ويُحتسب أسبوعك تلقائيًا.';
+
+  @override
+  String get introClientTitle4 => 'ابقَ على تواصل';
+
+  @override
+  String get introClientBody4 =>
+      'محادثة ورسائل صوتية وصور تقدّم. تبقى صورك خاصة حتى ترسلها.';
+
+  @override
+  String get gettingStarted => 'خطوات البداية';
+
+  @override
+  String stepsDone(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get startInvite => 'ادعُ أول عميل';
+
+  @override
+  String get startPlan => 'أعدّ خطته';
+
+  @override
+  String get startSessionTime => 'حدّد موعد جلسة';
+
+  @override
+  String get startJoin => 'انضمّ إلى مدرّبك';
+
+  @override
+  String get startPhoto => 'أضف صورة تقدّم';
+
+  @override
+  String get startMessage => 'أرسل رسالة إلى مدرّبك';
+
+  @override
+  String get orTypeCode =>
+      'ليس لديه التطبيق بعد؟ يمكنه تثبيت CaptainLink والتسجيل كعميل ثم كتابة هذا الرمز:';
+
+  @override
+  String get inviteCode => 'رمز الدعوة';
+
+  @override
+  String codeLabel(String code) {
+    return 'الرمز $code';
+  }
+
+  @override
+  String waitingFor(String type) {
+    return 'بانتظار الانضمام · $type';
+  }
+
+  @override
+  String get haveCode => 'لديك رمز دعوة؟';
+
+  @override
+  String get join => 'انضمام';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get noInviteForCode =>
+      'لا توجد دعوة مفتوحة بهذا الرمز. تحقّق منه مع مدرّبك.';
+
+  @override
+  String get editPhotoSteps => 'تعديل الصورة والخطوات';
+
+  @override
+  String get myPhoto => 'صورتي';
+
+  @override
+  String get removePhoto => 'إزالة الصورة';
+
+  @override
+  String get mySteps => 'خطواتي (خطوة في كل سطر)';
+
+  @override
+  String get myStepsHelp => 'بأي لغة. تُنسخ إلى الخطط عند إضافة هذا التمرين.';
 }

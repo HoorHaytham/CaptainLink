@@ -3,15 +3,18 @@ import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/theme.dart';
+import '../../models/coach_edit.dart';
 import '../../models/exercise.dart';
 import '../../models/saved_workout.dart';
 import '../../models/text_case.dart';
 import '../../services/saved_workout_service.dart';
+import 'exercise_editor.dart';
 import '../../widgets/format.dart';
 import '../../widgets/text_prompt.dart';
 import '../../providers/library_provider.dart';
 import '../../widgets/adaptive_shell.dart';
 import '../../providers/session_provider.dart';
+import '../../services/coach_edit_service.dart';
 import '../../services/custom_exercise_service.dart';
 import '../../widgets/exercise_details_sheet.dart';
 import '../../widgets/exercise_tile.dart';
@@ -42,6 +45,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     text: context.read<LibraryProvider>().query,
   );
   Stream<List<Exercise>>? _mine;
+  Stream<Map<String, CoachEdit>>? _edits; // my photos + steps
   String? _mineFor; // uid the stream was made for
 
   @override
@@ -87,6 +91,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (_mineFor != me.uid) {
       _mineFor = me.uid;
       _mine = context.read<CustomExerciseService>().watch(me.uid);
+      _edits = context.read<CoachEditService>().watch(me.uid);
     }
 
     return Scaffold(
@@ -156,7 +161,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
             if (_source == _Source.library)
-              _LibraryGrid(mine: _mine!, coachId: me.uid, onPick: widget.onPick)
+              _LibraryGrid(
+                mine: _mine!,
+                edits: _edits!,
+                coachId: me.uid,
+                onPick: widget.onPick,
+              )
             else
               _SavedList(coachId: me.uid),
             // Room for the floating nav bar + FAB.
@@ -212,9 +222,15 @@ const _gridShape = SliverGridDelegateWithMaxCrossAxisExtent(
 /// then the public library. Own ones carry the small "Custom" tag and
 /// can be deleted from their sheet.
 class _LibraryGrid extends StatelessWidget {
-  const _LibraryGrid({required this.mine, required this.coachId, this.onPick});
+  const _LibraryGrid({
+    required this.mine,
+    required this.edits,
+    required this.coachId,
+    this.onPick,
+  });
 
   final Stream<List<Exercise>> mine;
+  final Stream<Map<String, CoachEdit>> edits;
   final String coachId;
   final void Function(Exercise)? onPick;
 
@@ -222,22 +238,31 @@ class _LibraryGrid extends StatelessWidget {
   Widget build(BuildContext context) => StreamBuilder<List<Exercise>>(
     stream: mine,
     // Own exercises failing to load must not hide the library.
-    builder: (context, snap) => _grid(context, snap.data ?? const []),
+    builder: (context, snap) => StreamBuilder<Map<String, CoachEdit>>(
+      stream: edits,
+      builder: (context, ed) =>
+          _grid(context, snap.data ?? const [], ed.data ?? const {}),
+    ),
   );
 
-  Widget _grid(BuildContext context, List<Exercise> own) {
+  Widget _grid(
+    BuildContext context,
+    List<Exercise> own,
+    Map<String, CoachEdit> edits,
+  ) {
     final l10n = AppLocalizations.of(context);
     final lib = context.watch<LibraryProvider>();
     // Own exercises may be named in Arabic: match loosely (see searchKey).
     final q = searchKey(lib.query);
     final bp = lib.bodyPart;
     final service = context.read<CustomExerciseService>();
+    // Every exercise with my photo/steps on top (withEdit).
     final items = [
       for (final e in own)
         if (searchKey(e.name).contains(q) &&
             (bp == null || e.bodyParts.contains(bp)))
-          e,
-      ...lib.items,
+          e.withEdit(edits[e.id]),
+      for (final e in lib.items) e.withEdit(edits[e.id]),
     ];
 
     if (items.isEmpty) {
@@ -286,6 +311,8 @@ class _LibraryGrid extends StatelessWidget {
                     ? () => service.delete(coachId, items[i].id)
                     : null,
                 onPick: onPick,
+                onEdit: (e) =>
+                    showExerciseEditor(context, coachId: coachId, exercise: e),
               ),
             ),
           ),

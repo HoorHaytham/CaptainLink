@@ -30,4 +30,20 @@ class PrefsService {
       _prefs.getString(_exercisesKey(filter));
   Future<void> saveExercises(String filter, String json) =>
       _prefs.setString(_exercisesKey(filter), json);
+
+  // First-run help, saved per account (two people may share one phone):
+  // the intro pages were seen, and the "Getting started" card was closed.
+  bool introSeen(String uid) => _prefs.getBool('intro_seen_$uid') ?? false;
+  Future<void> setIntroSeen(String uid) =>
+      _prefs.setBool('intro_seen_$uid', true);
+
+  bool startHidden(String uid) => _prefs.getBool('start_hidden_$uid') ?? false;
+  Future<void> setStartHidden(String uid) =>
+      _prefs.setBool('start_hidden_$uid', true);
+
+  // Picture links that answered 404 (missing from the GIF dataset).
+  List<String> get missingImages =>
+      _prefs.getStringList('missing_images') ?? const [];
+  Future<void> setMissingImages(List<String> urls) =>
+      _prefs.setStringList('missing_images', urls);
 }

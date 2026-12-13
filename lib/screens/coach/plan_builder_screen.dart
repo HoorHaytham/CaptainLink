@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/theme.dart';
-import '../../models/exercise.dart';
 import '../../models/plan.dart';
 import '../../providers/plan_editor.dart';
 import '../../services/plan_service.dart';
@@ -94,6 +93,9 @@ class _BuilderState extends State<_Builder> {
         name: picked.name,
         exerciseId: picked.custom ? null : picked.id,
         note: picked.note.isEmpty ? null : picked.note,
+        // The coach's own photo + steps travel with it (a copy).
+        photoUrl: picked.photoUrl,
+        steps: picked.coachSteps,
       ),
     );
   }
@@ -505,14 +507,7 @@ class _ExerciseCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   child: SizedBox.square(
                     dimension: 56,
-                    child: ExerciseGif(
-                      Exercise(
-                        id: e.exerciseId ?? '',
-                        name: e.name,
-                        custom: e.exerciseId == null,
-                      ),
-                      animate: false,
-                    ),
+                    child: ExerciseGif(e.asExercise, animate: false),
                   ),
                 ),
                 const SizedBox(width: 12),

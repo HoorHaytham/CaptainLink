@@ -12,6 +12,19 @@ import 'exercise_terms.dart';
 /// [animate] false = a still picture (the GIF's first frame). The grid
 /// uses that, so the library is calm and light; the GIF only moves once
 /// the coach opens the exercise.
+/// Picture links that failed to load: the open dataset is missing about
+/// 1 in 7 of its GIFs (the server answers 404). Saved on the phone (see
+/// main.dart), so next time those exercises show without an image area
+/// straight away.
+final missingImages = ValueNotifier<Set<String>>({});
+
+/// True when this exercise has a picture that is known to work (or not
+/// tried yet): the coach's photo or a library GIF.
+bool hasImage(Exercise e) {
+  final url = e.imageUrl;
+  return url != null && !missingImages.value.contains(url);
+}
+
 class ExerciseGif extends StatelessWidget {
   const ExerciseGif(this.exercise, {super.key, this.animate = true});
 
@@ -21,8 +34,8 @@ class ExerciseGif extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<AppColors>()!;
-    final url = exercise.gifUrl;
-    if (url == null) {
+    final url = exercise.imageUrl;
+    if (url == null || missingImages.value.contains(url)) {
       return ColoredBox(
         color: c.soft,
         child: Center(
@@ -53,8 +66,19 @@ class ExerciseGif extends StatelessWidget {
                   ),
                 ),
           // No signal: an icon instead of a red error box.
-          errorBuilder: (_, _, _) =>
-              const Center(child: Icon(Icons.image_not_supported_outlined)),
+          // Missing (404) or no signal: remember a missing picture so the
+          // tile drops its image area. Done after this frame: listeners
+          // rebuild, and a rebuild can't start in the middle of a build.
+          errorBuilder: (_, error, _) {
+            if (error is NetworkImageLoadException && error.statusCode == 404) {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => missingImages.value = {...missingImages.value, url},
+              );
+            }
+            return Center(
+              child: Icon(Icons.fitness_center, size: 32, color: c.onSoft),
+            );
+          },
         ),
       ),
     );
@@ -81,34 +105,53 @@ class ExerciseTile extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: ExerciseGif(exercise, animate: false)),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    exercise.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleSmall,
-                  ),
-                  if (sub.isNotEmpty)
-                    Text(
-                      sub,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(color: c.muted),
-                    ),
-                ],
-              ),
-            ),
-          ],
+        // Rebuilt when a picture turns out to be missing: the tile then
+        // shows only its text, bigger, instead of an empty image box.
+        child: ValueListenableBuilder<Set<String>>(
+          valueListenable: missingImages,
+          builder: (context, _, _) => hasImage(exercise)
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: ExerciseGif(exercise, animate: false)),
+                    _label(text, c, sub, 2),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [_label(text, c, sub, 5, big: true)],
+                ),
         ),
       ),
     );
   }
+
+  Widget _label(
+    TextTheme text,
+    AppColors c,
+    String sub,
+    int lines, {
+    bool big = false,
+  }) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          exercise.name,
+          maxLines: lines,
+          overflow: TextOverflow.ellipsis,
+          style: big ? text.titleMedium : text.titleSmall,
+        ),
+        if (sub.isNotEmpty)
+          Text(
+            sub,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall?.copyWith(color: c.muted),
+          ),
+      ],
+    ),
+  );
 }

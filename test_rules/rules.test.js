@@ -115,11 +115,29 @@ describe('users', () => {
   });
 });
 
+describe('exercise edits', () => {
+  test('only the coach writes their own photo + steps, with a checked shape', async () => {
+    const ref = (who, coach) => doc(as(who), 'library', coach, 'edits', 'ex1');
+    await assertSucceeds(setDoc(ref(COACH, COACH), { photoUrl: 'https://x/y.jpg', steps: 'Step one' }));
+    await assertSucceeds(getDoc(ref(COACH, COACH)));
+    await assertFails(getDoc(ref(CLIENT, COACH)));
+    await assertFails(setDoc(ref(CLIENT, COACH), { steps: 'hi' }));
+    await assertFails(setDoc(ref(COACH, COACH), { steps: 'x', extra: 1 }));
+    await assertFails(setDoc(ref(COACH, COACH), { steps: 'x'.repeat(2001) }));
+  });
+});
+
 describe('invites', () => {
   test('only coaches can create invites, only for themselves', async () => {
     await assertSucceeds(setDoc(doc(as(COACH), 'invites', 'a'), openInvite()));
     await assertFails(setDoc(doc(as(CLIENT), 'invites', 'b'), openInvite({ coachId: CLIENT })));
     await assertFails(setDoc(doc(as(COACH), 'invites', 'c'), openInvite({ coachId: 'someoneElse' })));
+  });
+  test('a taken invite code can not be overwritten (the app retries)', async () => {
+    await seed((db) => setDoc(doc(db, 'invites', 'K7P2QX'), openInvite({ coachId: 'someoneElse' })));
+    await assertFails(setDoc(doc(as(COACH), 'invites', 'K7P2QX'), openInvite()));
+    await seed((db) => setDoc(doc(db, 'invites', 'MINE22'), openInvite({ status: 'accepted' })));
+    await assertFails(setDoc(doc(as(COACH), 'invites', 'MINE22'), openInvite()));
   });
   test('a QR invite works once: the second person is refused', async () => {
     await seed((db) => setDoc(doc(db, 'invites', 'inv1'), openInvite()));

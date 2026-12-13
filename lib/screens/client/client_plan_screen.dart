@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/redirect.dart';
 import '../../app/theme.dart';
-import '../../models/exercise.dart';
 import '../../models/link.dart';
 import '../../models/plan.dart';
 import '../../models/workout.dart';
@@ -148,11 +147,7 @@ class _DayList extends StatelessWidget {
         }
         final e = ex[i - 1];
         final id = e.exerciseId;
-        final exercise = Exercise(
-          id: id ?? '',
-          name: e.name,
-          custom: id == null,
-        );
+        final exercise = e.asExercise;
         final details = [
           setsTimesTarget(context, e),
           if (e.weight != null) kgText(context, e.weight!),

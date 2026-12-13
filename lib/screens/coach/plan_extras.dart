@@ -151,6 +151,9 @@ class StretchSection extends StatelessWidget {
         name: picked.name,
         exerciseId: picked.custom ? null : picked.id,
         note: picked.note.isEmpty ? null : picked.note,
+        // The coach's own photo + steps travel with it (a copy).
+        photoUrl: picked.photoUrl,
+        steps: picked.coachSteps,
       ),
     ]);
   }

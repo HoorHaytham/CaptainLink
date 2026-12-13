@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../app/l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
-import '../models/exercise.dart';
 import '../models/plan.dart';
 import 'exercise_details_sheet.dart';
 import 'format.dart';
@@ -61,15 +60,14 @@ class StretchList extends StatelessWidget {
                   setsTimesTarget(context, e),
                   style: text.bodyMedium?.copyWith(color: c.muted),
                 ),
-                onTap: e.exerciseId == null && e.coachSteps.isEmpty
+                onTap:
+                    e.exerciseId == null &&
+                        e.coachSteps.isEmpty &&
+                        e.photoUrl == null
                     ? null
                     : () => showExerciseDetails(
                         context,
-                        Exercise(
-                          id: e.exerciseId ?? '',
-                          name: e.name,
-                          custom: e.exerciseId == null,
-                        ),
+                        e.asExercise,
                         plan: e,
                         forClient: forClient,
                       ),

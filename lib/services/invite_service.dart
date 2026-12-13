@@ -9,13 +9,24 @@ class InviteService {
   CollectionReference<Map<String, dynamic>> get _invites =>
       _db.collection('invites');
 
-  /// Saves a new invite and returns its id (the QR code shows this id).
+  /// Saves a new invite under a fresh short code and returns the code.
+  ///
+  /// The code is the document id. If it's already taken (very rare),
+  /// `set` would overwrite someone's invite, which the rules treat as an
+  /// update and refuse: then we simply try another code.
   Future<String> create(Invite invite) async {
-    final doc = await _invites.add({
-      ...invite.toMap(),
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-    return doc.id;
+    for (var attempt = 0; ; attempt++) {
+      final code = Invite.newCode();
+      try {
+        await _invites.doc(code).set({
+          ...invite.toMap(),
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        return code;
+      } on FirebaseException catch (e) {
+        if (e.code != 'permission-denied' || attempt == 2) rethrow;
+      }
+    }
   }
 
   /// One invite by id: what the client sees after scanning a QR code.

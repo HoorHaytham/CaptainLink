@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'coach_edit.dart';
 import 'text_case.dart';
 
 /// One exercise in the library (SPEC §5: "exercises from GIF library or
@@ -18,6 +19,8 @@ class Exercise {
     this.instructions = const [],
     this.note = '',
     this.custom = false,
+    this.photoUrl,
+    this.coachSteps,
   });
 
   final String id;
@@ -28,6 +31,33 @@ class Exercise {
   final List<String> instructions;
   final String note; // custom exercises only
   final bool custom;
+
+  /// The coach's own photo (decided Dec 13): wins over the GIF. Comes
+  /// from library/{coachId}/edits, or from a plan that copied it.
+  final String? photoUrl;
+
+  /// The coach's own default steps, one per line (copied into plans).
+  final String? coachSteps;
+
+  /// What to show: the coach's photo, else the library GIF, else nothing
+  /// (custom exercise without a photo: no image area at all).
+  String? get imageUrl => photoUrl ?? gifUrl;
+
+  /// This exercise with the coach's edit on top (photo + steps).
+  Exercise withEdit(CoachEdit? edit) => edit == null
+      ? this
+      : Exercise(
+          id: id,
+          name: name,
+          bodyParts: bodyParts,
+          equipments: equipments,
+          targetMuscles: targetMuscles,
+          instructions: instructions,
+          note: note,
+          custom: custom,
+          photoUrl: edit.photoUrl,
+          coachSteps: edit.steps,
+        );
 
   /// Every library GIF lives at the same address + its id, so plans and
   /// workouts only store the id. Custom exercises have no GIF.
