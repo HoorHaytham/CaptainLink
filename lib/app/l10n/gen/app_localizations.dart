@@ -1055,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabPackage.
   ///
   /// In en, this message translates to:
-  /// **'Package'**
+  /// **'Session pack'**
   String get tabPackage;
 
   /// No description provided for @thisWeek.
@@ -1975,6 +1975,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Workout: {day}'**
   String workoutDayCard(String day);
+
+  /// No description provided for @sessionDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session finished'**
+  String get sessionDoneTitle;
+
+  /// No description provided for @minutesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String minutesCount(int n);
+
+  /// No description provided for @logASetFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Log at least one set to finish.'**
+  String get logASetFirst;
+
+  /// No description provided for @doneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today: {day}'**
+  String doneToday(String day);
+
+  /// No description provided for @startAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Start another'**
+  String get startAnother;
+
+  /// No description provided for @startAnotherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a second session today?'**
+  String get startAnotherTitle;
+
+  /// No description provided for @startAnotherBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A session was already finished today. A new one counts as another session.'**
+  String get startAnotherBody;
 }
 
 class _AppLocalizationsDelegate

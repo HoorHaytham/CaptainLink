@@ -535,7 +535,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabAssessments => 'التقييمات';
 
   @override
-  String get tabPackage => 'الباكدج';
+  String get tabPackage => 'باقة الحصص';
 
   @override
   String get thisWeek => 'الأسبوع ده';
@@ -1061,4 +1061,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String workoutDayCard(String day) {
     return 'تمرين: $day';
   }
+
+  @override
+  String get sessionDoneTitle => 'انتهت الجلسة';
+
+  @override
+  String minutesCount(int n) {
+    return '$n دقيقة';
+  }
+
+  @override
+  String get logASetFirst => 'سجّل مجموعة واحدة على الأقل لإنهاء الجلسة.';
+
+  @override
+  String doneToday(String day) {
+    return 'تمّ اليوم: $day';
+  }
+
+  @override
+  String get startAnother => 'ابدأ جلسة أخرى';
+
+  @override
+  String get startAnotherTitle => 'أتريد بدء جلسة ثانية اليوم؟';
+
+  @override
+  String get startAnotherBody =>
+      'انتهت جلسة اليوم بالفعل. الجلسة الجديدة تُحتسب جلسة أخرى.';
 }

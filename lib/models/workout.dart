@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'text_case.dart';
+
 /// One logged session: links/{linkId}/workouts/{id}.
 /// While the session runs, sets are added one by one and the other side
 /// watches them appear live (step 7). [finishedAt] is set on "Finish".
@@ -37,7 +39,7 @@ class Workout {
         id: id,
         linkId: linkId,
         dayId: m['dayId'] as String? ?? '',
-        dayName: m['dayName'] as String? ?? '',
+        dayName: titleCase(m['dayName'] as String? ?? ''),
         loggedBy: m['loggedBy'] as String,
         date: (m['date'] as Timestamp).toDate(),
         sets: [
@@ -79,7 +81,7 @@ class SetLog {
   final bool levelUp; // reached the top of the rep range (SPEC §5)
 
   factory SetLog.fromMap(Map<String, dynamic> m) => SetLog(
-    exercise: m['exercise'] as String,
+    exercise: titleCase(m['exercise'] as String),
     weight: (m['weight'] as num?)?.toDouble(),
     reps: (m['reps'] as num?)?.toInt(),
     seconds: (m['seconds'] as num?)?.toInt(),

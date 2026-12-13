@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'text_case.dart';
+
 /// One exercise in the library (SPEC §5: "exercises from GIF library or
 /// custom"). Two sources:
 /// - the open ExerciseDB REST API (has a GIF, muscles, instructions)
@@ -46,7 +48,7 @@ class Exercise {
 
   factory Exercise.fromJson(Map<String, dynamic> j) => Exercise(
     id: j['exerciseId'] as String,
-    name: j['name'] as String? ?? '',
+    name: titleCase(j['name'] as String? ?? ''),
     bodyParts: _strings(j['bodyParts']),
     equipments: _strings(j['equipments']),
     targetMuscles: _strings(j['targetMuscles']),
@@ -66,7 +68,7 @@ class Exercise {
 
   factory Exercise.fromMap(String id, Map<String, dynamic> m) => Exercise(
     id: id,
-    name: m['name'] as String? ?? '',
+    name: titleCase(m['name'] as String? ?? ''),
     bodyParts: [if (m['bodyPart'] case final String bp) bp],
     note: m['note'] as String? ?? '',
     custom: true,

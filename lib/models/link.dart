@@ -45,6 +45,15 @@ class Link {
   final DateTime? createdAt;
 
   bool get isActive => status == LinkStatus.active;
+
+  /// The session time only counts as "next" while it is still ahead.
+  /// Once it has passed (or the session is running) the UI shows "no
+  /// session set" until the coach sends a new time. [now] is for tests.
+  DateTime? upcomingSession([DateTime? now]) {
+    final at = nextSessionAt;
+    return at != null && at.isAfter(now ?? DateTime.now()) ? at : null;
+  }
+
   bool get clientSeesPlan => type == LinkType.remote;
 
   factory Link.fromMap(String id, Map<String, dynamic> m) {

@@ -535,7 +535,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabAssessments => 'Assessments';
 
   @override
-  String get tabPackage => 'Package';
+  String get tabPackage => 'Session pack';
 
   @override
   String get thisWeek => 'This week';
@@ -1061,4 +1061,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String workoutDayCard(String day) {
     return 'Workout: $day';
   }
+
+  @override
+  String get sessionDoneTitle => 'Session finished';
+
+  @override
+  String minutesCount(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get logASetFirst => 'Log at least one set to finish.';
+
+  @override
+  String doneToday(String day) {
+    return 'Done today: $day';
+  }
+
+  @override
+  String get startAnother => 'Start another';
+
+  @override
+  String get startAnotherTitle => 'Start a second session today?';
+
+  @override
+  String get startAnotherBody =>
+      'A session was already finished today. A new one counts as another session.';
 }

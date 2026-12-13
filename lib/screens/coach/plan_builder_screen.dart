@@ -366,6 +366,19 @@ class _DayView extends StatelessWidget {
           : null,
       itemCount: list.length,
       onReorderItem: ed.moveExercise,
+      // While dragging, the card is drawn again in the Navigator's overlay,
+      // which sits ABOVE this page's ChangeNotifierProvider. Without this
+      // the floating copy can't find the PlanEditor and shows an error.
+      proxyDecorator: (child, index, animation) =>
+          ChangeNotifierProvider<PlanEditor>.value(
+            value: ed,
+            child: Material(
+              color: Colors.transparent,
+              elevation: 6,
+              borderRadius: BorderRadius.circular(20),
+              child: child,
+            ),
+          ),
       itemBuilder: (context, i) => _ExerciseCard(
         // ObjectKey: the card is tied to this exact exercise object, so
         // the list knows which card moved where.

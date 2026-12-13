@@ -1,3 +1,5 @@
+import 'text_case.dart';
+
 /// How an exercise is measured (SPEC §5):
 /// - repRange: e.g. 8–12 reps. Only these can "level up".
 /// - fixedReps: e.g. exactly 10 reps. Tracks personal bests.
@@ -42,7 +44,7 @@ class PlanDay {
 
   factory PlanDay.fromMap(Map<String, dynamic> m) => PlanDay(
     id: m['id'] as String,
-    name: m['name'] as String? ?? '',
+    name: titleCase(m['name'] as String? ?? ''),
     order: (m['order'] as num? ?? 0).toInt(),
     exercises: [
       for (final e in (m['exercises'] as List? ?? const []))
@@ -101,7 +103,7 @@ class PlanExercise {
 
   factory PlanExercise.fromMap(Map<String, dynamic> m) => PlanExercise(
     exerciseId: m['exerciseId'] as String?,
-    name: m['name'] as String,
+    name: titleCase(m['name'] as String),
     type: ExerciseType.values.byName(m['type'] as String),
     sets: (m['sets'] as num).toInt(),
     repMin: (m['repMin'] as num?)?.toInt(),

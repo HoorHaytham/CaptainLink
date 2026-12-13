@@ -49,6 +49,28 @@ class SessionCard extends StatelessWidget {
     }
   }
 
+  Future<void> _startAnother(BuildContext context, PlanDay day) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.startAnotherTitle),
+        content: Text(l10n.startAnotherBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.startSession),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && context.mounted) await _start(context, day);
+  }
+
   Future<void> _otherDay(BuildContext context, Plan plan) async {
     final l10n = AppLocalizations.of(context);
     final day = await showModalBottomSheet<PlanDay>(
@@ -133,6 +155,26 @@ class SessionCard extends StatelessWidget {
             final p = ps.data;
             final next = p == null ? null : SessionLogic.suggestedDay(p, list);
             if (p == null || next == null) return const SizedBox.shrink();
+            // Already trained today: no big Start button, so a second tap
+            // after Finish can't start an accidental extra session.
+            final now = DateTime.now();
+            final today = list
+                .where((w) => w.isFinished && DateUtils.isSameDay(w.date, now))
+                .firstOrNull;
+            if (today != null) {
+              return _card(
+                context,
+                icon: Icons.check_circle,
+                title: l10n.doneToday(today.dayName),
+                subtitle: l10n.setsCount(today.sets.length),
+                actions: [
+                  TextButton(
+                    onPressed: () => _startAnother(context, next),
+                    child: Text(l10n.startAnother),
+                  ),
+                ],
+              );
+            }
             return _card(
               context,
               icon: Icons.fitness_center,

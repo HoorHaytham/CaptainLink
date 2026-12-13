@@ -162,16 +162,30 @@ class _ClientPage extends StatelessWidget {
               icon: const Icon(Icons.settings_outlined),
             ),
           ],
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [
-              Tab(text: l10n.tabOverview),
-              Tab(text: l10n.tabPlan),
-              Tab(text: l10n.tabHistory),
-              Tab(text: l10n.tabAssessments),
-              Tab(text: l10n.tabPackage),
-            ],
+          // The tabs don't all fit on a phone, so the row scrolls. The fade
+          // at the end edge hints "there's more →" (← in Arabic).
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(kTextTabBarHeight),
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (rect) => LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: const [Colors.white, Colors.white, Colors.transparent],
+                stops: const [0, 0.85, 1],
+              ).createShader(rect, textDirection: Directionality.of(context)),
+              child: TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: [
+                  Tab(text: l10n.tabOverview),
+                  Tab(text: l10n.tabPlan),
+                  Tab(text: l10n.tabHistory),
+                  Tab(text: l10n.tabAssessments),
+                  Tab(text: l10n.tabPackage),
+                ],
+              ),
+            ),
           ),
         ),
         body: TabBarView(
@@ -243,9 +257,9 @@ class _OverviewTab extends StatelessWidget {
                 child: ListTile(
                   leading: const Icon(Icons.event),
                   title: Text(
-                    link.nextSessionAt == null
+                    link.upcomingSession() == null
                         ? l10n.noSessionSet
-                        : sessionTime(context, link.nextSessionAt!),
+                        : sessionTime(context, link.upcomingSession()!),
                   ),
                   subtitle: Text(linkTypeName(l10n, link.type)),
                 ),

@@ -47,7 +47,7 @@ void main() {
         'bodyParts': 'chest',
         'after': 'x',
       });
-      expect(p.items.single.name, 'bench press');
+      expect(p.items.single.name, 'Bench Press');
       expect(p.items.single.gifUrl, Exercise.gifFor('id_bench press'));
       expect(p.items.single.steps, ['Lie down.', 'Push.']);
       expect(p.next, 'abc');
@@ -81,7 +81,7 @@ void main() {
         prefs,
       );
       await settle();
-      expect(online.items.map((e) => e.name), ['squat']);
+      expect(online.items.map((e) => e.name), ['Squat']);
       expect(online.offline, isFalse);
 
       // 2. Next launch, no signal: the cached list still shows.
@@ -92,7 +92,7 @@ void main() {
         prefs,
       );
       await settle();
-      expect(offline.items.map((e) => e.name), ['squat']);
+      expect(offline.items.map((e) => e.name), ['Squat']);
       expect(offline.offline, isTrue);
     });
   });

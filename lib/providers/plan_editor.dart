@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../models/plan.dart';
+import '../models/text_case.dart';
 import '../services/plan_service.dart';
 
 /// The plan builder's DRAFT (L6: ChangeNotifier + Provider).
@@ -52,7 +53,7 @@ class PlanEditor extends ChangeNotifier {
   void addDay(String name) {
     _days = [
       ..._days,
-      PlanDay(id: _newId(), name: name, order: _days.length + 1),
+      PlanDay(id: _newId(), name: titleCase(name), order: _days.length + 1),
     ];
     _selected = _days.length - 1;
     _changed();
@@ -60,7 +61,8 @@ class PlanEditor extends ChangeNotifier {
 
   void renameDay(int i, String name) {
     _days = [
-      for (final (j, d) in _days.indexed) j == i ? d.copyWith(name: name) : d,
+      for (final (j, d) in _days.indexed)
+        j == i ? d.copyWith(name: titleCase(name)) : d,
     ];
     _changed();
   }

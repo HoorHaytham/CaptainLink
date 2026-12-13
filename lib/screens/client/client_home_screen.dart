@@ -203,7 +203,7 @@ class _NextSessionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final at = link.nextSessionAt;
+    final at = link.upcomingSession();
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(

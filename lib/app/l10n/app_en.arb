@@ -290,7 +290,7 @@
   "tabOverview": "Overview",
   "tabHistory": "History",
   "tabAssessments": "Assessments",
-  "tabPackage": "Package",
+  "tabPackage": "Session pack",
   "thisWeek": "This week",
   "planVersion": "Version {v}",
   "@planVersion": {
@@ -568,5 +568,26 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sessionDoneTitle": "Session finished",
+  "minutesCount": "{n} min",
+  "@minutesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "logASetFirst": "Log at least one set to finish.",
+  "doneToday": "Done today: {day}",
+  "@doneToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "startAnother": "Start another",
+  "startAnotherTitle": "Start a second session today?",
+  "startAnotherBody": "A session was already finished today. A new one counts as another session."
 }

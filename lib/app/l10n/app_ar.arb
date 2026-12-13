@@ -159,7 +159,7 @@
   "tabOverview": "نظرة عامة",
   "tabHistory": "السجل",
   "tabAssessments": "التقييمات",
-  "tabPackage": "الباكدج",
+  "tabPackage": "باقة الحصص",
   "thisWeek": "الأسبوع ده",
   "planVersion": "نسخة {v}",
   "noPlanYet": "لسه مفيش خطة",
@@ -312,5 +312,12 @@
   "noMessagesYet": "لا توجد رسائل بعد. قل مرحبًا!",
   "chatReadOnly": "هذا الارتباط متوقف مؤقتًا: المحادثة للقراءة فقط.",
   "sendFailed": "تعذّر الإرسال. تحقق من الاتصال.",
-  "workoutDayCard": "تمرين: {day}"
+  "workoutDayCard": "تمرين: {day}",
+  "sessionDoneTitle": "انتهت الجلسة",
+  "minutesCount": "{n} دقيقة",
+  "logASetFirst": "سجّل مجموعة واحدة على الأقل لإنهاء الجلسة.",
+  "doneToday": "تمّ اليوم: {day}",
+  "startAnother": "ابدأ جلسة أخرى",
+  "startAnotherTitle": "أتريد بدء جلسة ثانية اليوم؟",
+  "startAnotherBody": "انتهت جلسة اليوم بالفعل. الجلسة الجديدة تُحتسب جلسة أخرى."
 }

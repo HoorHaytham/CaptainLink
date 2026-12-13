@@ -1,5 +1,6 @@
 import 'tier.dart';
 import 'user_role.dart';
+import 'text_case.dart';
 
 /// One person in the app = one `users/{uid}` document in Firestore.
 /// Plain Dart class: Firestore gives us a Map, `fromMap` turns it into this.
@@ -31,7 +32,7 @@ class AppUser {
   factory AppUser.fromMap(String uid, Map<String, dynamic> map) {
     return AppUser(
       uid: uid,
-      name: map['name'] as String? ?? '',
+      name: titleCase(map['name'] as String? ?? ''),
       email: map['email'] as String? ?? '',
       // Saved as the text 'coach' / 'client'; byName turns it back into the enum.
       role: UserRole.values.byName(map['role'] as String),

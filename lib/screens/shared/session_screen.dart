@@ -219,13 +219,20 @@ class _SessionState extends State<_Session> {
     final service = context.read<WorkoutService>();
     final router = GoRouter.of(context);
     // The coach leaves at once; the write syncs even without signal.
+    final inGymLeft = link?.type == LinkType.inGym ? link?.packageLeft : null;
     service
-        .finish(
-          w,
-          notes: _notes.text.trim(),
-          packageLeft: link?.type == LinkType.inGym ? link?.packageLeft : null,
-        )
+        .finish(w, notes: _notes.text.trim(), packageLeft: inGymLeft)
         .catchError((Object _) {});
+    // A clear "done" moment before leaving (rehearsal: without it the
+    // coach thought Finish did nothing and pressed Start again).
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => _FinishedDialog(
+        workout: w,
+        packageLeft: inGymLeft == null ? null : inGymLeft - 1,
+        packageTotal: link?.packageTotal,
+      ),
+    );
     if (router.canPop()) router.pop();
   }
 
@@ -322,11 +329,22 @@ class _SessionState extends State<_Session> {
                   decoration: InputDecoration(labelText: l10n.notes),
                 ),
                 const SizedBox(height: 16),
+                // An empty session can't be finished (it would tick the
+                // week and use a package session for nothing).
                 FilledButton.icon(
-                  onPressed: () => _finish(w),
+                  onPressed: w.sets.isEmpty ? null : () => _finish(w),
                   icon: const Icon(Icons.flag_outlined),
                   label: Text(l10n.finishSession),
                 ),
+                if (w.sets.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      l10n.logASetFirst,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
               ] else if (w.notes.isNotEmpty)
                 Card(
                   child: ListTile(
@@ -360,6 +378,65 @@ class _SessionState extends State<_Session> {
       for (final name in names)
         _ExerciseWatch(name: name, sets: SessionLogic.setsOf(w, name)),
     ];
+  }
+}
+
+/// Shown once after Finish: what was done, then the screen closes.
+class _FinishedDialog extends StatelessWidget {
+  const _FinishedDialog({
+    required this.workout,
+    this.packageLeft,
+    this.packageTotal,
+  });
+
+  final Workout workout;
+  final int? packageLeft;
+  final int? packageTotal;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    final w = workout;
+    final minutes = DateTime.now().difference(w.date).inMinutes;
+    final levelUps = w.sets.where((s) => s.levelUp).length;
+    return AlertDialog(
+      icon: CircleAvatar(
+        radius: 28,
+        backgroundColor: c.progress,
+        child: Icon(Icons.check, size: 32, color: c.onProgress),
+      ),
+      title: Text(l10n.sessionDoneTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(w.dayName, style: text.titleMedium),
+          const SizedBox(height: 4),
+          Text(
+            [
+              l10n.setsCount(w.sets.length),
+              l10n.minutesCount(minutes < 1 ? 1 : minutes),
+              if (levelUps > 0) l10n.levelUpCount(levelUps),
+            ].join(' · '),
+            textAlign: TextAlign.center,
+          ),
+          if (packageLeft != null && packageTotal != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              l10n.packageLeft(packageLeft!, packageTotal!),
+              style: text.bodyMedium?.copyWith(color: c.muted),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.ok),
+        ),
+      ],
+    );
   }
 }
 
@@ -554,9 +631,14 @@ class _ExerciseLog extends StatelessWidget {
           width: 52,
           child: done
               ? IconButton.filled(
+                  // Only the last tick is tappable, so earlier ones are
+                  // "disabled", which Material greys out. Same lime for
+                  // both: every done set looks done.
                   style: IconButton.styleFrom(
                     backgroundColor: c.progress,
                     foregroundColor: c.onProgress,
+                    disabledBackgroundColor: c.progress,
+                    disabledForegroundColor: c.onProgress,
                   ),
                   // Only the last done row can be undone.
                   onPressed: i == logged.length - 1 ? onUntick : null,

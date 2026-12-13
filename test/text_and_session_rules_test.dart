@@ -1,0 +1,46 @@
+import 'package:captain_link/models/link.dart';
+import 'package:captain_link/models/text_case.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('titleCase', () {
+    test('capitalises each word', () {
+      expect(titleCase('upward facing dog'), 'Upward Facing Dog');
+      expect(titleCase('sara'), 'Sara');
+    });
+    test('keeps the rest of each word and trims', () {
+      expect(titleCase('  McGill curl-up '), 'McGill Curl-Up');
+      expect(titleCase('push (heavy)'), 'Push (Heavy)');
+    });
+    test('leaves Arabic and numbers alone', () {
+      expect(titleCase('يوم الصدر'), 'يوم الصدر');
+      expect(titleCase('3/4 sit-up'), '3/4 Sit-Up');
+    });
+  });
+
+  group('upcomingSession', () {
+    final now = DateTime(2026, 12, 13, 15);
+    Link link(DateTime? at) => Link(
+      id: 'c_k',
+      inviteId: 'i',
+      coachId: 'c',
+      clientId: 'k',
+      type: LinkType.inGym,
+      status: LinkStatus.active,
+      weeklyTarget: 3,
+      weekStart: DateTime.saturday,
+      nextSessionAt: at,
+    );
+
+    test('a future time is the next session', () {
+      final at = DateTime(2026, 12, 14, 18);
+      expect(link(at).upcomingSession(now), at);
+    });
+    test('a past time is not "next" any more', () {
+      expect(link(DateTime(2026, 12, 10, 18)).upcomingSession(now), isNull);
+    });
+    test('no time set', () {
+      expect(link(null).upcomingSession(now), isNull);
+    });
+  });
+}

@@ -347,10 +347,13 @@ class _ClientRowState extends State<_ClientRow> {
                           const SizedBox(height: 2),
                           if (link.type == LinkType.inGym)
                             Text(
-                              link.nextSessionAt == null
+                              link.upcomingSession() == null
                                   ? l10n.noSessionSet
                                   : l10n.nextSession(
-                                      sessionTime(context, link.nextSessionAt!),
+                                      sessionTime(
+                                        context,
+                                        link.upcomingSession()!,
+                                      ),
                                     ),
                             )
                           else

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'link.dart';
+import 'text_case.dart';
 
 enum InviteStatus { open, accepted, cancelled }
 
@@ -45,7 +46,7 @@ class Invite {
   factory Invite.fromMap(String id, Map<String, dynamic> m) => Invite(
     id: id,
     coachId: m['coachId'] as String,
-    coachName: m['coachName'] as String? ?? '',
+    coachName: titleCase(m['coachName'] as String? ?? ''),
     type: LinkType.values.byName(m['type'] as String),
     weeklyTarget: (m['weeklyTarget'] as num).toInt(),
     weekStart: (m['weekStart'] as num).toInt(),
