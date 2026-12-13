@@ -142,18 +142,23 @@ class _DayList extends StatelessWidget {
           custom: id == null,
         );
         final details = [
-          '${e.sets} × ${e.target}',
-          if (e.weight != null) '${formatKg(e.weight!)} ${l10n.weightKg}',
-          '${l10n.rest} ${e.restSec} s',
+          setsTimesTarget(context, e),
+          if (e.weight != null) kgText(context, e.weight!),
+          '${l10n.rest} ${e.restSec} ${unitText(context, 's')}',
         ].join(' · ');
         return Card(
           margin: const EdgeInsets.only(bottom: 10),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             // Tap = big GIF + steps (same sheet as the library).
-            onTap: id == null
+            onTap: id == null && e.coachSteps.isEmpty
                 ? null
-                : () => showExerciseDetails(context, exercise),
+                : () => showExerciseDetails(
+                    context,
+                    exercise,
+                    plan: e,
+                    forClient: true,
+                  ),
             child: Row(
               children: [
                 SizedBox(

@@ -6,7 +6,6 @@
   "packageNew": "New package",
   "packageSessions": "Sessions in the package",
   "packageUsedUp": "All sessions used. Start a new package?",
-  "confirm": "Confirm",
   "assessmentNew": "New assessment",
   "assessmentEdit": "Edit assessment",
   "assessmentNone": "No assessments yet",
@@ -115,7 +114,6 @@
   "tabProfile": "Profile",
   "tabHome": "Home",
   "tabPlan": "Plan",
-  "tabSessions": "Sessions",
   "tabProgress": "Progress",
   "logIn": "Log in",
   "signUp": "Sign up",
@@ -240,17 +238,6 @@
   "noClientsInFilter": "No clients here.",
   "filterAll": "All",
   "filterBehind": "Behind",
-  "weekProgress": "{done}/{target} this week",
-  "@weekProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "target": {
-        "type": "int"
-      }
-    }
-  },
   "noSessionSet": "No session set",
   "nextSession": "Next: {when}",
   "@nextSession": {
@@ -282,14 +269,6 @@
   "tabAssessments": "Assessments",
   "tabPackage": "Session pack",
   "thisWeek": "This week",
-  "planVersion": "Version {v}",
-  "@planVersion": {
-    "placeholders": {
-      "v": {
-        "type": "int"
-      }
-    }
-  },
   "noPlanYet": "No plan yet",
   "edited": "Edited",
   "setsCount": "{n, plural, =1{1 set} other{{n} sets}}",
@@ -373,7 +352,6 @@
   "customTag": "Custom",
   "nameTooLong": "Max 60 characters",
   "fieldRequired": "Required",
-  "editPlan": "Edit plan",
   "buildPlan": "Build a plan",
   "newPlan": "New plan",
   "addDay": "Add day",
@@ -429,14 +407,6 @@
   "notYoutube": "That isn't a YouTube link",
   "remove": "Remove",
   "noWeight": "No weight",
-  "planSaved": "Saved as version {v}. Changes apply from the next session.",
-  "@planSaved": {
-    "placeholders": {
-      "v": {
-        "type": "int"
-      }
-    }
-  },
   "saveFailed": "Couldn't save. Check your connection and try again.",
   "unsavedTitle": "Leave without saving?",
   "unsavedBody": "Your changes to this plan will be lost.",
@@ -444,7 +414,6 @@
   "keepEditing": "Keep editing",
   "startSession": "Start session",
   "resumeSession": "Resume session",
-  "startWorkout": "Start workout",
   "otherDay": "Other day",
   "pickDay": "Pick a day",
   "nextUpDay": "Next: {day}",
@@ -455,7 +424,6 @@
       }
     }
   },
-  "liveNow": "LIVE",
   "liveSession": "Live now: {day}",
   "@liveSession": {
     "placeholders": {
@@ -470,7 +438,6 @@
   "finishBody": "Today ticks on the week calendar for both of you.",
   "finished": "Finished",
   "colSet": "Set",
-  "colLast": "Last time",
   "colKg": "kg",
   "colReps": "Reps",
   "colTime": "Time",
@@ -526,7 +493,6 @@
   "sentToCoach": "Sent to coach",
   "deletePhoto": "Delete photo",
   "deletePhotoBody": "This photo is deleted for good, also from your coach's view.",
-  "noPhotosShared": "No progress photos shared yet.",
   "addProgressPhoto": "Add photo",
   "typeMessage": "Message",
   "send": "Send",
@@ -722,5 +688,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "stepsEnglish": "English",
+  "stepsHidden": "Hidden from the client",
+  "stepsShow": "Show \"How to do it\" to the client",
+  "stepsYours": "Your steps, one per line (optional)",
+  "stepsHint": "Empty = the library's English steps"
 }

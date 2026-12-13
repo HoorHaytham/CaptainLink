@@ -413,7 +413,7 @@ class _ExerciseChipTile extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                   Text(
-                    '${exercise.sets} × ${exercise.target}',
+                    setsTimesTarget(context, exercise),
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: c.muted),
                   ),

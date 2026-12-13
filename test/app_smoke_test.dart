@@ -26,6 +26,6 @@ void main() {
     await tester.pumpWidget(app(const Locale('ar')));
     final ctx = tester.element(find.text('Test'));
     expect(Directionality.of(ctx), TextDirection.rtl);
-    expect(find.text('جاية في الخطوة 1'), findsOneWidget);
+    expect(find.text('قريبًا في الخطوة 1'), findsOneWidget);
   });
 }

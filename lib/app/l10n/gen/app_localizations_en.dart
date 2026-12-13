@@ -32,9 +32,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packageUsedUp => 'All sessions used. Start a new package?';
 
   @override
-  String get confirm => 'Confirm';
-
-  @override
   String get assessmentNew => 'New assessment';
 
   @override
@@ -259,9 +256,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPlan => 'Plan';
 
   @override
-  String get tabSessions => 'Sessions';
-
-  @override
   String get tabProgress => 'Progress';
 
   @override
@@ -482,11 +476,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterBehind => 'Behind';
 
   @override
-  String weekProgress(int done, int target) {
-    return '$done/$target this week';
-  }
-
-  @override
   String get noSessionSet => 'No session set';
 
   @override
@@ -528,11 +517,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thisWeek => 'This week';
-
-  @override
-  String planVersion(int v) {
-    return 'Version $v';
-  }
 
   @override
   String get noPlanYet => 'No plan yet';
@@ -670,9 +654,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldRequired => 'Required';
 
   @override
-  String get editPlan => 'Edit plan';
-
-  @override
   String get buildPlan => 'Build a plan';
 
   @override
@@ -791,11 +772,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noWeight => 'No weight';
 
   @override
-  String planSaved(int v) {
-    return 'Saved as version $v. Changes apply from the next session.';
-  }
-
-  @override
   String get saveFailed =>
       'Couldn\'t save. Check your connection and try again.';
 
@@ -818,9 +794,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumeSession => 'Resume session';
 
   @override
-  String get startWorkout => 'Start workout';
-
-  @override
   String get otherDay => 'Other day';
 
   @override
@@ -830,9 +803,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String nextUpDay(String day) {
     return 'Next: $day';
   }
-
-  @override
-  String get liveNow => 'LIVE';
 
   @override
   String liveSession(String day) {
@@ -856,9 +826,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get colSet => 'Set';
-
-  @override
-  String get colLast => 'Last time';
 
   @override
   String get colKg => 'kg';
@@ -989,9 +956,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deletePhotoBody =>
       'This photo is deleted for good, also from your coach\'s view.';
-
-  @override
-  String get noPhotosShared => 'No progress photos shared yet.';
 
   @override
   String get addProgressPhoto => 'Add photo';
@@ -1222,4 +1186,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiCovers(String week, String when) {
     return 'Week of $week · written $when';
   }
+
+  @override
+  String get stepsEnglish => 'English';
+
+  @override
+  String get stepsHidden => 'Hidden from the client';
+
+  @override
+  String get stepsShow => 'Show \"How to do it\" to the client';
+
+  @override
+  String get stepsYours => 'Your steps, one per line (optional)';
+
+  @override
+  String get stepsHint => 'Empty = the library\'s English steps';
 }

@@ -228,7 +228,7 @@ class _AssessmentEditorScreenState extends State<AssessmentEditorScreen> {
                       ],
                       decoration: InputDecoration(
                         labelText: metricName(l10n, m),
-                        suffixText: m.unit,
+                        suffixText: unitText(context, m.unit),
                       ),
                     ),
                   ),

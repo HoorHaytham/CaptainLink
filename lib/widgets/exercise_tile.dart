@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
 import '../models/exercise.dart';
+import 'exercise_terms.dart';
 
 /// The exercise's GIF on a white box (the GIFs have white backgrounds,
 /// so the box stays white in dark mode too). Custom exercises have no
@@ -73,7 +74,7 @@ class ExerciseTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final sub = [
       if (exercise.custom) AppLocalizations.of(context).customTag,
-      ...exercise.bodyParts,
+      for (final b in exercise.bodyParts) exerciseTerm(context, b),
     ].join(' · ');
     return Card(
       clipBehavior: Clip.antiAlias,

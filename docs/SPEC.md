@@ -39,7 +39,7 @@ A paused link is read-only for both sides.
 **Coach**
 - Client list: today's sessions, weekly progress ring per client, filters (all / in-gym / remote / behind), one-tap Nudge for clients with no workout in 7 days. Rows show: in-gym → next session time; remote → last workout. (NOT the next workout name.)
 - Client page: name with an In-gym/Remote pill (**decided Dec 13**, replaces the settings card; tap "This week" or ⚙ to change target and week start), next session card (suggested day = next in sequence, "Other day" to pick another, Change time), this week's calendar, package left, level ups, recent sessions, tabs Overview / Plan / History / Assessments / Package, Pro AI summary card, chat + settings icons.
-- Plan builder: days named freely by the coach (Arabic or English) + automatic number; long-press day tabs → x to delete, + to add; day name shown big with an edit button (no "Arabic or English" label); exercises from GIF library or custom; type = **rep range | fixed reps | time**; sets, reps, rest, optional weight shown as large tappable values; superset link; coach video / YouTube / note. Changes apply from the next session; plan has a version number (kept internally; **decided Dec 13:** the coach sees "Updated today", and sessions per week follow the number of days).
+- Plan builder: days named freely by the coach (Arabic or English) + automatic number; long-press day tabs → x to delete, + to add; day name shown big with an edit button (no "Arabic or English" label); exercises from GIF library or custom; type = **rep range | fixed reps | time**; sets, reps, rest, optional weight shown as large tappable values; superset link; coach video / YouTube / note; a collapsed "How to do it" per exercise: the coach can write their own steps (any language) and show or hide them for the client, else the library's English steps show (**decided Dec 13**). Changes apply from the next session; plan has a version number (kept internally; **decided Dec 13:** the coach sees "Updated today", and sessions per week follow the number of days).
 - Coached session: table Set | Last time | kg | Reps | ✓, rest timer (+15 s, Skip), notes, up-next list, Finish session.
 - Assessments: several per client, from a template OR an uploaded file; results compared with the previous one; add custom results; photos.
 - Session packages (in-gym): sessions left; the client sees "X of Y sessions left" (**decided Dec 13:** no client confirm step).
@@ -52,7 +52,7 @@ A paused link is read-only for both sides.
 - Week tracking: a day ticks automatically when its session is logged (coach never ticks by hand); missed days show; resets on the week start day.
 - **Level up:** when ANY set reaches the top of its rep range → suggest a heavier weight next time. Only for rep-range exercises. Fixed-rep and timed exercises track personal bests instead.
 - Push notifications that open the related screen.
-- Light/dark, Arabic RTL/English. Exercise library names stay English.
+- Light/dark, Arabic RTL/English, Arabic in Fusha. Exercise names and machine names stay English; body parts, muscles and simple equipment show in Arabic (**decided Dec 13**).
 **Removed on purpose:** client "request today's workout" (abuse risk). No in-app calls.
 
 ## 6. Main two-account workflow (must be demoed, persisted, real time)
@@ -82,7 +82,7 @@ Later (not this version): AI plan draft from a prompt.
 - `users/{uid}`: name, role, photoUrl, lang, tier, activeClientCount (coach), fcmTokens
 - `invites/{id}`: coachId, coachName, type, weeklyTarget, weekStart, email?, status (open|accepted), createdAt — the QR contains the id
 - `links/{coachId_clientId}` (id = coach uid + "_" + client uid, so one link per pair and rules can check membership): inviteId, coachId, clientId, status, type, weeklyTarget, weekStart, nextSession {at, confirmed}, package {total, left, confirmed}, accessUntil?
-- `plans/{linkId}`: version, days[{id, name, order, exercises[{exerciseId|custom, name, type, sets, repMin, repMax, reps, seconds, weight?, restSec, supersetWithNext, videoUrl?, youtube?, note?}]}]
+- `plans/{linkId}`: version, days[{id, name, order, exercises[{exerciseId|custom, name, type, sets, repMin, repMax, reps, seconds, weight?, restSec, supersetWithNext, videoUrl?, youtube?, note?, steps?, showSteps}]}]
 - `library/{coachId}/exercises/{id}`: custom exercises
 - `links/{linkId}/workouts/{id}` (nested under the link so rules check membership from the path): dayId, dayName, date, loggedBy, sets[{exercise, weight, reps|seconds, levelUp}], notes, edited, createdAt
 - `links/{linkId}/assessments/{id}` (nested like workouts, decided Dec 11): date, source (template|file), results{metric: value}, custom[{name, value, unit}], photoPaths, filePath, fileName, note. Template = weight, body fat %, muscle mass, waist, hips, chest, arm, thigh; files = PDF or image (Supabase bucket `assessments`)

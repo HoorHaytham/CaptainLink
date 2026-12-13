@@ -88,6 +88,8 @@ class PlanExercise {
     this.videoUrl,
     this.youtube,
     this.note,
+    this.steps,
+    this.showSteps = true,
   });
 
   final String? exerciseId; // from the library; null = custom exercise
@@ -105,6 +107,20 @@ class PlanExercise {
   final String? youtube;
   final String? note;
 
+  /// "How to do it" (rehearsal #34): the coach's own steps for THIS
+  /// client's plan, one per line, in any language. null = use the
+  /// library's (English) steps. The library itself never changes.
+  final String? steps;
+
+  /// The coach's switch: show "How to do it" to the client or not.
+  final bool showSteps;
+
+  /// The coach's steps as a list (empty lines dropped).
+  List<String> get coachSteps => [
+    for (final l in (steps ?? '').split('\n'))
+      if (l.trim().isNotEmpty) l.trim(),
+  ];
+
   factory PlanExercise.fromMap(Map<String, dynamic> m) => PlanExercise(
     exerciseId: m['exerciseId'] as String?,
     name: titleCase(m['name'] as String),
@@ -120,6 +136,8 @@ class PlanExercise {
     videoUrl: m['videoUrl'] as String?,
     youtube: m['youtube'] as String?,
     note: m['note'] as String?,
+    steps: m['steps'] as String?,
+    showSteps: m['showSteps'] as bool? ?? true,
   );
 
   /// A new exercise from the library, with the usual defaults
@@ -153,6 +171,8 @@ class PlanExercise {
     bool? supersetWithNext,
     String? Function()? youtube,
     String? Function()? note,
+    String? Function()? steps,
+    bool? showSteps,
   }) => PlanExercise(
     exerciseId: exerciseId,
     name: name,
@@ -168,6 +188,8 @@ class PlanExercise {
     videoUrl: videoUrl,
     youtube: youtube != null ? youtube() : this.youtube,
     note: note != null ? note() : this.note,
+    steps: steps != null ? steps() : this.steps,
+    showSteps: showSteps ?? this.showSteps,
   );
 
   /// Switch the type and fill in a sensible target for it, so a timed
@@ -209,5 +231,7 @@ class PlanExercise {
     'videoUrl': ?videoUrl,
     'youtube': ?youtube,
     'note': ?note,
+    'steps': ?steps,
+    if (!showSteps) 'showSteps': false, // true is the default: not saved
   };
 }

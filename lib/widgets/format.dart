@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../app/l10n/gen/app_localizations.dart';
 import '../models/assessment.dart';
 import '../models/link.dart';
+import '../models/plan.dart';
 import '../models/tier.dart';
 import '../models/workout.dart';
 
@@ -58,12 +59,46 @@ String tierName(Tier t) => switch (t) {
 String formatKg(double kg) =>
     kg == kg.roundToDouble() ? kg.toStringAsFixed(0) : '$kg';
 
-/// "40 kg × 12", "× 12" (no weight) or "45 s" (timed).
-String setSummary(SetLog s) {
-  if (s.seconds != null) return '${s.seconds} s';
-  final reps = '× ${s.reps ?? 0}';
-  return s.weight == null ? reps : '${formatKg(s.weight!)} kg $reps';
+/// A unit in the app's language: kg → كجم, s → ث, cm → سم (#33: no
+/// English left in Arabic). With an Arabic unit the text reads right
+/// to left on its own ("80 كجم × 8"), so it needs no ltr().
+String unitText(BuildContext context, String u) {
+  if (Localizations.localeOf(context).languageCode != 'ar') return u;
+  return switch (u) {
+    'kg' => 'كجم',
+    's' => 'ث',
+    'cm' => 'سم',
+    _ => u,
+  };
 }
+
+/// A plan exercise's target in the app's language: "8–12" (kept in
+/// order inside Arabic by ltr()), "10", or "45 s" / "45 ث".
+String targetText(BuildContext context, PlanExercise e) => switch (e.type) {
+  ExerciseType.repRange => ltr('${e.repMin ?? 8}–${e.repMax ?? 12}'),
+  ExerciseType.fixedReps => '${e.reps ?? 10}',
+  ExerciseType.time => '${e.seconds ?? 45} ${unitText(context, 's')}',
+};
+
+/// "3 × 8–12".
+String setsTimesTarget(BuildContext context, PlanExercise e) =>
+    '${e.sets} × ${targetText(context, e)}';
+
+/// "80 kg" / "80 كجم".
+String kgText(BuildContext context, num kg) =>
+    '${formatKg(kg.toDouble())} ${unitText(context, 'kg')}';
+
+/// "40 kg × 12", "× 12" (no weight) or "45 s" (timed).
+String setText(BuildContext context, {num? weight, int? reps, int? seconds}) =>
+    [
+      if (weight != null) kgText(context, weight),
+      if (reps != null) '× $reps',
+      if (seconds != null) '$seconds ${unitText(context, 's')}',
+    ].join(' ');
+
+String setSummary(BuildContext context, SetLog s) => s.seconds != null
+    ? setText(context, seconds: s.seconds)
+    : setText(context, weight: s.weight, reps: s.reps ?? 0);
 
 /// Translated name of a template measurement.
 String metricName(AppLocalizations l10n, Metric m) => switch (m) {

@@ -1,17 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../app/l10n/gen/app_localizations.dart';
+import '../app/theme.dart';
 import '../models/exercise.dart';
+import '../models/plan.dart';
+import '../providers/library_provider.dart';
 import 'exercise_tile.dart';
+import 'exercise_terms.dart';
 
 /// Bottom sheet with the big GIF, muscles, equipment and the steps.
 /// [onDelete] is given only for the coach's own custom exercises.
 /// [onPick] (plan builder) adds an "Add to day" button.
+/// [plan] = opened from a plan: its "How to do it" uses the coach's own
+/// steps when there are some, and [forClient] respects the coach's
+/// show/hide switch (#34).
 Future<void> showExerciseDetails(
   BuildContext context,
   Exercise e, {
   Future<void> Function()? onDelete,
   void Function(Exercise)? onPick,
+  PlanExercise? plan,
+  bool forClient = false,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -23,17 +33,49 @@ Future<void> showExerciseDetails(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
       ),
-      child: _Details(e, onDelete: onDelete, onPick: onPick),
+      child: _needsFetch(e)
+          // A plan only keeps the id + name: fetch the rest once.
+          ? FutureBuilder<Exercise>(
+              future: ctx.read<LibraryProvider>().details(e.id),
+              builder: (_, snap) => _Details(
+                snap.data ?? e,
+                onDelete: onDelete,
+                onPick: onPick,
+                plan: plan,
+                forClient: forClient,
+                loading: snap.connectionState == ConnectionState.waiting,
+              ),
+            )
+          : _Details(
+              e,
+              onDelete: onDelete,
+              onPick: onPick,
+              plan: plan,
+              forClient: forClient,
+            ),
     ),
   );
 }
 
+bool _needsFetch(Exercise e) =>
+    !e.custom && e.id.isNotEmpty && e.instructions.isEmpty;
+
 class _Details extends StatelessWidget {
-  const _Details(this.e, {this.onDelete, this.onPick});
+  const _Details(
+    this.e, {
+    this.onDelete,
+    this.onPick,
+    this.plan,
+    this.forClient = false,
+    this.loading = false,
+  });
 
   final Exercise e;
   final Future<void> Function()? onDelete;
   final void Function(Exercise)? onPick;
+  final PlanExercise? plan;
+  final bool forClient;
+  final bool loading;
 
   Future<void> _confirmDelete(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -77,7 +119,10 @@ class _Details extends StatelessWidget {
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
-                  children: [for (final v in values) Chip(label: Text(v))],
+                  children: [
+                    for (final v in values)
+                      Chip(label: Text(exerciseTerm(context, v))),
+                  ],
                 ),
               ],
             ),
@@ -111,25 +156,13 @@ class _Details extends StatelessWidget {
           const SizedBox(height: 16),
           Text(e.note, style: text.bodyLarge),
         ],
-        if (e.steps.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          Text(l10n.howToDoIt, style: text.titleMedium),
-          const SizedBox(height: 8),
-          for (final (i, s) in e.steps.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 28,
-                    child: Text('${i + 1}.', style: text.titleSmall),
-                  ),
-                  Expanded(child: Text(s, style: text.bodyMedium)),
-                ],
-              ),
-            ),
-        ],
+        if (loading)
+          const Padding(
+            padding: EdgeInsets.only(top: 20),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else
+          _HowToDoIt(exercise: e, plan: plan, forClient: forClient),
         if (onDelete != null) ...[
           const SizedBox(height: 16),
           Align(
@@ -142,6 +175,77 @@ class _Details extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// "How to do it" as a collapsed section (rehearsal #34). From a plan,
+/// the coach's own steps win over the library's; without them the
+/// library steps show, marked "English" when the app is in Arabic.
+/// A client never sees it when the coach switched it off.
+class _HowToDoIt extends StatelessWidget {
+  const _HowToDoIt({required this.exercise, this.plan, this.forClient = false});
+
+  final Exercise exercise;
+  final PlanExercise? plan;
+  final bool forClient;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    final p = plan;
+    final hidden = p != null && !p.showSteps;
+    if (hidden && forClient) return const SizedBox.shrink();
+    final coach = p?.coachSteps ?? const <String>[];
+    final steps = coach.isNotEmpty ? coach : exercise.steps;
+    if (steps.isEmpty) return const SizedBox.shrink();
+    final english =
+        coach.isEmpty && Localizations.localeOf(context).languageCode == 'ar';
+    final tags = [
+      if (english) l10n.stepsEnglish,
+      if (hidden) l10n.stepsHidden,
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
+          title: Text(l10n.howToDoIt, style: text.titleMedium),
+          subtitle: tags.isEmpty
+              ? null
+              : Text(tags, style: text.labelSmall?.copyWith(color: c.muted)),
+          childrenPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+          children: [
+            for (final (i, s) in steps.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 28,
+                      child: Text('${i + 1}.', style: text.titleSmall),
+                    ),
+                    Expanded(
+                      // Library steps are English even in an Arabic app:
+                      // keep them left to right so they read normally.
+                      child: Text(
+                        s,
+                        style: text.bodyMedium,
+                        textDirection: coach.isEmpty ? TextDirection.ltr : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

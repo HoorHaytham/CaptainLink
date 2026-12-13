@@ -111,7 +111,7 @@ class _WorkoutProgressState extends State<_WorkoutProgress> {
                       leading: const Icon(Icons.emoji_events_outlined),
                       title: Text(name),
                       trailing: Text(
-                        setSummary(set),
+                        setSummary(context, set),
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                     ),
@@ -179,7 +179,7 @@ class _LevelUpCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    '${e.set.exercise} · ${setSummary(e.set)} · '
+                    '${e.set.exercise} · ${setSummary(context, e.set)} · '
                     '${shortDate(context, e.date)}',
                     style: TextStyle(color: onCard),
                   ),

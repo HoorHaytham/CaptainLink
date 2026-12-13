@@ -389,10 +389,8 @@ class _PlanTabState extends State<_PlanTab> {
   }
 
   String _describe(PlanExercise e) {
-    final base = ltr('${e.sets} × ${e.target}');
-    return e.weight == null
-        ? base
-        : '$base · ${ltr('${formatNum(e.weight!)} kg')}';
+    final base = setsTimesTarget(context, e);
+    return e.weight == null ? base : '$base · ${kgText(context, e.weight!)}';
   }
 
   String _updated(AppLocalizations l10n, DateTime? at) {

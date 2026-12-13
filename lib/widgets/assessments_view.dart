@@ -144,7 +144,8 @@ class _AssessmentCard extends StatelessWidget {
                     for (final m in key)
                       _KeyNumber(
                         label: metricName(l10n, m),
-                        value: '${formatValue(a.value(m)!)} ${m.unit}',
+                        value:
+                            '${formatValue(a.value(m)!)} ${unitText(context, m.unit)}',
                         change: changeSince(all, a, m),
                       ),
                   ],
@@ -184,7 +185,7 @@ class _KeyNumber extends StatelessWidget {
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: ltr(value), style: text.titleSmall),
+              TextSpan(text: value, style: text.titleSmall),
               if (ch != null && ch != 0)
                 TextSpan(
                   text: '  ${ch > 0 ? '↑' : '↓'}${formatValue(ch.abs())}',
@@ -255,9 +256,10 @@ class AssessmentDetailsScreen extends StatelessWidget {
                 for (final m in metrics)
                   _MetricTile(
                     label: metricName(l10n, m),
-                    value: '${formatValue(a.value(m)!)} ${m.unit}',
+                    value:
+                        '${formatValue(a.value(m)!)} ${unitText(context, m.unit)}',
                     change: changeSince(all, a, m),
-                    unit: m.unit,
+                    unit: unitText(context, m.unit),
                   ),
               ],
             ),
@@ -346,7 +348,7 @@ class _MetricTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: text.labelMedium?.copyWith(color: c.muted)),
-          Text(ltr(value), style: text.titleMedium),
+          Text(value, style: text.titleMedium),
           if (ch != null && ch != 0)
             Text(
               '${ch > 0 ? '↑ +' : '↓ −'}${formatValue(ch.abs())} $unit '

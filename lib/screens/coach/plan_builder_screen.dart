@@ -11,6 +11,7 @@ import '../../widgets/adaptive_shell.dart';
 import '../../widgets/exercise_tile.dart';
 import '../../widgets/num_cell.dart';
 import '../../widgets/number_sheet.dart';
+import '../../widgets/format.dart';
 import '../../widgets/text_prompt.dart';
 import '../../widgets/value_box.dart';
 import '../auth/auth_helpers.dart';
@@ -578,7 +579,7 @@ class _ExerciseCard extends StatelessWidget {
                 ),
                 ValueBox(
                   label: e.type == ExerciseType.time ? l10n.time : l10n.reps,
-                  value: e.target,
+                  value: targetText(context, e),
                   onTap: () => _editTarget(context),
                 ),
                 ValueBox(
@@ -591,7 +592,7 @@ class _ExerciseCard extends StatelessWidget {
                       e.restSec,
                       max: 600,
                       step: 15,
-                      unit: ' s',
+                      unit: ' ${unitText(context, 's')}',
                     ),
                     (v) => e.copyWith(restSec: v.toInt()),
                   ),
@@ -806,11 +807,14 @@ class _DetailsEditorState extends State<_DetailsEditor> {
   final _form = GlobalKey<FormState>();
   late final _youtube = TextEditingController(text: widget.e.youtube ?? '');
   late final _note = TextEditingController(text: widget.e.note ?? '');
+  late final _steps = TextEditingController(text: widget.e.steps ?? '');
+  late bool _showSteps = widget.e.showSteps;
 
   @override
   void dispose() {
     _youtube.dispose();
     _note.dispose();
+    _steps.dispose();
     super.dispose();
   }
 
@@ -818,11 +822,14 @@ class _DetailsEditorState extends State<_DetailsEditor> {
     if (!_form.currentState!.validate()) return;
     final yt = _youtube.text.trim();
     final note = _note.text.trim();
+    final steps = _steps.text.trim();
     Navigator.pop(
       context,
       widget.e.copyWith(
         youtube: () => yt.isEmpty ? null : yt,
         note: () => note.isEmpty ? null : note,
+        steps: () => steps.isEmpty ? null : steps,
+        showSteps: _showSteps,
       ),
     );
   }
@@ -862,6 +869,26 @@ class _DetailsEditorState extends State<_DetailsEditor> {
                 maxLines: 3,
                 maxLength: 500,
                 decoration: InputDecoration(labelText: l10n.noteOptional),
+              ),
+              // "How to do it" for this client (#34): the coach's own
+              // steps (any language) and whether the client sees them.
+              Text(l10n.howToDoIt, style: text.titleMedium),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.stepsShow),
+                value: _showSteps,
+                onChanged: (v) => setState(() => _showSteps = v),
+              ),
+              TextFormField(
+                controller: _steps,
+                minLines: 3,
+                maxLines: 8,
+                maxLength: 1500,
+                decoration: InputDecoration(
+                  labelText: l10n.stepsYours,
+                  helperText: l10n.stepsHint,
+                  alignLabelWithHint: true,
+                ),
               ),
               const SizedBox(height: 8),
               FilledButton(onPressed: _save, child: Text(l10n.save)),

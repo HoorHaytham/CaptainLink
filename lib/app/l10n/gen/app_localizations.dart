@@ -140,12 +140,6 @@ abstract class AppLocalizations {
   /// **'All sessions used. Start a new package?'**
   String get packageUsedUp;
 
-  /// No description provided for @confirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
-  String get confirm;
-
   /// No description provided for @assessmentNew.
   ///
   /// In en, this message translates to:
@@ -559,12 +553,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plan'**
   String get tabPlan;
-
-  /// No description provided for @tabSessions.
-  ///
-  /// In en, this message translates to:
-  /// **'Sessions'**
-  String get tabSessions;
 
   /// No description provided for @tabProgress.
   ///
@@ -980,12 +968,6 @@ abstract class AppLocalizations {
   /// **'Behind'**
   String get filterBehind;
 
-  /// No description provided for @weekProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{done}/{target} this week'**
-  String weekProgress(int done, int target);
-
   /// No description provided for @noSessionSet.
   ///
   /// In en, this message translates to:
@@ -1045,12 +1027,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This week'**
   String get thisWeek;
-
-  /// No description provided for @planVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {v}'**
-  String planVersion(int v);
 
   /// No description provided for @noPlanYet.
   ///
@@ -1280,12 +1256,6 @@ abstract class AppLocalizations {
   /// **'Required'**
   String get fieldRequired;
 
-  /// No description provided for @editPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit plan'**
-  String get editPlan;
-
   /// No description provided for @buildPlan.
   ///
   /// In en, this message translates to:
@@ -1490,12 +1460,6 @@ abstract class AppLocalizations {
   /// **'No weight'**
   String get noWeight;
 
-  /// No description provided for @planSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved as version {v}. Changes apply from the next session.'**
-  String planSaved(int v);
-
   /// No description provided for @saveFailed.
   ///
   /// In en, this message translates to:
@@ -1538,12 +1502,6 @@ abstract class AppLocalizations {
   /// **'Resume session'**
   String get resumeSession;
 
-  /// No description provided for @startWorkout.
-  ///
-  /// In en, this message translates to:
-  /// **'Start workout'**
-  String get startWorkout;
-
   /// No description provided for @otherDay.
   ///
   /// In en, this message translates to:
@@ -1561,12 +1519,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next: {day}'**
   String nextUpDay(String day);
-
-  /// No description provided for @liveNow.
-  ///
-  /// In en, this message translates to:
-  /// **'LIVE'**
-  String get liveNow;
 
   /// No description provided for @liveSession.
   ///
@@ -1609,12 +1561,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set'**
   String get colSet;
-
-  /// No description provided for @colLast.
-  ///
-  /// In en, this message translates to:
-  /// **'Last time'**
-  String get colLast;
 
   /// No description provided for @colKg.
   ///
@@ -1843,12 +1789,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This photo is deleted for good, also from your coach\'s view.'**
   String get deletePhotoBody;
-
-  /// No description provided for @noPhotosShared.
-  ///
-  /// In en, this message translates to:
-  /// **'No progress photos shared yet.'**
-  String get noPhotosShared;
 
   /// No description provided for @addProgressPhoto.
   ///
@@ -2239,6 +2179,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Week of {week} · written {when}'**
   String aiCovers(String week, String when);
+
+  /// No description provided for @stepsEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get stepsEnglish;
+
+  /// No description provided for @stepsHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from the client'**
+  String get stepsHidden;
+
+  /// No description provided for @stepsShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show \"How to do it\" to the client'**
+  String get stepsShow;
+
+  /// No description provided for @stepsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your steps, one per line (optional)'**
+  String get stepsYours;
+
+  /// No description provided for @stepsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty = the library\'s English steps'**
+  String get stepsHint;
 }
 
 class _AppLocalizationsDelegate

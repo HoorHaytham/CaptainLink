@@ -64,4 +64,15 @@ class ExerciseApi {
       for (final e in data) Exercise.fromJson(e as Map<String, dynamic>),
     ], meta['hasNextPage'] == true ? meta['nextCursor'] as String? : null);
   }
+
+  /// One exercise by its id (GET /exercises/{id}): a plan only stores
+  /// the id and name, so the client's sheet fetches the GIF's steps,
+  /// muscles and equipment with this.
+  Future<Exercise> fetchOne(String id) async {
+    final uri = Uri.parse('$_base/${Uri.encodeComponent(id)}');
+    final res = await _client.get(uri).timeout(const Duration(seconds: 15));
+    if (res.statusCode != 200) throw ExerciseApiException(res.statusCode);
+    final body = json.decode(res.body) as Map<String, dynamic>;
+    return Exercise.fromJson(body['data'] as Map<String, dynamic>);
+  }
 }

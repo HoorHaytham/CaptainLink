@@ -97,8 +97,8 @@ void main() {
     );
     await tester.pump(); // deliver the error
 
-    expect(find.text('مقدرناش نحمّل ده'), findsOneWidget);
-    final retry = find.text('حاول تاني');
+    expect(find.text('تعذّر التحميل'), findsOneWidget);
+    final retry = find.text('أعد المحاولة');
     expect(Directionality.of(tester.element(retry)), TextDirection.rtl);
 
     await tester.tap(retry);

@@ -12,6 +12,7 @@ import '../../widgets/exercise_details_sheet.dart';
 import '../../widgets/exercise_tile.dart';
 import '../../widgets/states.dart';
 import '../auth/auth_helpers.dart';
+import '../../widgets/exercise_terms.dart';
 
 enum _Source { library, mine }
 
@@ -172,7 +173,9 @@ class _BodyPartChips extends StatelessWidget {
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: ChoiceChip(
-                label: Text(bp ?? l10n.filterAll),
+                label: Text(
+                  bp == null ? l10n.filterAll : exerciseTerm(context, bp),
+                ),
                 selected: lib.bodyPart == bp,
                 onSelected: (_) => lib.setBodyPart(bp),
               ),
@@ -396,7 +399,10 @@ class _NewExerciseDialogState extends State<_NewExerciseDialog> {
                 items: [
                   const DropdownMenuItem(value: null, child: Text('—')),
                   for (final bp in bodyPartNames)
-                    DropdownMenuItem(value: bp, child: Text(bp)),
+                    DropdownMenuItem(
+                      value: bp,
+                      child: Text(exerciseTerm(context, bp)),
+                    ),
                 ],
                 onChanged: (v) => setState(() => _bodyPart = v),
               ),

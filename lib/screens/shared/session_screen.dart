@@ -436,10 +436,7 @@ class _SessionState extends State<_Session> {
     final s = w.sets.last;
     if (!s.levelUp) return;
     final l10n = AppLocalizations.of(context);
-    final what = [
-      if (s.weight != null) '${formatNum(s.weight!)} kg',
-      if (s.reps != null) '× ${s.reps}',
-    ].join(' ');
+    final what = setText(context, weight: s.weight, reps: s.reps);
     HapticFeedback.mediumImpact();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -502,11 +499,12 @@ class _LivePanel extends StatelessWidget {
     final c = Theme.of(context).extension<AppColors>()!;
     final total = live.totalSets;
     final next = live.nextExercise;
-    final numbers = [
-      if (live.nextKg != null) '${formatNum(live.nextKg!)} kg',
-      if (live.nextValue != null)
-        live.nextIsTime ? '${live.nextValue} s' : '× ${live.nextValue}',
-    ].join(' ');
+    final numbers = setText(
+      context,
+      weight: live.nextKg,
+      reps: live.nextIsTime ? null : live.nextValue,
+      seconds: live.nextIsTime ? live.nextValue : null,
+    );
     return Card(
       margin: const EdgeInsets.only(top: 12),
       child: Padding(
@@ -660,9 +658,7 @@ class _PastSession extends StatelessWidget {
                     stat(l10n.statSets, '${w.sets.length}'),
                     stat(
                       l10n.statVolume,
-                      ltr(
-                        '${formatNum(SessionLogic.volume(w.sets).round())} kg',
-                      ),
+                      kgText(context, SessionLogic.volume(w.sets).round()),
                     ),
                   ],
                 ),
@@ -733,16 +729,13 @@ class _PastSession extends StatelessWidget {
     };
 
     // "45 kg × 10"; without weight just "10 reps" ("× 10" alone is odd).
-    final bestText = best.weight == null
-        ? (best.seconds != null
-              ? ltr('${best.seconds} s')
-              : '${best.reps ?? 0} ${l10n.colReps}')
-        : ltr(
-            [
-              '${formatNum(best.weight!)} kg',
-              if (best.reps != null) '× ${best.reps}',
-              if (best.seconds != null) '${best.seconds} s',
-            ].join(' '),
+    final bestText = best.weight == null && best.seconds == null
+        ? '${best.reps ?? 0} ${l10n.colReps}'
+        : setText(
+            context,
+            weight: best.weight,
+            reps: best.reps,
+            seconds: best.seconds,
           );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -925,8 +918,10 @@ class _ExerciseLog extends StatelessWidget {
     });
   }
 
-  String _fmt(SetLog s) {
-    final v = _isTime ? '${s.seconds ?? 0} s' : '${s.reps ?? 0}';
+  String _fmt(BuildContext context, SetLog s) {
+    final v = _isTime
+        ? '${s.seconds ?? 0} ${unitText(context, 's')}'
+        : '${s.reps ?? 0}';
     return s.weight == null ? v : '${formatNum(s.weight!)}×$v';
   }
 
@@ -949,8 +944,10 @@ class _ExerciseLog extends StatelessWidget {
           children: [
             Text(exercise.name, style: text.titleMedium),
             Text(
-              '${exercise.sets} × ${exercise.target}'
-              '${exercise.supersetWithNext ? ' · ${l10n.superset}' : ''}',
+              [
+                setsTimesTarget(context, exercise),
+                if (exercise.supersetWithNext) l10n.superset,
+              ].join(' · '),
               style: text.bodySmall?.copyWith(color: c.muted),
             ),
             if (heavier)
@@ -1011,7 +1008,9 @@ class _ExerciseLog extends StatelessWidget {
             children: [
               Text('${i + 1}', style: text.titleMedium),
               Text(
-                prev == null ? l10n.newSet : l10n.lastShort(_fmt(prev)),
+                prev == null
+                    ? l10n.newSet
+                    : l10n.lastShort(_fmt(context, prev)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: text.labelSmall?.copyWith(color: c.muted),
@@ -1104,11 +1103,12 @@ class _ExerciseWatch extends StatelessWidget {
                         child: Text('${l10n.colSet} ${i + 1}'),
                       ),
                       Text(
-                        [
-                          if (s.weight != null) '${formatNum(s.weight!)} kg',
-                          if (s.reps != null) '× ${s.reps}',
-                          if (s.seconds != null) '${s.seconds} s',
-                        ].join(' '),
+                        setText(
+                          context,
+                          weight: s.weight,
+                          reps: s.reps,
+                          seconds: s.seconds,
+                        ),
                         style: text.titleMedium,
                       ),
                       const Spacer(),

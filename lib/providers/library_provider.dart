@@ -69,6 +69,24 @@ class LibraryProvider extends ChangeNotifier {
 
   Future<void> refresh() => _reload();
 
+  /// One exercise's full details by id (steps, muscles, equipment),
+  /// for a plan exercise that only stores the id. Asked once per id:
+  /// the Future is kept, so reopening the sheet doesn't refetch.
+  final Map<String, Future<Exercise>> _details = {};
+  Future<Exercise> details(String id) {
+    for (final e in _items) {
+      if (e.id == id && e.instructions.isNotEmpty) return Future.value(e);
+    }
+    return _details.putIfAbsent(id, () async {
+      try {
+        return await _api.fetchOne(id);
+      } catch (_) {
+        _details.remove(id); // a failure may be retried next time
+        rethrow;
+      }
+    });
+  }
+
   Future<void> _reload() {
     _items = [];
     _next = null;

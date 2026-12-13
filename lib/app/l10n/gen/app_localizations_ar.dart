@@ -10,14 +10,14 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get loadErrorTitle => 'مقدرناش نحمّل ده';
+  String get loadErrorTitle => 'تعذّر التحميل';
 
   @override
-  String get loadErrorBody => 'اتأكد من النت وحاول تاني.';
+  String get loadErrorBody => 'تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.';
 
   @override
   String get proFeature =>
-      'ميزة في باقة Pro. غيّر الباقة من البروفايل ← الاشتراك.';
+      'هذه الميزة في باقة Pro. غيّر باقتك من حسابي ← الاشتراك.';
 
   @override
   String get packageTitle => 'باقة الحصص';
@@ -29,10 +29,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get packageSessions => 'عدد الحصص في الباقة';
 
   @override
-  String get packageUsedUp => 'الحصص خلصت. تبدأ باقة جديدة؟';
-
-  @override
-  String get confirm => 'تأكيد';
+  String get packageUsedUp => 'انتهت حصص الباقة. هل تبدأ باقة جديدة؟';
 
   @override
   String get assessmentNew => 'تقييم جديد';
@@ -41,7 +38,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get assessmentEdit => 'تعديل التقييم';
 
   @override
-  String get assessmentNone => 'مفيش تقييمات لسه';
+  String get assessmentNone => 'لا توجد تقييمات بعد';
 
   @override
   String get assessmentDate => 'التاريخ';
@@ -59,13 +56,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get metricWaist => 'الوسط';
 
   @override
-  String get metricHips => 'الهيبس';
+  String get metricHips => 'الأرداف';
 
   @override
   String get metricChest => 'الصدر';
 
   @override
-  String get metricArm => 'الدراع';
+  String get metricArm => 'الذراع';
 
   @override
   String get metricThigh => 'الفخذ';
@@ -74,10 +71,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get assessmentTemplate => 'القياسات';
 
   @override
-  String get assessmentCustom => 'نتايج إضافية';
+  String get assessmentCustom => 'نتائج إضافية';
 
   @override
-  String get assessmentAddCustom => 'ضيف نتيجة';
+  String get assessmentAddCustom => 'أضف نتيجة';
 
   @override
   String get resultValue => 'القيمة';
@@ -98,43 +95,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get assessmentPhotos => 'الصور';
 
   @override
-  String get assessmentDeleteTitle => 'تمسح التقييم ده؟';
+  String get assessmentDeleteTitle => 'هل تحذف هذا التقييم؟';
 
   @override
   String get assessmentDeleteBody =>
-      'النتايج والتقرير والصور هيتمسحوا عندك وعند العميل.';
+      'ستُحذف النتائج والتقرير والصور عندك وعند المتدرب.';
 
   @override
-  String get assessmentEmpty => 'ضيف نتيجة واحدة على الأقل أو ملف.';
+  String get assessmentEmpty => 'أضف نتيجة واحدة على الأقل أو ملفًا.';
 
   @override
   String get assessmentFromFile => 'من ملف';
 
   @override
-  String get vsLast => 'عن المرة اللي فاتت';
+  String get vsLast => 'عن المرة السابقة';
 
   @override
-  String get fileTooBig => 'الملف كبير أوي (أقصى حاجة 10 ميجا).';
+  String get fileTooBig => 'الملف كبير جدًا (الحد الأقصى 10 ميجابايت).';
 
   @override
-  String get couldNotOpen => 'مقدرناش نفتح الملف.';
+  String get couldNotOpen => 'تعذّر فتح الملف.';
 
   @override
-  String get clientSettings => 'إعدادات العميل';
+  String get clientSettings => 'إعدادات المتدرب';
 
   @override
-  String get pauseClient => 'إيقاف العميل مؤقتًا';
+  String get pauseClient => 'إيقاف المتدرب مؤقتًا';
 
   @override
-  String get resumeClient => 'رجّع العميل';
+  String get resumeClient => 'إعادة تفعيل المتدرب';
 
   @override
   String get pauseExplain =>
-      'العميل الموقوف بيفضل معاه البرنامج والسجل للقراية بس، وبيفضّي مكان في باقتك.';
+      'يحتفظ المتدرب الموقوف بخطته وسجله للقراءة فقط، ويُفرَّغ مكانه في باقتك.';
 
   @override
   String get pausedBanner =>
-      'موقوف مؤقتًا: للقراية بس دلوقتي. الكابتن يقدر يرجّعه.';
+      'موقوف مؤقتًا: للقراءة فقط الآن. يمكن للمدرب إعادة تفعيله.';
 
   @override
   String get paused => 'موقوف';
@@ -143,50 +140,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subscription => 'الاشتراك';
 
   @override
-  String get subscriptionNote => 'نسخة المشروع: مفيش دفع حقيقي، التغيير ببلاش.';
+  String get subscriptionNote =>
+      'نسخة المشروع: لا يوجد دفع حقيقي، والتغيير مجاني.';
 
   @override
   String tierClients(int max) {
-    return 'لحد $max عميل نشط';
+    return 'حتى $max متدربين نشطين';
   }
 
   @override
-  String get tierNoLimit => 'من غير حد للعملاء';
+  String get tierNoLimit => 'بلا حدّ لعدد المتدربين';
 
   @override
-  String get tierFeaturesFree => 'البرامج، التسجيل، الشات، مكتبة التمارين';
+  String get tierFeaturesFree => 'الخطط، والتسجيل، والمحادثة، ومكتبة التمارين';
 
   @override
   String get tierFeaturesPaid =>
-      'كل اللي في Free + ملخصات AI، تقييمات، باقات حصص';
+      'كل ما في الباقة المجانية + ملخصات الذكاء الاصطناعي، والتقييمات، وباقات الحصص';
 
   @override
-  String get tierPriceTbd => 'السعر لسه متحددش';
+  String get tierPriceTbd => 'لم يُحدَّد السعر بعد';
 
   @override
   String get tierCurrent => 'باقتك الحالية';
 
   @override
   String tierSwitch(String tier) {
-    return 'حوّل لـ $tier';
+    return 'انتقل إلى $tier';
   }
 
   @override
   String tierChanged(String tier) {
-    return 'إنت دلوقتي على $tier.';
+    return 'أنت الآن على باقة $tier.';
   }
 
   @override
-  String get downgradeTitle => 'اختار مين يفضل نشط';
+  String get downgradeTitle => 'اختر من يبقى نشطًا';
 
   @override
   String downgradeBody(String tier, int max) {
-    return 'باقة $tier بتسمح بـ $max عميل نشط. الباقيين هيتوقفوا مؤقتًا: البرنامج والسجل يفضلوا معاهم للقراية بس.';
+    return 'تسمح باقة $tier بـ $max متدربين نشطين. سيُوقَف الباقون مؤقتًا، وتبقى خططهم وسجلاتهم للقراءة فقط.';
   }
 
   @override
   String downgradeConfirm(int count) {
-    return 'أوقف $count وحوّل';
+    return 'أوقف $count وانتقل';
   }
 
   @override
@@ -194,47 +192,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiProOnly =>
-      'ميزة Pro: Gemini بيقرا أسبوع العميل ويقولك تركز على إيه.';
+      'ميزة Pro: يقرأ Gemini أسبوع المتدرب ويقترح عليك ما تركّز عليه.';
 
   @override
-  String get aiWrite => 'اكتب ملخص الأسبوع ده';
+  String get aiWrite => 'اكتب ملخص هذا الأسبوع';
 
   @override
-  String get aiRewrite => 'اكتبه تاني';
+  String get aiRewrite => 'أعد الكتابة';
 
   @override
-  String get aiWriting => 'Gemini بيكتب…';
+  String get aiWriting => 'يكتب Gemini…';
 
   @override
   String get aiWins => 'إنجازات';
 
   @override
-  String get aiStalled => 'واقف مكانه';
+  String get aiStalled => 'تمارين متوقفة عن التقدم';
 
   @override
   String get aiFocus => 'ركّز الأسبوع القادم على';
 
   @override
-  String get aiFailed => 'معرفناش نكتب الملخص. جرّب تاني.';
+  String get aiFailed => 'تعذّرت كتابة الملخص. حاول مرة أخرى.';
 
   @override
-  String get aiBusy => 'الذكاء الاصطناعي مشغول. جرّب كمان دقيقة.';
+  String get aiBusy => 'الذكاء الاصطناعي مشغول. حاول بعد دقيقة.';
 
   @override
   String get aiPrivacy =>
-      'بنبعت للذكاء الاصطناعي أرقام وأسامي تمارين بس، من غير أسامي ناس.';
+      'نرسل إلى الذكاء الاصطناعي أرقامًا وأسماء تمارين فقط، دون أسماء أشخاص.';
 
   @override
   String get open => 'افتح';
 
   @override
-  String get nudge => 'فكّره';
+  String get nudge => 'ذكّره';
 
   @override
-  String get nudgeSent => 'اتبعت تذكير';
+  String get nudgeSent => 'أُرسل التذكير';
 
   @override
-  String get sendTestPush => 'ابعتلي إشعار تجربة';
+  String get sendTestPush => 'أرسل لي إشعارًا تجريبيًا';
 
   @override
   String get appTitle => 'كابتن لينك';
@@ -258,9 +256,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabPlan => 'الخطة';
 
   @override
-  String get tabSessions => 'الجلسات';
-
-  @override
   String get tabProgress => 'التقدم';
 
   @override
@@ -270,7 +265,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signUp => 'حساب جديد';
 
   @override
-  String get welcome => 'الكوتش بتاعك وخطتك، لايف.';
+  String get welcome => 'مدربك وخطتك، مباشرةً.';
 
   @override
   String get signOut => 'تسجيل الخروج';
@@ -295,73 +290,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String comingSoon(int step) {
-    return 'جاية في الخطوة $step';
+    return 'قريبًا في الخطوة $step';
   }
 
   @override
   String get name => 'الاسم';
 
   @override
-  String get email => 'الإيميل';
+  String get email => 'البريد الإلكتروني';
 
   @override
-  String get password => 'كلمة السر';
+  String get password => 'كلمة المرور';
 
   @override
-  String get forgotPassword => 'نسيت كلمة السر؟';
+  String get forgotPassword => 'نسيت كلمة المرور؟';
 
   @override
-  String get noAccount => 'جديد هنا؟ اعمل حساب';
+  String get noAccount => 'جديد هنا؟ أنشئ حسابًا';
 
   @override
-  String get haveAccount => 'عندك حساب؟ سجّل دخول';
+  String get haveAccount => 'لديك حساب؟ سجّل الدخول';
 
   @override
-  String get createAccount => 'اعمل حسابك';
+  String get createAccount => 'أنشئ حسابك';
 
   @override
   String get iAmA => 'أنا';
 
   @override
-  String get roleCoach => 'كوتش';
+  String get roleCoach => 'مدرب';
 
   @override
-  String get roleClient => 'عميل';
+  String get roleClient => 'متدرب';
 
   @override
   String get errNameEmpty => 'اكتب اسمك';
 
   @override
-  String get errEmailInvalid => 'اكتب إيميل صحيح';
+  String get errEmailInvalid => 'اكتب بريدًا إلكترونيًا صحيحًا';
 
   @override
-  String get errPasswordShort => '٦ حروف على الأقل';
+  String get errPasswordShort => '6 أحرف على الأقل';
 
   @override
-  String get enterEmailFirst => 'اكتب الإيميل فوق الأول';
+  String get enterEmailFirst => 'اكتب بريدك الإلكتروني في الأعلى أولًا';
 
   @override
   String resetSent(String email) {
-    return 'بعتنا لينك تغيير كلمة السر على $email';
+    return 'أرسلنا رابط تغيير كلمة المرور إلى $email';
   }
 
   @override
-  String get authErrEmailInUse => 'فيه حساب بالإيميل ده بالفعل';
+  String get authErrEmailInUse => 'يوجد حساب بهذا البريد الإلكتروني بالفعل';
 
   @override
-  String get authErrWrongLogin => 'الإيميل أو كلمة السر غلط';
+  String get authErrWrongLogin => 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
 
   @override
-  String get authErrWeakPassword => 'كلمة السر ضعيفة';
+  String get authErrWeakPassword => 'كلمة المرور ضعيفة';
 
   @override
-  String get authErrNetwork => 'مفيش إنترنت';
+  String get authErrNetwork => 'لا يوجد اتصال بالإنترنت';
 
   @override
-  String get authErrTooMany => 'محاولات كتير. استنى دقيقة وجرب تاني';
+  String get authErrTooMany => 'محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى';
 
   @override
-  String get authErrGeneric => 'حصلت مشكلة. جرب تاني';
+  String get authErrGeneric => 'حدثت مشكلة. حاول مرة أخرى';
 
   @override
   String get editName => 'تعديل الاسم';
@@ -373,123 +368,119 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get loadingAccount => 'بنحمّل حسابك…';
+  String get loadingAccount => 'جارٍ تحميل حسابك…';
 
   @override
   String get camera => 'الكاميرا';
 
   @override
-  String get gallery => 'الصور';
+  String get gallery => 'معرض الصور';
 
   @override
-  String get addPhoto => 'ضيف صورة (اختياري)';
+  String get addPhoto => 'أضف صورة (اختياري)';
 
   @override
   String get changePhoto => 'غيّر الصورة';
 
   @override
-  String get photoUploadFailed => 'معرفناش نرفع الصورة. جرب تاني';
+  String get photoUploadFailed => 'تعذّر رفع الصورة. حاول مرة أخرى';
 
   @override
-  String get ok => 'تمام';
+  String get ok => 'حسنًا';
 
   @override
-  String get addClient => 'ضيف عميل';
+  String get addClient => 'أضف متدربًا';
 
   @override
-  String get clientType => 'نوع العميل';
+  String get clientType => 'نوع المتدرب';
 
   @override
-  String get typeInGym => 'في الجيم';
+  String get typeInGym => 'في الصالة';
 
   @override
-  String get typeRemote => 'أونلاين';
+  String get typeRemote => 'عن بُعد';
 
   @override
-  String get typeInGymHint => 'إنت اللي بتدير التمرين. هو مش بيشوف الخطة.';
+  String get typeInGymHint => 'أنت من يدير التمرين، ولا يرى المتدرب الخطة.';
 
   @override
-  String get typeRemoteHint => 'بياخد الخطة كاملة ويسجل تمرينه بنفسه.';
+  String get typeRemoteHint => 'يحصل على الخطة كاملة ويسجّل تمارينه بنفسه.';
 
   @override
-  String get weeklyTarget => 'عدد التمارين في الأسبوع';
+  String get weeklyTarget => 'عدد الحصص في الأسبوع';
 
   @override
-  String get weekStartsOn => 'الأسبوع بيبدأ يوم';
+  String get weekStartsOn => 'يبدأ الأسبوع يوم';
 
   @override
-  String get inviteHow => 'ابعت الدعوة إزاي';
+  String get inviteHow => 'طريقة إرسال الدعوة';
 
   @override
   String get inviteByQr => 'كود QR';
 
   @override
-  String get inviteByEmail => 'إيميل';
+  String get inviteByEmail => 'البريد الإلكتروني';
 
   @override
-  String get clientEmail => 'إيميل العميل';
+  String get clientEmail => 'البريد الإلكتروني للمتدرب';
 
   @override
-  String get createInvite => 'اعمل الدعوة';
+  String get createInvite => 'أنشئ الدعوة';
 
   @override
   String inviteSentTo(String email) {
-    return 'الدعوة اتبعتت لـ $email. هتظهرله لما يسجل دخول.';
+    return 'أُرسلت الدعوة إلى $email. ستظهر له عند تسجيل الدخول.';
   }
 
   @override
-  String get scanToJoin => 'خلي العميل يعمل سكان للكود ده من CaptainLink';
+  String get scanToJoin => 'اطلب من المتدرب مسح هذا الرمز من تطبيق CaptainLink';
 
   @override
-  String get pendingInvites => 'دعوات مستنية';
+  String get pendingInvites => 'دعوات معلّقة';
 
   @override
   String get qrInvite => 'دعوة QR';
 
   @override
-  String get cancelInvite => 'الغي الدعوة';
+  String get cancelInvite => 'ألغِ الدعوة';
 
   @override
   String clientCount(int count, int max, String tier) {
-    return '$count من $max عملاء · $tier';
+    return '$count من $max متدربين · $tier';
   }
 
   @override
   String clientCountUnlimited(int count, String tier) {
-    return '$count عملاء · $tier';
+    return '$count متدربين · $tier';
   }
 
   @override
-  String get limitReachedTitle => 'وصلت للحد الأقصى';
+  String get limitReachedTitle => 'بلغت الحد الأقصى';
 
   @override
   String limitReachedBody(String tier, int max) {
-    return 'باقة $tier بتسمح بـ $max عملاء نشطين. وقّف عميل أو رقّي باقتك عشان تضيف تاني.';
+    return 'تسمح باقة $tier بـ $max متدربين نشطين. أوقف متدربًا أو رقِّ باقتك لتضيف آخر.';
   }
 
   @override
-  String get noClientsYet => 'لسه مفيش عملاء. دوس \"ضيف عميل\" وابعت أول دعوة.';
+  String get noClientsYet =>
+      'لا يوجد متدربون بعد. اضغط \"أضف متدربًا\" وأرسل أول دعوة.';
 
   @override
-  String get noClientsInFilter => 'مفيش عملاء هنا.';
+  String get noClientsInFilter => 'لا يوجد متدربون هنا.';
 
   @override
   String get filterAll => 'الكل';
 
   @override
-  String get filterBehind => 'متأخرين';
+  String get filterBehind => 'المتأخرون';
 
   @override
-  String weekProgress(int done, int target) {
-    return '$done/$target الأسبوع ده';
-  }
-
-  @override
-  String get noSessionSet => 'مفيش ميعاد محدد';
+  String get noSessionSet => 'لم يُحدَّد موعد';
 
   @override
   String nextSession(String when) {
-    return 'الجاي: $when';
+    return 'القادمة: $when';
   }
 
   @override
@@ -498,18 +489,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get noWorkoutsYet => 'لسه مفيش تمارين';
+  String get noWorkoutsYet => 'لا توجد تمارين بعد';
 
   @override
   String daysAgo(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'من $n يوم',
-      few: 'من $n أيام',
-      two: 'من يومين',
-      one: 'امبارح',
-      zero: 'النهارده',
+      other: 'منذ $n يومًا',
+      few: 'منذ $n أيام',
+      two: 'منذ يومين',
+      one: 'أمس',
+      zero: 'اليوم',
     );
     return '$_temp0';
   }
@@ -527,18 +518,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabPackage => 'باقة الحصص';
 
   @override
-  String get thisWeek => 'الأسبوع ده';
+  String get thisWeek => 'هذا الأسبوع';
 
   @override
-  String planVersion(int v) {
-    return 'نسخة $v';
-  }
+  String get noPlanYet => 'لا توجد خطة بعد';
 
   @override
-  String get noPlanYet => 'لسه مفيش خطة';
-
-  @override
-  String get edited => 'متعدّل';
+  String get edited => 'معدّلة';
 
   @override
   String setsCount(int n) {
@@ -547,62 +533,62 @@ class AppLocalizationsAr extends AppLocalizations {
       locale: localeName,
       other: '$n مجموعة',
       few: '$n مجموعات',
-      two: 'مجموعتين',
+      two: 'مجموعتان',
       one: 'مجموعة واحدة',
     );
     return '$_temp0';
   }
 
   @override
-  String get packageRemoteNote => 'الباكدجات لعملاء الجيم بس.';
+  String get packageRemoteNote => 'باقات الحصص لمتدربي الصالة فقط.';
 
   @override
-  String get noPackageYet => 'لسه مفيش باكدج';
+  String get noPackageYet => 'لا توجد باقة بعد';
 
   @override
   String packageLeft(int left, int total) {
-    return 'فاضل $left من $total حصة';
+    return 'متبقٍّ $left من $total حصص';
   }
 
   @override
-  String get invitesForYou => 'دعوات ليك';
+  String get invitesForYou => 'دعوات لك';
 
   @override
   String inviteFrom(String coach) {
-    return '$coach بعتلك دعوة';
+    return 'أرسل لك $coach دعوة';
   }
 
   @override
   String get accept => 'اقبل';
 
   @override
-  String get scanCoachQr => 'اعمل سكان لكود الكابتن';
+  String get scanCoachQr => 'امسح رمز المدرب';
 
   @override
-  String get pointCamera => 'وجّه الكاميرا على كود الكابتن';
+  String get pointCamera => 'وجّه الكاميرا نحو رمز المدرب';
 
   @override
   String joinCoachTitle(String coach) {
-    return 'تنضم لـ $coach؟';
+    return 'هل تنضم إلى $coach؟';
   }
 
   @override
   String joined(String coach) {
-    return 'إنت دلوقتي مع $coach';
+    return 'أنت الآن مع $coach';
   }
 
   @override
   String get joinFailed =>
-      'معرفناش نضمك. ممكن الدعوة اتستخدمت، أو الكابتن وصل للحد الأقصى.';
+      'تعذّر الانضمام. ربما استُخدمت الدعوة، أو بلغ المدرب الحد الأقصى.';
 
   @override
-  String get notAnInvite => 'الكود ده مش دعوة CaptainLink';
+  String get notAnInvite => 'هذا الرمز ليس دعوة CaptainLink';
 
   @override
-  String get inviteGone => 'الدعوة دي اتستخدمت أو اتلغت';
+  String get inviteGone => 'استُخدمت هذه الدعوة أو أُلغيت';
 
   @override
-  String get myCoach => 'الكابتن بتاعك';
+  String get myCoach => 'مدربك';
 
   @override
   String get libraryBrowse => 'المكتبة';
@@ -611,19 +597,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get libraryMine => 'تماريني';
 
   @override
-  String get searchExercises => 'دوّر على تمرين (بالإنجليزي)';
+  String get searchExercises => 'ابحث عن تمرين (بالإنجليزية)';
 
   @override
-  String get libraryOffline => 'مفيش نت: دي التمارين المحفوظة';
+  String get libraryOffline => 'لا يوجد اتصال: هذه التمارين المحفوظة';
 
   @override
-  String get libraryLoadFailed => 'معرفناش نحمّل التمارين. اتأكد من النت.';
+  String get libraryLoadFailed => 'تعذّر تحميل التمارين. تحقّق من الاتصال.';
 
   @override
-  String get retry => 'حاول تاني';
+  String get retry => 'أعد المحاولة';
 
   @override
-  String get noExercisesFound => 'مفيش تمارين';
+  String get noExercisesFound => 'لا توجد تمارين';
 
   @override
   String get newExercise => 'تمرين جديد';
@@ -639,19 +625,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noCustomYet =>
-      'لسه مفيش تمارين خاصة بيك. ضيف الحركات اللي مش في المكتبة.';
+      'لا توجد تمارين خاصة بك بعد. أضف الحركات غير الموجودة في المكتبة.';
 
   @override
   String deleteExerciseTitle(String name) {
-    return 'تمسح $name؟';
+    return 'هل تحذف $name؟';
   }
 
   @override
-  String get deleteExerciseBody =>
-      'البرامج اللي بتستخدمه هتفضل محتفظة بنسختها.';
+  String get deleteExerciseBody => 'ستحتفظ الخطط التي تستخدمه بنسختها منه.';
 
   @override
-  String get delete => 'مسح';
+  String get delete => 'حذف';
 
   @override
   String get targetMuscles => 'العضلات';
@@ -660,28 +645,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment => 'الأدوات';
 
   @override
-  String get howToDoIt => 'إزاي تعمله';
+  String get howToDoIt => 'طريقة الأداء';
 
   @override
   String get customTag => 'خاص';
 
   @override
-  String get nameTooLong => 'أقصى حاجة 60 حرف';
+  String get nameTooLong => 'الحد الأقصى 60 حرفًا';
 
   @override
   String get fieldRequired => 'مطلوب';
 
   @override
-  String get editPlan => 'عدّل البرنامج';
+  String get buildPlan => 'أنشئ خطة';
 
   @override
-  String get buildPlan => 'اعمل برنامج';
+  String get newPlan => 'خطة جديدة';
 
   @override
-  String get newPlan => 'برنامج جديد';
-
-  @override
-  String get addDay => 'ضيف يوم';
+  String get addDay => 'أضف يومًا';
 
   @override
   String get dayName => 'اسم اليوم';
@@ -691,43 +673,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String dayNumber(int n) {
-    return 'يوم $n';
+    return 'اليوم $n';
   }
 
   @override
   String deleteDayTitle(String name) {
-    return 'تمسح $name؟';
+    return 'هل تحذف $name؟';
   }
 
   @override
   String get deleteDayBody =>
-      'تمارينه هتتشال من البرنامج. التمارين اللي اتعملت قبل كده هتفضل في السجل.';
+      'ستُزال تمارينه من الخطة، وتبقى الحصص السابقة في السجل.';
 
   @override
-  String get longPressDaysHint => 'دوس مطوّل على يوم عشان تضيف أو تمسح أيام';
+  String get longPressDaysHint => 'اضغط مطولًا على يوم لإضافة أيام أو حذفها';
 
   @override
-  String get noDaysYet => 'لسه مفيش أيام تمرين. ضيف أول يوم.';
+  String get noDaysYet => 'لا توجد أيام تمرين بعد. أضف أول يوم.';
 
   @override
-  String get noExercisesInDay => 'لسه مفيش تمارين. دوس \"ضيف تمرين\".';
+  String get noExercisesInDay => 'لا توجد تمارين بعد. اضغط \"أضف تمرينًا\".';
 
   @override
-  String get addExercise => 'ضيف تمرين';
+  String get addExercise => 'أضف تمرينًا';
 
   @override
-  String get addToDay => 'ضيفه لليوم';
+  String get addToDay => 'أضفه إلى اليوم';
 
   @override
   String exercisesCount(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n تمرين',
+      other: '$n تمرينًا',
       few: '$n تمارين',
-      two: 'تمرينين',
+      two: 'تمرينان',
       one: 'تمرين واحد',
-      zero: 'مفيش تمارين',
+      zero: 'لا توجد تمارين',
     );
     return '$_temp0';
   }
@@ -736,7 +718,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sets => 'مجموعات';
 
   @override
-  String get reps => 'عدّات';
+  String get reps => 'تكرارات';
 
   @override
   String get time => 'وقت';
@@ -751,29 +733,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get repFrom => 'من';
 
   @override
-  String get repTo => 'لحد';
+  String get repTo => 'إلى';
 
   @override
   String get seconds => 'ثواني';
 
   @override
-  String get typeRepRange => 'مدى عدّات';
+  String get typeRepRange => 'نطاق تكرارات';
 
   @override
-  String get typeFixedReps => 'عدّات ثابتة';
+  String get typeFixedReps => 'تكرارات ثابتة';
 
   @override
   String get typeTime => 'وقت';
 
   @override
   String get repRangeHint =>
-      'تمارين مدى العدّات بس هي اللي بتعلّي الوزن (Level up).';
+      'تمارين نطاق التكرارات وحدها تقترح زيادة الوزن (ترقية).';
 
   @override
-  String get bestsHint => 'النوع ده بيسجّل أحسن رقم بدل الـ Level up.';
+  String get bestsHint => 'يسجّل هذا النوع أفضل رقم بدل الترقية.';
 
   @override
-  String get supersetWithNext => 'سوبر سِت مع اللي بعده';
+  String get supersetWithNext => 'سوبر سِت مع التمرين التالي';
 
   @override
   String get superset => 'سوبر سِت';
@@ -782,45 +764,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exerciseDetails => 'تفاصيل التمرين';
 
   @override
-  String get youtubeLink => 'لينك يوتيوب (اختياري)';
+  String get youtubeLink => 'رابط يوتيوب (اختياري)';
 
   @override
-  String get notYoutube => 'ده مش لينك يوتيوب';
+  String get notYoutube => 'هذا ليس رابط يوتيوب';
 
   @override
-  String get remove => 'شيل';
+  String get remove => 'إزالة';
 
   @override
-  String get noWeight => 'من غير وزن';
+  String get noWeight => 'بلا وزن';
 
   @override
-  String planSaved(int v) {
-    return 'اتحفظ كنسخة $v. التغييرات هتبدأ من الحصة الجاية.';
-  }
+  String get saveFailed => 'تعذّر الحفظ. تحقّق من الاتصال وحاول مرة أخرى.';
 
   @override
-  String get saveFailed => 'معرفناش نحفظ. اتأكد من النت وجرّب تاني.';
+  String get unsavedTitle => 'هل تخرج دون حفظ؟';
 
   @override
-  String get unsavedTitle => 'تخرج من غير ما تحفظ؟';
-
-  @override
-  String get unsavedBody => 'التعديلات اللي عملتها على البرنامج هتضيع.';
+  String get unsavedBody => 'ستضيع التعديلات التي أجريتها على الخطة.';
 
   @override
   String get leave => 'اخرج';
 
   @override
-  String get keepEditing => 'كمّل تعديل';
+  String get keepEditing => 'تابع التعديل';
 
   @override
   String get startSession => 'ابدأ الحصة';
 
   @override
   String get resumeSession => 'أكمل الحصة';
-
-  @override
-  String get startWorkout => 'ابدأ التمرين';
 
   @override
   String get otherDay => 'يوم آخر';
@@ -832,9 +806,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String nextUpDay(String day) {
     return 'التالي: $day';
   }
-
-  @override
-  String get liveNow => 'مباشر';
 
   @override
   String liveSession(String day) {
@@ -860,13 +831,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get colSet => 'المجموعة';
 
   @override
-  String get colLast => 'آخر مرة';
-
-  @override
   String get colKg => 'كجم';
 
   @override
-  String get colReps => 'عدات';
+  String get colReps => 'تكرارات';
 
   @override
   String get colTime => 'الوقت';
@@ -881,10 +849,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skip => 'تخطَّ';
 
   @override
-  String get levelUp => 'ارفع الوزن';
+  String get levelUp => 'زِد الوزن';
 
   @override
-  String get goHeavier => 'وصلت للحد الأعلى آخر مرة: زوّد الوزن';
+  String get goHeavier => 'بلغت الحد الأعلى في المرة السابقة: زِد الوزن';
 
   @override
   String get notes => 'ملاحظات';
@@ -953,7 +921,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get levelUpCardEmpty =>
-      'لما توصل للحد الأعلى من العدات تترقى: وقت وزن أثقل.';
+      'عندما تبلغ الحد الأعلى من التكرارات تحصل على ترقية: حان وقت وزن أثقل.';
 
   @override
   String levelUpCount(int n) {
@@ -989,9 +957,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deletePhotoBody => 'ستُحذف الصورة نهائيًا، ومن عند المدرب أيضًا.';
-
-  @override
-  String get noPhotosShared => 'لا توجد صور تقدم مُرسلة بعد.';
 
   @override
   String get addProgressPhoto => 'أضف صورة';
@@ -1183,7 +1148,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String vsLastReps(String n) {
-    return '$n عدّة عن المرة السابقة';
+    return '$n تكرار عن المرة السابقة';
   }
 
   @override
@@ -1222,4 +1187,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String aiCovers(String week, String when) {
     return 'أسبوع $week · كُتب $when';
   }
+
+  @override
+  String get stepsEnglish => 'بالإنجليزية';
+
+  @override
+  String get stepsHidden => 'مخفية عن المتدرب';
+
+  @override
+  String get stepsShow => 'أظهر \"طريقة الأداء\" للمتدرب';
+
+  @override
+  String get stepsYours => 'خطواتك، خطوة في كل سطر (اختياري)';
+
+  @override
+  String get stepsHint => 'اتركها فارغة لعرض خطوات المكتبة بالإنجليزية';
 }
