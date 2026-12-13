@@ -2209,6 +2209,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Empty = the library\'s English steps'**
   String get stepsHint;
+
+  /// No description provided for @warmupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up · dynamic'**
+  String get warmupTitle;
+
+  /// No description provided for @cooldownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool-down · static'**
+  String get cooldownTitle;
+
+  /// No description provided for @warmupShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get warmupShort;
+
+  /// No description provided for @cooldownShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool-down'**
+  String get cooldownShort;
+
+  /// No description provided for @addStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stretch'**
+  String get addStretch;
+
+  /// No description provided for @useSavedSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a saved set'**
+  String get useSavedSet;
+
+  /// No description provided for @saveSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this set'**
+  String get saveSet;
+
+  /// No description provided for @saveToWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to my workouts'**
+  String get saveToWorkouts;
+
+  /// No description provided for @savedToWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to My workouts'**
+  String get savedToWorkouts;
+
+  /// No description provided for @librarySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get librarySaved;
+
+  /// No description provided for @savedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout days'**
+  String get savedDays;
+
+  /// No description provided for @savedWarmups.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-ups'**
+  String get savedWarmups;
+
+  /// No description provided for @savedCooldowns.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool-downs'**
+  String get savedCooldowns;
+
+  /// No description provided for @newDayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New day'**
+  String get newDayTitle;
+
+  /// No description provided for @blankDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank day'**
+  String get blankDay;
+
+  /// No description provided for @fromMyWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'From my workouts'**
+  String get fromMyWorkouts;
+
+  /// No description provided for @noSavedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet. In a plan, save a day or a stretch set to reuse it for other clients.'**
+  String get noSavedYet;
+
+  /// No description provided for @noStretchesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: add stretches here.'**
+  String get noStretchesYet;
 }
 
 class _AppLocalizationsDelegate

@@ -84,6 +84,10 @@ String targetText(BuildContext context, PlanExercise e) => switch (e.type) {
 String setsTimesTarget(BuildContext context, PlanExercise e) =>
     '${e.sets} × ${targetText(context, e)}';
 
+/// ", " in English, "، " in Arabic.
+String listSeparator(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar' ? '، ' : ', ';
+
 /// "80 kg" / "80 كجم".
 String kgText(BuildContext context, num kg) =>
     '${formatKg(kg.toDouble())} ${unitText(context, 'kg')}';

@@ -19,6 +19,7 @@ import 'providers/settings_provider.dart';
 import 'services/auth_service.dart';
 import 'services/chat_service.dart';
 import 'services/custom_exercise_service.dart';
+import 'services/saved_workout_service.dart';
 import 'services/demo_seed.dart';
 import 'services/exercise_api.dart';
 import 'services/invite_service.dart';
@@ -75,6 +76,7 @@ Future<void> main() async {
         Provider.value(value: plans),
         Provider.value(value: workouts),
         Provider.value(value: CustomExerciseService()),
+        Provider.value(value: SavedWorkoutService()),
         Provider.value(value: PhotoService(push)),
         Provider.value(value: ChatService(push)),
         Provider.value(value: push),

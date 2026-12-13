@@ -572,3 +572,21 @@ describe('summaries (AI)', () => {
     await assertFails(setDoc(doc(as(COACH), 'summaries', S), { headline: 'fake' }));
   });
 });
+
+describe('saved workouts (rehearsal #15, #18)', () => {
+  const w = (db, uid, id) => doc(db, 'library', uid, 'workouts', id);
+  const day = { name: 'Push', kind: 'day', exercises: [] };
+  test('only the coach saves and reads their own workouts', async () => {
+    await assertSucceeds(setDoc(w(as(COACH), COACH, 'w1'), day));
+    await assertSucceeds(getDoc(w(as(COACH), COACH, 'w1')));
+    await assertFails(getDoc(w(as(CLIENT), COACH, 'w1'))); // clients get copies
+    await assertFails(setDoc(w(as(CLIENT), CLIENT, 'w2'), day)); // not a coach
+    await assertFails(setDoc(w(as(EVE), COACH, 'w3'), day)); // not yours
+  });
+  test('the shape is checked: a known kind, a name, a list', async () => {
+    await assertFails(setDoc(w(as(COACH), COACH, 'a'), { ...day, kind: 'party' }));
+    await assertFails(setDoc(w(as(COACH), COACH, 'b'), { ...day, name: '' }));
+    await assertFails(setDoc(w(as(COACH), COACH, 'c'), { ...day, exercises: 'x' }));
+    await assertSucceeds(setDoc(w(as(COACH), COACH, 'd'), { ...day, kind: 'warmup' }));
+  });
+});

@@ -1,0 +1,288 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../app/l10n/gen/app_localizations.dart';
+import '../../app/theme.dart';
+import '../../models/exercise.dart';
+import '../../models/plan.dart';
+import '../../models/saved_workout.dart';
+import '../../providers/plan_editor.dart';
+import '../../providers/session_provider.dart';
+import '../../services/saved_workout_service.dart';
+import '../../widgets/format.dart';
+import '../../widgets/text_prompt.dart';
+import '../auth/auth_helpers.dart';
+import 'library_screen.dart';
+import 'plan_builder_screen.dart';
+
+/// Opens the Library as a picker; the chosen exercise comes back as the
+/// result of push() (like a dialog returning a value).
+Future<Exercise?> pickFromLibrary(BuildContext context) =>
+    Navigator.of(context, rootNavigator: true).push<Exercise>(
+      MaterialPageRoute(
+        builder: (ctx) => LibraryScreen(onPick: (e) => Navigator.pop(ctx, e)),
+      ),
+    );
+
+/// The coach's saved items of one kind, live.
+Stream<List<SavedWorkout>> _saved(BuildContext context, WorkoutKind kind) {
+  final uid = context.read<SessionProvider>().user!.uid;
+  return context
+      .read<SavedWorkoutService>()
+      .watch(uid)
+      .map(
+        (all) => [
+          for (final w in all)
+            if (w.kind == kind) w,
+        ],
+      );
+}
+
+/// Asks for a name, then saves [w] (a day or a stretch set) to the
+/// coach's library (#18). The plan itself doesn't change.
+Future<void> saveToMyWorkouts(BuildContext context, SavedWorkout w) async {
+  final l10n = AppLocalizations.of(context);
+  final uid = context.read<SessionProvider>().user!.uid;
+  final service = context.read<SavedWorkoutService>();
+  final name = await showTextPrompt(
+    context,
+    title: l10n.saveToWorkouts,
+    label: l10n.name,
+    initial: w.name,
+    maxLength: 60,
+  );
+  if (name == null || !context.mounted) return;
+  try {
+    await service.add(
+      uid,
+      SavedWorkout(
+        name: name,
+        kind: w.kind,
+        exercises: w.exercises,
+        warmup: w.warmup,
+        cooldown: w.cooldown,
+      ),
+    );
+    if (context.mounted) showSnack(context, l10n.savedToWorkouts);
+  } catch (_) {
+    if (context.mounted) showSnack(context, l10n.saveFailed);
+  }
+}
+
+/// "Add day": blank (asks for a name) or a copy of a saved day (#18).
+/// With nothing saved yet it goes straight to the name, as before.
+Future<void> addNewDay(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final ed = context.read<PlanEditor>();
+  final days = await _saved(
+    context,
+    WorkoutKind.day,
+  ).first.catchError((Object _) => <SavedWorkout>[]);
+  if (!context.mounted) return;
+  if (days.isEmpty) {
+    final name = await askDayName(context);
+    if (name != null) ed.addDay(name);
+    return;
+  }
+  final picked = await showModalBottomSheet<Object>(
+    context: context,
+    useRootNavigator: true,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) => SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 8),
+            child: Text(
+              l10n.newDayTitle,
+              style: Theme.of(ctx).textTheme.titleLarge,
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.add),
+            title: Text(l10n.blankDay),
+            onTap: () => Navigator.pop(ctx, 'blank'),
+          ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 4),
+            child: Text(
+              l10n.fromMyWorkouts,
+              style: Theme.of(ctx).textTheme.titleSmall,
+            ),
+          ),
+          for (final w in days)
+            ListTile(
+              leading: const Icon(Icons.bookmark_outline),
+              title: Text(w.name),
+              subtitle: Text(l10n.exercisesCount(w.exercises.length)),
+              onTap: () => Navigator.pop(ctx, w),
+            ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    ),
+  );
+  if (!context.mounted) return;
+  if (picked is SavedWorkout) {
+    ed.addDayFrom(picked);
+  } else if (picked == 'blank') {
+    final name = await askDayName(context);
+    if (name != null) ed.addDay(name);
+  }
+}
+
+/// Warm-up (top of the day) or cool-down (bottom), rehearsal #15.
+/// Stretches are timed exercises: tap the time to change it.
+class StretchSection extends StatelessWidget {
+  const StretchSection({super.key, required this.kind});
+
+  final WorkoutKind kind; // warmup or cooldown
+
+  Future<void> _add(BuildContext context) async {
+    final ed = context.read<PlanEditor>();
+    final picked = await pickFromLibrary(context);
+    if (picked == null) return;
+    ed.setSection(kind, [
+      ...ed.section(kind),
+      PlanExercise.stretch(
+        name: picked.name,
+        exerciseId: picked.custom ? null : picked.id,
+        note: picked.note.isEmpty ? null : picked.note,
+      ),
+    ]);
+  }
+
+  /// A saved set is ADDED to what's there (a copy, like days).
+  Future<void> _useSaved(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final ed = context.read<PlanEditor>();
+    final sets = await _saved(
+      context,
+      kind,
+    ).first.catchError((Object _) => <SavedWorkout>[]);
+    if (!context.mounted) return;
+    final picked = await showModalBottomSheet<SavedWorkout>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: sets.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(l10n.noSavedYet, textAlign: TextAlign.center),
+              )
+            : ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final w in sets)
+                    ListTile(
+                      leading: const Icon(Icons.bookmark_outline),
+                      title: Text(w.name),
+                      subtitle: Text(l10n.exercisesCount(w.exercises.length)),
+                      onTap: () => Navigator.pop(ctx, w),
+                    ),
+                ],
+              ),
+      ),
+    );
+    if (picked != null) {
+      ed.setSection(kind, [...ed.section(kind), ...picked.exercises]);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    final ed = context.watch<PlanEditor>();
+    final list = ed.section(kind);
+    final warm = kind == WorkoutKind.warmup;
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 4, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  warm
+                      ? Icons.local_fire_department_outlined
+                      : Icons.spa_outlined,
+                  color: c.muted,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    warm ? l10n.warmupTitle : l10n.cooldownTitle,
+                    style: text.titleMedium,
+                  ),
+                ),
+                PopupMenuButton<String>(
+                  onSelected: (v) => v == 'use'
+                      ? _useSaved(context)
+                      : saveToMyWorkouts(
+                          context,
+                          SavedWorkout(
+                            name: warm ? l10n.warmupShort : l10n.cooldownShort,
+                            kind: kind,
+                            exercises: list,
+                          ),
+                        ),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'use', child: Text(l10n.useSavedSet)),
+                    if (list.isNotEmpty)
+                      PopupMenuItem(value: 'save', child: Text(l10n.saveSet)),
+                  ],
+                ),
+              ],
+            ),
+            if (list.isEmpty)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 32, bottom: 4),
+                child: Text(
+                  l10n.noStretchesYet,
+                  style: text.bodySmall?.copyWith(color: c.muted),
+                ),
+              ),
+            for (final (i, e) in list.indexed)
+              Row(
+                children: [
+                  const SizedBox(width: 32),
+                  Expanded(child: Text(e.name, style: text.bodyLarge)),
+                  // Tap the time to change it (same sheet as exercises).
+                  TextButton(
+                    onPressed: () async {
+                      final updated = await showTargetSheet(context, e);
+                      if (updated == null) return;
+                      ed.setSection(kind, [...list]..[i] = updated);
+                    },
+                    child: Text(setsTimesTarget(context, e)),
+                  ),
+                  IconButton(
+                    tooltip: l10n.remove,
+                    icon: const Icon(Icons.close, size: 20),
+                    onPressed: () =>
+                        ed.setSection(kind, [...list]..removeAt(i)),
+                  ),
+                ],
+              ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => _add(context),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.addStretch),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

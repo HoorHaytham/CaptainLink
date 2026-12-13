@@ -1,4 +1,5 @@
 import 'package:captain_link/models/plan.dart';
+import 'package:captain_link/models/saved_workout.dart';
 import 'package:captain_link/providers/plan_editor.dart';
 import 'package:captain_link/services/plan_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,5 +98,51 @@ void main() {
     final again = PlanEditor(plans, 'c_k', startDayId: ed.days[1].id);
     await again.load();
     expect(again.day?.name, 'Pull');
+  });
+
+  test('a saved day is copied in: new id, own lists', () {
+    final saved = SavedWorkout(
+      id: 'w1',
+      name: 'push day',
+      kind: WorkoutKind.day,
+      exercises: [PlanExercise.start(name: 'Bench Press')],
+      warmup: [PlanExercise.stretch(name: 'Arm Circles')],
+    );
+    ed.addDayFrom(saved);
+    ed.addDayFrom(saved);
+    expect(ed.days.map((d) => d.name), ['Push Day', 'Push Day']);
+    expect(ed.days[0].id, isNot(ed.days[1].id)); // two separate days
+    // Editing one copy changes neither the other nor the saved workout.
+    ed.select(0);
+    ed.setSection(WorkoutKind.warmup, []);
+    expect(ed.days[0].warmup, isEmpty);
+    expect(ed.days[1].warmup.single.name, 'Arm Circles');
+    expect(saved.warmup, hasLength(1));
+  });
+
+  test('warm-up and cool-down survive a save and reload', () async {
+    ed.addDay('Legs');
+    ed.setSection(WorkoutKind.warmup, [
+      PlanExercise.stretch(name: 'Leg Swings'),
+    ]);
+    ed.setSection(WorkoutKind.cooldown, [
+      PlanExercise.stretch(name: 'Hamstring Stretch'),
+    ]);
+    await ed.save();
+    final again = PlanEditor(plans, 'c_k');
+    await again.load();
+    final day = again.days.single;
+    expect(day.warmup.single.name, 'Leg Swings');
+    expect(day.warmup.single.type, ExerciseType.time);
+    expect(day.warmup.single.seconds, 30);
+    expect(day.cooldown.single.name, 'Hamstring Stretch');
+    // And through Firestore's map form (what really gets saved).
+    final back = PlanDay.fromMap(day.toMap());
+    expect(back.warmup.single.name, 'Leg Swings');
+    expect(back.cooldown.single.seconds, 30);
+    expect(
+      PlanDay.fromMap(PlanDay(id: 'x', name: 'A', order: 1).toMap()).warmup,
+      isEmpty,
+    );
   });
 }

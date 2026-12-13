@@ -16,6 +16,7 @@ import '../../widgets/exercise_details_sheet.dart';
 import '../../widgets/exercise_tile.dart';
 import '../../widgets/format.dart';
 import '../../widgets/states.dart';
+import '../../widgets/stretch_list.dart';
 
 /// Client "Plan" tab (SPEC §3–4):
 /// - remote client → the full plan, read-only (rules allow read only);
@@ -132,9 +133,20 @@ class _DayList extends StatelessWidget {
     final ex = day.exercises;
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
-      itemCount: ex.length,
+      // Warm-up first, then the exercises, then the cool-down (#15).
+      itemCount: ex.length + 2,
       itemBuilder: (context, i) {
-        final e = ex[i];
+        if (i == 0) {
+          return StretchList(warmup: true, items: day.warmup, forClient: true);
+        }
+        if (i == ex.length + 1) {
+          return StretchList(
+            warmup: false,
+            items: day.cooldown,
+            forClient: true,
+          );
+        }
+        final e = ex[i - 1];
         final id = e.exerciseId;
         final exercise = Exercise(
           id: id ?? '',

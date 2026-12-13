@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../models/plan.dart';
+import '../models/saved_workout.dart';
 import '../models/text_case.dart';
 import '../services/plan_service.dart';
 
@@ -62,6 +63,24 @@ class PlanEditor extends ChangeNotifier {
     _changed();
   }
 
+  /// "From my workouts" (#18): a COPY of a saved day, with a new id, so
+  /// changing it here never touches the saved one.
+  void addDayFrom(SavedWorkout w) {
+    _days = [
+      ..._days,
+      PlanDay(
+        id: _newId(),
+        name: titleCase(w.name),
+        order: _days.length + 1,
+        exercises: [...w.exercises],
+        warmup: [...w.warmup],
+        cooldown: [...w.cooldown],
+      ),
+    ];
+    _selected = _days.length - 1;
+    _changed();
+  }
+
   void renameDay(int i, String name) {
     _days = [
       for (final (j, d) in _days.indexed)
@@ -98,6 +117,23 @@ class PlanEditor extends ChangeNotifier {
   void toggleSuperset(int i) {
     final e = day!.exercises[i];
     updateExercise(i, e.copyWith(supersetWithNext: !e.supersetWithNext));
+  }
+
+  // ---------- warm-up / cool-down of the selected day (#15) ----------
+
+  List<PlanExercise> section(WorkoutKind k) =>
+      k == WorkoutKind.warmup ? day!.warmup : day!.cooldown;
+
+  void setSection(WorkoutKind k, List<PlanExercise> list) {
+    _days = [
+      for (final (j, d) in _days.indexed)
+        j != _selected
+            ? d
+            : k == WorkoutKind.warmup
+            ? d.copyWith(warmup: list)
+            : d.copyWith(cooldown: list),
+    ];
+    _changed();
   }
 
   // ---------- save ----------

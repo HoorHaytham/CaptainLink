@@ -15,7 +15,8 @@ import '../../widgets/format.dart';
 import '../../widgets/text_prompt.dart';
 import '../../widgets/value_box.dart';
 import '../auth/auth_helpers.dart';
-import 'library_screen.dart';
+import '../../models/saved_workout.dart';
+import 'plan_extras.dart';
 
 /// Plan builder for one client (SPEC §5), at /coach/clients/{linkId}/plan.
 ///
@@ -77,10 +78,8 @@ class _BuilderState extends State<_Builder> {
   void _maybeAskForDay(PlanEditor ed) {
     if (!widget.addDay || _askedForDay || ed.loading) return;
     _askedForDay = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      final name = await askDayName(context);
-      if (name != null) ed.addDay(name);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) addNewDay(context);
     });
   }
 
@@ -88,13 +87,7 @@ class _BuilderState extends State<_Builder> {
   /// the result of push() (like a dialog returning a value).
   Future<void> _addExercise(BuildContext context) async {
     final ed = context.read<PlanEditor>();
-    final picked = await Navigator.of(context, rootNavigator: true)
-        .push<Exercise>(
-          MaterialPageRoute(
-            builder: (ctx) =>
-                LibraryScreen(onPick: (e) => Navigator.pop(ctx, e)),
-          ),
-        );
+    final picked = await pickFromLibrary(context);
     if (picked == null) return;
     ed.addExercise(
       PlanExercise.start(
@@ -212,11 +205,7 @@ class _DayTabs extends StatefulWidget {
 class _DayTabsState extends State<_DayTabs> {
   bool _editing = false;
 
-  Future<void> _add() async {
-    final ed = context.read<PlanEditor>();
-    final name = await askDayName(context);
-    if (name != null) ed.addDay(name);
-  }
+  Future<void> _add() => addNewDay(context);
 
   Future<void> _delete(int i) async {
     final l10n = AppLocalizations.of(context);
@@ -326,11 +315,7 @@ class _NoDays extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             FilledButton.icon(
-              onPressed: () async {
-                final ed = context.read<PlanEditor>();
-                final name = await askDayName(context);
-                if (name != null) ed.addDay(name);
-              },
+              onPressed: () => addNewDay(context),
               icon: const Icon(Icons.add),
               label: Text(l10n.addDay),
             ),
@@ -362,42 +347,59 @@ class _DayView extends StatelessWidget {
       buildDefaultDragHandles: false,
       header: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 12),
-        child: Row(
+        child: Column(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${l10n.dayNumber(day.order)} · '
-                    '${l10n.exercisesCount(list.length)}',
-                    style: text.labelLarge?.copyWith(color: c.muted),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${l10n.dayNumber(day.order)} · '
+                        '${l10n.exercisesCount(list.length)}',
+                        style: text.labelLarge?.copyWith(color: c.muted),
+                      ),
+                      Text(day.name, style: text.headlineMedium),
+                    ],
                   ),
-                  Text(day.name, style: text.headlineMedium),
-                ],
-              ),
+                ),
+                IconButton(
+                  tooltip: l10n.renameDay,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () async {
+                    final name = await askDayName(context, initial: day.name);
+                    if (name != null) ed.renameDay(ed.selected, name);
+                  },
+                ),
+                // Save this day for other clients (#18): a copy goes to
+                // the coach's library.
+                IconButton(
+                  tooltip: l10n.saveToWorkouts,
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  onPressed: () =>
+                      saveToMyWorkouts(context, SavedWorkout.fromDay(day)),
+                ),
+              ],
             ),
-            IconButton(
-              tooltip: l10n.renameDay,
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () async {
-                final name = await askDayName(context, initial: day.name);
-                if (name != null) ed.renameDay(ed.selected, name);
-              },
-            ),
+            const StretchSection(kind: WorkoutKind.warmup),
           ],
         ),
       ),
-      footer: list.isEmpty
-          ? Padding(
+      footer: Column(
+        children: [
+          if (list.isEmpty)
+            Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
                 l10n.noExercisesInDay,
                 textAlign: TextAlign.center,
                 style: text.bodyLarge,
               ),
-            )
-          : null,
+            ),
+          const StretchSection(kind: WorkoutKind.cooldown),
+        ],
+      ),
       itemCount: list.length,
       onReorderItem: ed.moveExercise,
       // While dragging, the card is drawn again in the Navigator's overlay,

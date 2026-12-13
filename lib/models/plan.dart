@@ -39,6 +39,8 @@ class PlanDay {
     required this.name,
     required this.order,
     this.exercises = const [],
+    this.warmup = const [],
+    this.cooldown = const [],
   });
 
   final String id;
@@ -46,31 +48,52 @@ class PlanDay {
   final int order; // shown as Day 1, Day 2 …
   final List<PlanExercise> exercises;
 
+  /// Rehearsal #15: dynamic stretches before the workout and static
+  /// ones after it. Same PlanExercise shape (timed, 1 set), so the
+  /// builder's editors and "How to do it" work on them too. They are
+  /// not logged as sets: the workout is the part that counts.
+  final List<PlanExercise> warmup;
+  final List<PlanExercise> cooldown;
+
   factory PlanDay.fromMap(Map<String, dynamic> m) => PlanDay(
     id: m['id'] as String,
     name: titleCase(m['name'] as String? ?? ''),
     order: (m['order'] as num? ?? 0).toInt(),
-    exercises: [
-      for (final e in (m['exercises'] as List? ?? const []))
-        PlanExercise.fromMap(Map<String, dynamic>.from(e as Map)),
-    ],
+    exercises: exercisesFrom(m['exercises']),
+    warmup: exercisesFrom(m['warmup']),
+    cooldown: exercisesFrom(m['cooldown']),
   );
 
-  PlanDay copyWith({String? name, int? order, List<PlanExercise>? exercises}) =>
-      PlanDay(
-        id: id,
-        name: name ?? this.name,
-        order: order ?? this.order,
-        exercises: exercises ?? this.exercises,
-      );
+  PlanDay copyWith({
+    String? name,
+    int? order,
+    List<PlanExercise>? exercises,
+    List<PlanExercise>? warmup,
+    List<PlanExercise>? cooldown,
+  }) => PlanDay(
+    id: id,
+    name: name ?? this.name,
+    order: order ?? this.order,
+    exercises: exercises ?? this.exercises,
+    warmup: warmup ?? this.warmup,
+    cooldown: cooldown ?? this.cooldown,
+  );
 
   Map<String, dynamic> toMap() => {
     'id': id,
     'name': name,
     'order': order,
     'exercises': [for (final e in exercises) e.toMap()],
+    if (warmup.isNotEmpty) 'warmup': [for (final e in warmup) e.toMap()],
+    if (cooldown.isNotEmpty) 'cooldown': [for (final e in cooldown) e.toMap()],
   };
 }
+
+/// A list of exercises from Firestore (a missing field = empty list).
+List<PlanExercise> exercisesFrom(Object? v) => [
+  for (final e in (v as List? ?? const []))
+    PlanExercise.fromMap(Map<String, dynamic>.from(e as Map)),
+];
 
 class PlanExercise {
   const PlanExercise({
@@ -138,6 +161,21 @@ class PlanExercise {
     note: m['note'] as String?,
     steps: m['steps'] as String?,
     showSteps: m['showSteps'] as bool? ?? true,
+  );
+
+  /// A stretch for a warm-up or cool-down: 30 s, one round, no rest.
+  factory PlanExercise.stretch({
+    required String name,
+    String? exerciseId,
+    String? note,
+  }) => PlanExercise(
+    exerciseId: exerciseId,
+    name: name,
+    type: ExerciseType.time,
+    sets: 1,
+    seconds: 30,
+    restSec: 0,
+    note: note,
   );
 
   /// A new exercise from the library, with the usual defaults

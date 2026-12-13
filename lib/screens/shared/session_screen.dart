@@ -21,6 +21,7 @@ import '../../widgets/format.dart';
 import '../../widgets/num_cell.dart';
 import '../../widgets/number_sheet.dart';
 import '../auth/auth_helpers.dart';
+import '../../widgets/stretch_list.dart';
 
 /// One workout, live (SPEC §5 "Coached session", §6 step 4).
 ///
@@ -366,6 +367,12 @@ class _SessionState extends State<_Session> {
               if (logging && w.isFinished) _Banner(l10n.editingFinished),
               if (logging && day != null) ...[
                 if (!w.isFinished) _UpNext(day: day, workout: w),
+                if (!w.isFinished)
+                  StretchList(
+                    warmup: true,
+                    items: day.warmup,
+                    forClient: me != _link?.coachId,
+                  ),
                 for (final e in day.exercises)
                   _ExerciseLog(
                     key: ValueKey(e.name),
@@ -377,6 +384,12 @@ class _SessionState extends State<_Session> {
                     onTick: (i, kg, v) => _tick(w, e, i, kg, v),
                     onUntick: () => _untick(w, e.name),
                     onReplace: (n, kg, v) => _replace(w, e, n, kg, v),
+                  ),
+                if (!w.isFinished)
+                  StretchList(
+                    warmup: false,
+                    items: day.cooldown,
+                    forClient: me != _link?.coachId,
                   ),
               ] else if (logging && !_extrasLoaded)
                 const Center(child: CircularProgressIndicator())

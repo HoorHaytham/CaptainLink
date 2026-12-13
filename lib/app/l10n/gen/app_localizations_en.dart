@@ -1201,4 +1201,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stepsHint => 'Empty = the library\'s English steps';
+
+  @override
+  String get warmupTitle => 'Warm-up · dynamic';
+
+  @override
+  String get cooldownTitle => 'Cool-down · static';
+
+  @override
+  String get warmupShort => 'Warm-up';
+
+  @override
+  String get cooldownShort => 'Cool-down';
+
+  @override
+  String get addStretch => 'Add stretch';
+
+  @override
+  String get useSavedSet => 'Use a saved set';
+
+  @override
+  String get saveSet => 'Save this set';
+
+  @override
+  String get saveToWorkouts => 'Save to my workouts';
+
+  @override
+  String get savedToWorkouts => 'Saved to My workouts';
+
+  @override
+  String get librarySaved => 'Saved';
+
+  @override
+  String get savedDays => 'Workout days';
+
+  @override
+  String get savedWarmups => 'Warm-ups';
+
+  @override
+  String get savedCooldowns => 'Cool-downs';
+
+  @override
+  String get newDayTitle => 'New day';
+
+  @override
+  String get blankDay => 'Blank day';
+
+  @override
+  String get fromMyWorkouts => 'From my workouts';
+
+  @override
+  String get noSavedYet =>
+      'Nothing saved yet. In a plan, save a day or a stretch set to reuse it for other clients.';
+
+  @override
+  String get noStretchesYet => 'Optional: add stretches here.';
 }

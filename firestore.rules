@@ -343,6 +343,20 @@ service cloud.firestore {
     // ---------- library/{coachId}/exercises/{id} ----------
     // A coach's custom exercises: private to that coach. Plans copy the
     // exercise name, so clients never need to read these.
+    // Reusable workout days and stretch sets (rehearsal #15, #18).
+    // Private to the coach: plans get a copy, clients never read these.
+    match /library/{coachId}/workouts/{id} {
+      allow read, delete: if isMe(coachId);
+      allow create, update: if isMe(coachId)
+        && myRole() == 'coach'
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.kind in ['day', 'warmup', 'cooldown']
+        && request.resource.data.exercises is list
+        && request.resource.data.exercises.size() <= 40;
+    }
+
     match /library/{coachId}/exercises/{id} {
       allow read, delete: if isMe(coachId);
       allow create, update: if isMe(coachId)

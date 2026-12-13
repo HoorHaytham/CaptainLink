@@ -1202,4 +1202,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stepsHint => 'اتركها فارغة لعرض خطوات المكتبة بالإنجليزية';
+
+  @override
+  String get warmupTitle => 'الإحماء · ديناميكي';
+
+  @override
+  String get cooldownTitle => 'التهدئة · ثابت';
+
+  @override
+  String get warmupShort => 'الإحماء';
+
+  @override
+  String get cooldownShort => 'التهدئة';
+
+  @override
+  String get addStretch => 'أضف تمرين إطالة';
+
+  @override
+  String get useSavedSet => 'استخدم مجموعة محفوظة';
+
+  @override
+  String get saveSet => 'احفظ هذه المجموعة';
+
+  @override
+  String get saveToWorkouts => 'احفظ في التمارين المحفوظة';
+
+  @override
+  String get savedToWorkouts => 'حُفظ في التمارين المحفوظة';
+
+  @override
+  String get librarySaved => 'المحفوظة';
+
+  @override
+  String get savedDays => 'أيام التمرين';
+
+  @override
+  String get savedWarmups => 'مجموعات الإحماء';
+
+  @override
+  String get savedCooldowns => 'مجموعات التهدئة';
+
+  @override
+  String get newDayTitle => 'يوم جديد';
+
+  @override
+  String get blankDay => 'يوم فارغ';
+
+  @override
+  String get fromMyWorkouts => 'من التمارين المحفوظة';
+
+  @override
+  String get noSavedYet =>
+      'لا يوجد شيء محفوظ بعد. احفظ يومًا أو مجموعة إطالة من خطة لتستخدمها مع متدربين آخرين.';
+
+  @override
+  String get noStretchesYet => 'اختياري: أضف تمارين إطالة هنا.';
 }

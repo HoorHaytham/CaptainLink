@@ -4,6 +4,10 @@ import 'package:provider/provider.dart';
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/theme.dart';
 import '../../models/exercise.dart';
+import '../../models/saved_workout.dart';
+import '../../services/saved_workout_service.dart';
+import '../../widgets/format.dart';
+import '../../widgets/text_prompt.dart';
 import '../../providers/library_provider.dart';
 import '../../widgets/adaptive_shell.dart';
 import '../../providers/session_provider.dart';
@@ -14,7 +18,7 @@ import '../../widgets/states.dart';
 import '../auth/auth_helpers.dart';
 import '../../widgets/exercise_terms.dart';
 
-enum _Source { library, mine }
+enum _Source { library, mine, saved }
 
 /// Coach's Library tab (SPEC §5): the public GIF library from the REST
 /// API, plus the coach's own custom exercises.
@@ -120,7 +124,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         label: Text(l10n.libraryMine),
                         icon: const Icon(Icons.person_outline),
                       ),
+                      // Saved workouts and stretch sets (#18). Not while
+                      // picking: the picker adds single exercises.
+                      if (widget.onPick == null)
+                        ButtonSegment(
+                          value: _Source.saved,
+                          label: Text(l10n.librarySaved),
+                          icon: const Icon(Icons.bookmark_outline),
+                        ),
                     ],
+                    showSelectedIcon: false,
                     selected: {_source},
                     onSelectionChanged: (s) =>
                         setState(() => _source = s.first),
@@ -145,8 +158,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
             if (_source == _Source.library)
               _LibraryGrid(onPick: widget.onPick)
+            else if (_source == _Source.mine)
+              _MineGrid(stream: _mine!, coachId: me.uid, onPick: widget.onPick)
             else
-              _MineGrid(stream: _mine!, coachId: me.uid, onPick: widget.onPick),
+              _SavedList(coachId: me.uid),
             // Room for the floating nav bar + FAB.
             const SliverToBoxAdapter(child: SizedBox(height: 180)),
           ],
@@ -304,6 +319,154 @@ class _MineGrid extends StatelessWidget {
                 onPick: onPick,
               ),
             ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The coach's saved workout days, warm-ups and cool-downs (#15, #18),
+/// grouped by kind. Open one to see what's in it; ⋮ renames or deletes.
+/// Plans that used one keep their own copy.
+class _SavedList extends StatefulWidget {
+  const _SavedList({required this.coachId});
+
+  final String coachId;
+
+  @override
+  State<_SavedList> createState() => _SavedListState();
+}
+
+class _SavedListState extends State<_SavedList> {
+  late final Stream<List<SavedWorkout>> _all = context
+      .read<SavedWorkoutService>()
+      .watch(widget.coachId);
+
+  Future<void> _menu(String action, SavedWorkout w) async {
+    final l10n = AppLocalizations.of(context);
+    final service = context.read<SavedWorkoutService>();
+    if (action == 'rename') {
+      final name = await showTextPrompt(
+        context,
+        title: l10n.editName,
+        label: l10n.name,
+        initial: w.name,
+        maxLength: 60,
+      );
+      if (name != null) await service.rename(widget.coachId, w.id, name);
+      return;
+    }
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteExerciseTitle(w.name)),
+        content: Text(l10n.deleteExerciseBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (yes == true) await service.delete(widget.coachId, w.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return StreamBuilder<List<SavedWorkout>>(
+      stream: _all,
+      builder: (context, snap) {
+        final state = snapshotState(snap);
+        if (state != null) return SliverToBoxAdapter(child: state);
+        final all = snap.data!;
+        if (all.isEmpty) {
+          return SliverToBoxAdapter(
+            child: EmptyState(
+              icon: Icons.bookmark_outline,
+              message: l10n.noSavedYet,
+            ),
+          );
+        }
+        final groups = {
+          l10n.savedDays: WorkoutKind.day,
+          l10n.savedWarmups: WorkoutKind.warmup,
+          l10n.savedCooldowns: WorkoutKind.cooldown,
+        };
+        return SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverList.list(
+            children: [
+              for (final MapEntry(key: title, value: kind) in groups.entries)
+                if (all.any((w) => w.kind == kind)) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 4),
+                    child: Text(title, style: text.titleMedium),
+                  ),
+                  for (final w in all.where((w) => w.kind == kind))
+                    Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      clipBehavior: Clip.antiAlias,
+                      child: ExpansionTile(
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        title: Text(w.name),
+                        subtitle: Text(l10n.exercisesCount(w.exercises.length)),
+                        trailing: PopupMenuButton<String>(
+                          onSelected: (a) => _menu(a, w),
+                          itemBuilder: (_) => [
+                            PopupMenuItem(
+                              value: 'rename',
+                              child: Text(l10n.editName),
+                            ),
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Text(l10n.delete),
+                            ),
+                          ],
+                        ),
+                        childrenPadding: const EdgeInsetsDirectional.fromSTEB(
+                          16,
+                          0,
+                          16,
+                          12,
+                        ),
+                        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (w.warmup.isNotEmpty)
+                            Text(
+                              '${l10n.warmupShort}: '
+                              '${w.warmup.map((e) => e.name).join(listSeparator(context))}',
+                              style: text.bodySmall,
+                            ),
+                          for (final e in w.exercises)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                '${e.name} · ${setsTimesTarget(context, e)}',
+                              ),
+                            ),
+                          if (w.cooldown.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                '${l10n.cooldownShort}: '
+                                '${w.cooldown.map((e) => e.name).join(listSeparator(context))}',
+                                style: text.bodySmall,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+            ],
           ),
         );
       },
