@@ -61,3 +61,7 @@ test_rules/node_modules/
 
 # Supabase CLI local state
 supabase/.temp/
+
+# Local notes, not part of the app
+CLAUDE.md
+START_HERE.md
