@@ -1132,4 +1132,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restingNow => 'Resting';
+
+  @override
+  String get planSavedShort => 'Plan saved ✓';
+
+  @override
+  String get updatedToday => 'Updated today';
+
+  @override
+  String updatedOn(String date) {
+    return 'Updated $date';
+  }
+
+  @override
+  String get editDay => 'Edit day';
+
+  @override
+  String get linkSuperset => 'Superset with next';
+
+  @override
+  String get unlinkSuperset => 'Unlink superset';
+
+  @override
+  String get repRangeShort => 'Range';
+
+  @override
+  String get fixedShort => 'Fixed';
+
+  @override
+  String get timeShort => 'Time';
 }

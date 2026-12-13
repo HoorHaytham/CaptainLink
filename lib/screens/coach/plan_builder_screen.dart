@@ -9,6 +9,7 @@ import '../../providers/plan_editor.dart';
 import '../../services/plan_service.dart';
 import '../../widgets/adaptive_shell.dart';
 import '../../widgets/exercise_tile.dart';
+import '../../widgets/num_cell.dart';
 import '../../widgets/number_sheet.dart';
 import '../../widgets/text_prompt.dart';
 import '../../widgets/value_box.dart';
@@ -20,31 +21,66 @@ import 'library_screen.dart';
 /// The PlanEditor (ChangeNotifier) lives only while this screen is open:
 /// ChangeNotifierProvider creates it here and disposes it on the way out.
 class PlanBuilderScreen extends StatelessWidget {
-  const PlanBuilderScreen({super.key, required this.linkId});
+  const PlanBuilderScreen({
+    super.key,
+    required this.linkId,
+    this.dayId,
+    this.addDay = false,
+  });
 
   final String linkId;
+  final String? dayId; // ✏ on a day card: open on that day
+  final bool addDay; // "Add day" on the plan tab: ask for a name first
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) => PlanEditor(ctx.read<PlanService>(), linkId)..load(),
-      child: const _Builder(),
+      create: (ctx) =>
+          PlanEditor(ctx.read<PlanService>(), linkId, startDayId: dayId)
+            ..load(),
+      child: _Builder(addDay: addDay),
     );
   }
 }
 
-class _Builder extends StatelessWidget {
-  const _Builder();
+class _Builder extends StatefulWidget {
+  const _Builder({required this.addDay});
 
+  final bool addDay;
+
+  @override
+  State<_Builder> createState() => _BuilderState();
+}
+
+class _BuilderState extends State<_Builder> {
+  bool _askedForDay = false;
+
+  /// Save, then go back to the plan tab, which highlights the saved day
+  /// (rehearsal #11). The day id is the result of this page.
   Future<void> _save(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final ed = context.read<PlanEditor>();
+    final messenger = ScaffoldMessenger.of(context);
+    final nav = Navigator.of(context);
     try {
       await ed.save();
-      if (context.mounted) showSnack(context, l10n.planSaved(ed.version));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.planSavedShort)));
+      if (nav.canPop()) nav.pop(ed.day?.id);
     } catch (_) {
       if (context.mounted) showSnack(context, l10n.saveFailed);
     }
+  }
+
+  /// "Add day" from the plan tab: once the plan is loaded, ask for the
+  /// new day's name straight away.
+  void _maybeAskForDay(PlanEditor ed) {
+    if (!widget.addDay || _askedForDay || ed.loading) return;
+    _askedForDay = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final name = await askDayName(context);
+      if (name != null) ed.addDay(name);
+    });
   }
 
   /// Opens the Library as a picker; the chosen exercise comes back as
@@ -97,6 +133,7 @@ class _Builder extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ed = context.watch<PlanEditor>();
+    _maybeAskForDay(ed);
 
     // PopScope: canPop false = a back swipe is caught and we decide.
     return PopScope(
@@ -107,11 +144,7 @@ class _Builder extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false, // swipe back (SPEC §12)
-          title: Text(
-            ed.version == 0
-                ? l10n.newPlan
-                : '${l10n.tabPlan} · ${l10n.planVersion(ed.version)}',
-          ),
+          title: Text(ed.version == 0 ? l10n.newPlan : l10n.tabPlan),
           actions: [
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
@@ -386,6 +419,8 @@ class _DayView extends StatelessWidget {
         index: i,
         exercise: list[i],
         isLast: i == list.length - 1,
+        // Superset = this card and the next share one outline (#8).
+        joinedAbove: i > 0 && list[i - 1].supersetWithNext,
       ),
     );
   }
@@ -397,11 +432,13 @@ class _ExerciseCard extends StatelessWidget {
     required this.index,
     required this.exercise,
     required this.isLast,
+    required this.joinedAbove,
   });
 
   final int index;
   final PlanExercise exercise;
   final bool isLast;
+  final bool joinedAbove; // the card above is supersetted with this one
 
   String _typeName(AppLocalizations l10n) => switch (exercise.type) {
     ExerciseType.repRange => l10n.typeRepRange,
@@ -410,52 +447,9 @@ class _ExerciseCard extends StatelessWidget {
   };
 
   Future<void> _editTarget(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
     final ed = context.read<PlanEditor>();
-    final e = exercise;
-    switch (e.type) {
-      case ExerciseType.repRange:
-        final v = await showNumberSheet(
-          context,
-          title: l10n.reps,
-          ordered: true,
-          fields: [
-            NumField(l10n.repFrom, e.repMin ?? 8, min: 1, max: 50),
-            NumField(l10n.repTo, e.repMax ?? 12, min: 1, max: 50),
-          ],
-        );
-        if (v != null) {
-          ed.updateExercise(
-            index,
-            e.copyWith(repMin: v[0].toInt(), repMax: v[1].toInt()),
-          );
-        }
-      case ExerciseType.fixedReps:
-        final v = await showNumberSheet(
-          context,
-          title: l10n.reps,
-          fields: [NumField(l10n.reps, e.reps ?? 10, min: 1, max: 100)],
-        );
-        if (v != null) ed.updateExercise(index, e.copyWith(reps: v[0].toInt()));
-      case ExerciseType.time:
-        final v = await showNumberSheet(
-          context,
-          title: l10n.seconds,
-          fields: [
-            NumField(
-              l10n.seconds,
-              e.seconds ?? 45,
-              min: 5,
-              max: 600,
-              step: 5,
-              unit: ' s',
-            ),
-          ],
-        );
-        if (v != null) {
-          ed.updateExercise(index, e.copyWith(seconds: v[0].toInt()));
-        }
-    }
+    final updated = await showTargetSheet(context, exercise);
+    if (updated != null) ed.updateExercise(index, updated);
   }
 
   Future<void> _editOne(
@@ -479,9 +473,24 @@ class _ExerciseCard extends StatelessWidget {
     final c = Theme.of(context).extension<AppColors>()!;
     final ed = context.read<PlanEditor>();
     final e = exercise;
+    final primary = Theme.of(context).colorScheme.primary;
+    final joinedBelow = e.supersetWithNext && !isLast;
+    final inGroup = joinedAbove || joinedBelow;
+    const r = Radius.circular(20);
 
+    // In a superset the cards touch: no gap, square corners where they
+    // meet, and one berry outline around the whole group.
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: joinedBelow ? 0 : 12),
+      shape: inGroup
+          ? RoundedRectangleBorder(
+              side: BorderSide(color: primary, width: 2),
+              borderRadius: BorderRadius.vertical(
+                top: joinedAbove ? Radius.zero : r,
+                bottom: joinedBelow ? Radius.zero : r,
+              ),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -606,19 +615,30 @@ class _ExerciseCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (!isLast) ...[
-              const SizedBox(height: 8),
-              FilterChip(
-                avatar: Icon(
-                  e.supersetWithNext ? Icons.link : Icons.link_off,
-                  size: 18,
+            if (inGroup && !joinedAbove)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l10n.superset,
+                  style: text.labelMedium?.copyWith(color: primary),
                 ),
-                label: Text(l10n.supersetWithNext),
-                selected: e.supersetWithNext,
-                showCheckmark: false,
-                onSelected: (_) => ed.toggleSuperset(index),
               ),
-            ],
+            if (!isLast)
+              Align(
+                alignment: AlignmentDirectional.center,
+                child: TextButton.icon(
+                  onPressed: () => ed.toggleSuperset(index),
+                  icon: Icon(
+                    e.supersetWithNext ? Icons.link_off : Icons.link,
+                    size: 18,
+                  ),
+                  label: Text(
+                    e.supersetWithNext
+                        ? l10n.unlinkSuperset
+                        : l10n.linkSuperset,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -626,7 +646,140 @@ class _ExerciseCard extends StatelessWidget {
   }
 }
 
-/// Type (rep range / fixed / time), YouTube link and note.
+/// The reps value of a plan exercise (rehearsal #9): pick how it's
+/// measured, Range / Fixed / Time, and set the numbers in one place.
+/// Returns the changed exercise, or null if dismissed.
+Future<PlanExercise?> showTargetSheet(BuildContext context, PlanExercise e) {
+  return showModalBottomSheet<PlanExercise>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _TargetSheet(e),
+  );
+}
+
+class _TargetSheet extends StatefulWidget {
+  const _TargetSheet(this.e);
+
+  final PlanExercise e;
+
+  @override
+  State<_TargetSheet> createState() => _TargetSheetState();
+}
+
+class _TargetSheetState extends State<_TargetSheet> {
+  late PlanExercise _e = widget.e;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+
+    Widget field(
+      String label,
+      num? value,
+      ValueChanged<int> set, {
+      num step = 1,
+      num max = 100,
+    }) => Expanded(
+      child: Column(
+        children: [
+          Text(label, style: text.labelMedium),
+          const SizedBox(height: 6),
+          NumCell(
+            value: value,
+            step: step,
+            max: max,
+            emptyText: '0',
+            onChanged: (v) => set((v ?? 0).toInt().clamp(1, max.toInt())),
+          ),
+        ],
+      ),
+    );
+
+    final fields = switch (_e.type) {
+      ExerciseType.repRange => [
+        field(l10n.repFrom, _e.repMin ?? 8, (v) {
+          // From can't pass To: pushing it up moves To along.
+          final to = _e.repMax ?? 12;
+          setState(() => _e = _e.copyWith(repMin: v, repMax: v > to ? v : to));
+        }, max: 50),
+        const SizedBox(width: 12),
+        field(l10n.repTo, _e.repMax ?? 12, (v) {
+          final from = _e.repMin ?? 8;
+          setState(
+            () => _e = _e.copyWith(repMax: v, repMin: v < from ? v : from),
+          );
+        }, max: 50),
+      ],
+      ExerciseType.fixedReps => [
+        field(l10n.reps, _e.reps ?? 10, (v) {
+          setState(() => _e = _e.copyWith(reps: v));
+        }),
+      ],
+      ExerciseType.time => [
+        field(
+          l10n.seconds,
+          _e.seconds ?? 45,
+          (v) {
+            setState(() => _e = _e.copyWith(seconds: v));
+          },
+          step: 5,
+          max: 600,
+        ),
+      ],
+    };
+
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(24, 0, 24, 24 + keyboard),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(_e.name, style: text.titleLarge),
+          const SizedBox(height: 16),
+          SegmentedButton<ExerciseType>(
+            segments: [
+              ButtonSegment(
+                value: ExerciseType.repRange,
+                label: Text(l10n.repRangeShort),
+              ),
+              ButtonSegment(
+                value: ExerciseType.fixedReps,
+                label: Text(l10n.fixedShort),
+              ),
+              ButtonSegment(
+                value: ExerciseType.time,
+                label: Text(l10n.timeShort),
+              ),
+            ],
+            selected: {_e.type},
+            onSelectionChanged: (s) =>
+                setState(() => _e = _e.withType(s.first)),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _e.type == ExerciseType.repRange
+                ? l10n.repRangeHint
+                : l10n.bestsHint,
+            style: text.bodySmall,
+          ),
+          const SizedBox(height: 16),
+          Row(children: fields),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, _e),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// YouTube link and note. (The type is set on the reps value, #9.)
 Future<PlanExercise?> showExerciseDetailsEditor(
   BuildContext context,
   PlanExercise e,
@@ -651,7 +804,6 @@ class _DetailsEditor extends StatefulWidget {
 
 class _DetailsEditorState extends State<_DetailsEditor> {
   final _form = GlobalKey<FormState>();
-  late ExerciseType _type = widget.e.type;
   late final _youtube = TextEditingController(text: widget.e.youtube ?? '');
   late final _note = TextEditingController(text: widget.e.note ?? '');
 
@@ -668,12 +820,10 @@ class _DetailsEditorState extends State<_DetailsEditor> {
     final note = _note.text.trim();
     Navigator.pop(
       context,
-      widget.e
-          .withType(_type)
-          .copyWith(
-            youtube: () => yt.isEmpty ? null : yt,
-            note: () => note.isEmpty ? null : note,
-          ),
+      widget.e.copyWith(
+        youtube: () => yt.isEmpty ? null : yt,
+        note: () => note.isEmpty ? null : note,
+      ),
     );
   }
 
@@ -692,32 +842,6 @@ class _DetailsEditorState extends State<_DetailsEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(widget.e.name, style: text.titleLarge),
-              const SizedBox(height: 16),
-              SegmentedButton<ExerciseType>(
-                segments: [
-                  ButtonSegment(
-                    value: ExerciseType.repRange,
-                    label: Text(l10n.typeRepRange),
-                  ),
-                  ButtonSegment(
-                    value: ExerciseType.fixedReps,
-                    label: Text(l10n.typeFixedReps),
-                  ),
-                  ButtonSegment(
-                    value: ExerciseType.time,
-                    label: Text(l10n.typeTime),
-                  ),
-                ],
-                selected: {_type},
-                onSelectionChanged: (s) => setState(() => _type = s.first),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _type == ExerciseType.repRange
-                    ? l10n.repRangeHint
-                    : l10n.bestsHint,
-                style: text.bodySmall,
-              ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _youtube,

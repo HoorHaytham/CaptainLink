@@ -1132,4 +1132,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restingNow => 'استراحة';
+
+  @override
+  String get planSavedShort => 'تم حفظ الخطة ✓';
+
+  @override
+  String get updatedToday => 'عُدّلت اليوم';
+
+  @override
+  String updatedOn(String date) {
+    return 'عُدّلت $date';
+  }
+
+  @override
+  String get editDay => 'تعديل اليوم';
+
+  @override
+  String get linkSuperset => 'سوبر سِت مع التالي';
+
+  @override
+  String get unlinkSuperset => 'إلغاء السوبر سِت';
+
+  @override
+  String get repRangeShort => 'نطاق';
+
+  @override
+  String get fixedShort => 'ثابت';
+
+  @override
+  String get timeShort => 'وقت';
 }

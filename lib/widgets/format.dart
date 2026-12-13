@@ -82,3 +82,9 @@ String formatValue(num v) {
   final r = (v * 10).round() / 10;
   return r == r.roundToDouble() ? r.toInt().toString() : r.toString();
 }
+
+/// Keeps "3 × 8–12" or "40 kg × 10" in reading order inside Arabic text.
+/// In a right-to-left line the numbers and symbols get reordered
+/// ("12–8 × 3"); LRI … PDI (Unicode "left-to-right isolate") marks the
+/// part as one left-to-right block. Invisible on screen.
+String ltr(String s) => '\u2066$s\u2069';

@@ -359,39 +359,62 @@ class _TypePill extends StatelessWidget {
 }
 
 /// Read-only view of the plan. The plan BUILDER comes in step 6.
-class _PlanTab extends StatelessWidget {
+class _PlanTab extends StatefulWidget {
   const _PlanTab({required this.plan, required this.linkId});
 
   final Stream<Plan?> plan;
   final String linkId;
 
+  @override
+  State<_PlanTab> createState() => _PlanTabState();
+}
+
+/// Compact plan overview (rehearsal #12–#14): one small card per day with
+/// its own ✏, and "Add day" at the bottom. After a save the builder
+/// returns the day it was on, and that card lights up for a moment.
+class _PlanTabState extends State<_PlanTab> {
+  String? _highlight;
+
+  /// push (not go) so we can wait for the builder's result: the saved
+  /// day's id, or null if the coach left without saving.
+  Future<void> _open({String? dayId, bool add = false}) async {
+    final query = dayId != null ? '?day=$dayId' : (add ? '?add=1' : '');
+    final saved = await context.push<String>(
+      '$coachHome/${widget.linkId}/plan$query',
+    );
+    if (saved == null || !mounted) return;
+    setState(() => _highlight = saved);
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (mounted) setState(() => _highlight = null);
+  }
+
   String _describe(PlanExercise e) {
-    final base = switch (e.type) {
-      ExerciseType.repRange => '${e.sets} × ${e.repMin}–${e.repMax}',
-      ExerciseType.fixedReps => '${e.sets} × ${e.reps}',
-      ExerciseType.time => '${e.sets} × ${e.seconds} s',
-    };
+    final base = ltr('${e.sets} × ${e.target}');
     return e.weight == null
         ? base
-        : '$base · ${e.weight!.toStringAsFixed(0)} kg';
+        : '$base · ${ltr('${formatNum(e.weight!)} kg')}';
+  }
+
+  String _updated(AppLocalizations l10n, DateTime? at) {
+    if (at == null) return '';
+    return DateUtils.isSameDay(at, DateTime.now())
+        ? l10n.updatedToday
+        : l10n.updatedOn(shortDate(context, at));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    final primary = Theme.of(context).colorScheme.primary;
     return StreamBuilder<Plan?>(
-      stream: plan,
+      stream: widget.plan,
       builder: (context, snap) {
         final state = snapshotState(snap);
         if (state != null) return state;
         final plan = snap.data;
-        final open = FilledButton.icon(
-          onPressed: () => context.go('$coachHome/$linkId/plan'),
-          icon: Icon(plan == null ? Icons.add : Icons.edit_outlined),
-          label: Text(plan == null ? l10n.buildPlan : l10n.editPlan),
-        );
-        if (plan == null) {
+        if (plan == null || plan.days.isEmpty) {
           return ListView(
             padding: _pad,
             children: [
@@ -400,54 +423,107 @@ class _PlanTab extends StatelessWidget {
                 message: l10n.noPlanYet,
               ),
               const SizedBox(height: 16),
-              open,
+              FilledButton.icon(
+                onPressed: () => _open(add: true),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.buildPlan),
+              ),
             ],
           );
         }
         return ListView(
           padding: _pad,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.planVersion(plan.version),
-                    style: text.labelLarge,
+            Text(
+              _updated(l10n, plan.updatedAt),
+              style: text.labelLarge?.copyWith(color: c.muted),
+            ),
+            const SizedBox(height: 4),
+            for (final day in plan.days)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                margin: const EdgeInsets.only(top: 8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: day.id == _highlight ? primary : Colors.transparent,
+                    width: 2,
                   ),
                 ),
-                open,
-              ],
-            ),
-            const SizedBox(height: 8),
-            for (final day in plan.days)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          16,
-                          8,
-                          16,
-                          4,
+                child: Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 4, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            // The day number as a small badge: "1. Push"
+                            // would turn into "Push .1" in Arabic.
+                            CircleAvatar(
+                              radius: 13,
+                              backgroundColor: c.soft,
+                              child: Text(
+                                '${day.order}',
+                                style: text.labelMedium?.copyWith(
+                                  color: c.onSoft,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(day.name, style: text.titleMedium),
+                            ),
+                            IconButton(
+                              tooltip: l10n.editDay,
+                              onPressed: () => _open(dayId: day.id),
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                          ],
                         ),
-                        child: Text(
-                          '${day.order}. ${day.name}',
-                          style: text.titleLarge,
-                        ),
-                      ),
-                      for (final e in day.exercises)
-                        ListTile(
-                          dense: true,
-                          title: Text(e.name),
-                          trailing: Text(_describe(e)),
-                        ),
-                    ],
+                        if (day.exercises.isEmpty)
+                          Text(
+                            l10n.noExercisesInDay,
+                            style: text.bodySmall?.copyWith(color: c.muted),
+                          ),
+                        // One line per exercise: name … sets × reps.
+                        for (final e in day.exercises)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: 12,
+                              top: 4,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    e.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  _describe(e),
+                                  style: text.bodyMedium?.copyWith(
+                                    color: c.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => _open(add: true),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.addDay),
+            ),
           ],
         );
       },

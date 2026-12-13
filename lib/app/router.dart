@@ -78,8 +78,11 @@ GoRouter createRouter(SessionProvider session) {
                       // /coach/clients/{linkId}/plan: the plan builder
                       GoRoute(
                         path: 'plan',
+                        // ?day={id}: open on that day · ?add=1: new day
                         builder: (_, state) => PlanBuilderScreen(
                           linkId: state.pathParameters['linkId']!,
+                          dayId: state.uri.queryParameters['day'],
+                          addDay: state.uri.queryParameters['add'] == '1',
                         ),
                       ),
                       // /coach/clients/{linkId}/chat: chat icon on the page

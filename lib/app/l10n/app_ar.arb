@@ -330,5 +330,14 @@
   "upNextTitle": "التالي",
   "setXofY": "المجموعة {n} من {of}",
   "levelUpMoment": "ارتقاء! {name}",
-  "restingNow": "استراحة"
+  "restingNow": "استراحة",
+  "planSavedShort": "تم حفظ الخطة ✓",
+  "updatedToday": "عُدّلت اليوم",
+  "updatedOn": "عُدّلت {date}",
+  "editDay": "تعديل اليوم",
+  "linkSuperset": "سوبر سِت مع التالي",
+  "unlinkSuperset": "إلغاء السوبر سِت",
+  "repRangeShort": "نطاق",
+  "fixedShort": "ثابت",
+  "timeShort": "وقت"
 }

@@ -6,12 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 /// A PlanService that keeps the plan in memory instead of Firestore.
 class _FakePlans extends PlanService {
   Plan? stored;
+  int? target; // weeklyTarget sent with the last save
 
   @override
   Stream<Plan?> watch(String linkId) => Stream.value(stored);
 
   @override
-  Future<int> save(String linkId, List<PlanDay> days) async {
+  Future<int> save(
+    String linkId,
+    List<PlanDay> days, {
+    int? weeklyTarget,
+  }) async {
+    target = weeklyTarget;
     stored = Plan(version: (stored?.version ?? 0) + 1, days: days);
     return stored!.version;
   }
@@ -69,5 +75,27 @@ void main() {
     expect(ed.dirty, isFalse);
     await ed.save();
     expect(ed.version, 2);
+  });
+
+  test('sessions per week follow the number of days (max 7)', () async {
+    ed.addDay('Push');
+    ed.addDay('Pull');
+    ed.addDay('Legs');
+    await ed.save();
+    expect(plans.target, 3);
+    for (var i = 0; i < 6; i++) {
+      ed.addDay('Extra $i');
+    }
+    await ed.save();
+    expect(plans.target, 7);
+  });
+
+  test('opens on the day it was asked for', () async {
+    ed.addDay('Push');
+    ed.addDay('Pull');
+    await ed.save();
+    final again = PlanEditor(plans, 'c_k', startDayId: ed.days[1].id);
+    await again.load();
+    expect(again.day?.name, 'Pull');
   });
 }

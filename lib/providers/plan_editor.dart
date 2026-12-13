@@ -13,10 +13,11 @@ import '../services/plan_service.dart';
 /// client never sees a half-built plan, and one save = one new version
 /// ("changes apply from the next session", SPEC §5).
 class PlanEditor extends ChangeNotifier {
-  PlanEditor(this._service, this.linkId);
+  PlanEditor(this._service, this.linkId, {this.startDayId});
 
   final PlanService _service;
   final String linkId;
+  final String? startDayId; // open on this day (✏ on a day card)
 
   List<PlanDay> _days = [];
   int _version = 0;
@@ -39,6 +40,8 @@ class PlanEditor extends ChangeNotifier {
     final plan = await _service.watch(linkId).first;
     _days = plan?.days ?? [];
     _version = plan?.version ?? 0;
+    final i = _days.indexWhere((d) => d.id == startDayId);
+    if (i != -1) _selected = i;
     _loading = false;
     notifyListeners();
   }
@@ -103,7 +106,12 @@ class PlanEditor extends ChangeNotifier {
     _saving = true;
     notifyListeners();
     try {
-      _version = await _service.save(linkId, _days);
+      // Sessions per week = number of days (1–7: the rules' range).
+      _version = await _service.save(
+        linkId,
+        _days,
+        weeklyTarget: _days.isEmpty ? null : _days.length.clamp(1, 7),
+      );
       _dirty = false;
     } finally {
       _saving = false;

@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'text_case.dart';
 
 /// How an exercise is measured (SPEC §5):
@@ -9,13 +11,15 @@ enum ExerciseType { repRange, fixedReps, time }
 /// The coach's plan for one link. Document id = the link id.
 /// [version] goes up on every save; changes apply from the next session.
 class Plan {
-  const Plan({required this.version, required this.days});
+  const Plan({required this.version, required this.days, this.updatedAt});
 
-  final int version;
+  final int version; // kept for the rules and history; not shown any more
   final List<PlanDay> days;
+  final DateTime? updatedAt; // "Updated today" on the plan tab
 
   factory Plan.fromMap(Map<String, dynamic> m) => Plan(
     version: (m['version'] as num? ?? 0).toInt(),
+    updatedAt: (m['updatedAt'] as Timestamp?)?.toDate(),
     days: [
       for (final d in (m['days'] as List? ?? const []))
         PlanDay.fromMap(Map<String, dynamic>.from(d as Map)),

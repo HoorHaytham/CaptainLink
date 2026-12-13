@@ -651,5 +651,21 @@
       }
     }
   },
-  "restingNow": "Resting"
+  "restingNow": "Resting",
+  "planSavedShort": "Plan saved ✓",
+  "updatedToday": "Updated today",
+  "updatedOn": "Updated {date}",
+  "@updatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "editDay": "Edit day",
+  "linkSuperset": "Superset with next",
+  "unlinkSuperset": "Unlink superset",
+  "repRangeShort": "Range",
+  "fixedShort": "Fixed",
+  "timeShort": "Time"
 }

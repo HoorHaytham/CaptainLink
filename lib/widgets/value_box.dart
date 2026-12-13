@@ -42,7 +42,12 @@ class ValueBox extends StatelessWidget {
             child: Column(
               children: [
                 Text(label, style: text.labelSmall?.copyWith(color: c.muted)),
-                Text(value, style: text.titleLarge),
+                // Numbers read left to right, also in Arabic ("8–12").
+                Text(
+                  value,
+                  textDirection: TextDirection.ltr,
+                  style: text.titleLarge,
+                ),
               ],
             ),
           ),

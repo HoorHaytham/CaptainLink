@@ -18,7 +18,10 @@ class PlanService {
   /// A transaction reads the current version and writes version + 1 as
   /// one step, so two quick saves can't both end up with the same number.
   /// Returns the new version number.
-  Future<int> save(String linkId, List<PlanDay> days) {
+  ///
+  /// [weeklyTarget]: sessions per week follow the number of days
+  /// (decided Dec 13), written in the same transaction as the plan.
+  Future<int> save(String linkId, List<PlanDay> days, {int? weeklyTarget}) {
     return _db.runTransaction((tx) async {
       final snap = await tx.get(_doc(linkId));
       final current = (snap.data()?['version'] as num?)?.toInt() ?? 0;
@@ -26,6 +29,11 @@ class PlanService {
         ...Plan(version: current + 1, days: days).toMap(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
+      if (weeklyTarget != null) {
+        tx.update(_db.collection('links').doc(linkId), {
+          'weeklyTarget': weeklyTarget,
+        });
+      }
       return current + 1;
     });
   }

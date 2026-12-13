@@ -2083,6 +2083,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resting'**
   String get restingNow;
+
+  /// No description provided for @planSavedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan saved ✓'**
+  String get planSavedShort;
+
+  /// No description provided for @updatedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated today'**
+  String get updatedToday;
+
+  /// No description provided for @updatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {date}'**
+  String updatedOn(String date);
+
+  /// No description provided for @editDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit day'**
+  String get editDay;
+
+  /// No description provided for @linkSuperset.
+  ///
+  /// In en, this message translates to:
+  /// **'Superset with next'**
+  String get linkSuperset;
+
+  /// No description provided for @unlinkSuperset.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink superset'**
+  String get unlinkSuperset;
+
+  /// No description provided for @repRangeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get repRangeShort;
+
+  /// No description provided for @fixedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get fixedShort;
+
+  /// No description provided for @timeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeShort;
 }
 
 class _AppLocalizationsDelegate
