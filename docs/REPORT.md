@@ -37,19 +37,20 @@ Two roles, chosen at sign-up: **Coach** and **Client**. A coach–client **link*
 | `users/{uid}` | name, role, photoUrl, lang, tier, activeClientCount, fcmTokens | Role fixed at sign-up |
 | `invites/{id}` | coachId, type, weeklyTarget, weekStart, email?, status | The QR code holds the id |
 | `links/{coachId_clientId}` | type, status, weeklyTarget, weekStart, nextSession, package | **The id is the pair**, so "are these two linked?" is one lookup |
-| `links/{id}/workouts/{id}` | day, sets [{exercise, kg, reps/seconds, levelUp}], loggedBy, createdAt, finishedAt, edited | Nested, so membership comes from the path |
+| `links/{id}/workouts/{id}` | day, sets [{exercise, kg, reps/seconds, levelUp}], live {next set, rest end}, loggedBy, createdAt, finishedAt, edited | Nested, so membership comes from the path |
 | `links/{id}/assessments/{id}` | date, results {metric: value}, custom, note, filePath, photoPaths | Nested like workouts |
-| `plans/{linkId}` | version, days [{name, exercises […]}] | Saved with a transaction (version + 1) |
-| `chats/{linkId}/messages/{id}` | senderId, type (text, image, voice, sessionTime, workoutDay), payload | |
+| `plans/{linkId}` | version, updatedAt, days [{name, warmup […], exercises […], cooldown […]}]; each exercise may carry the coach's own steps + a show/hide switch | Saved with a transaction (version + 1), which also sets sessions per week = number of days |
+| `chats/{linkId}/messages/{id}` | senderId, type (text, image, voice, sessionTime, workoutDay, photo), payload | A photo card is only written by the client, for their own photo |
 | `photos/{id}` | clientId, coachId, path, sharedWithCoach | Private unless shared |
 | `summaries/{linkId}_{week}` | AI text | Written only by the server |
 | `library/{coachId}/exercises/{id}` | custom exercises | Private to the coach |
+| `library/{coachId}/workouts/{id}` | saved days and stretch sets: name, kind (day, warmup, cooldown), exercises | Private to the coach; plans get a copy |
 
 Files live in private Supabase buckets (`avatars`, `progress`, `chat`, `assessments`), opened through 1-hour signed URLs. Folder names carry the uid or link id, so the storage policies can check access from the path.
 
 ## 4. Security
 
-All checks run on the server, so an edited app can't skip them. **46 rules tests** run against the local emulator.
+All checks run on the server, so an edited app can't skip them. **49 rules tests** run against the local emulator.
 - Only the two people in a link can read it, its workouts, chat and assessments. In-gym clients can't read `plans`.
 - A workout is written only by its logger, editable for 24 h; after Finish, edits are marked "Edited".
 - A **paused** link is read-only everywhere (sessions, chat, plan, assessments).
@@ -71,7 +72,7 @@ The coach taps "Write this week's summary" on a client's page. The Edge Function
 3. sends only those facts (numbers and exercise names, no names or emails) to **Gemini** (`gemini-3.5-flash-lite`) with a JSON `responseSchema`, so the answer always has the same fields (headline, sessions, wins, stalled, missed, focus);
 4. saves it in `summaries/` and pushes "AI summary ready" to the coach.
 
-Why this design: the model never does maths and can't invent numbers; the key stays on the server; the app gets clean fields to display, in the coach's language.
+Why this design: the model never does maths and can't invent numbers; the key stays on the server; the app gets clean fields to display, in the language the app shows (Arabic in Modern Standard Arabic). The focus is for the rest of this week while 2+ days are left, else for next week, and the card says which week it covers and when it was written.
 
 ## 7. Device features and local storage
 
@@ -89,11 +90,15 @@ Camera/gallery (`image_picker`) for profile and progress photos; **QR** code inv
 | The AI writes, the server counts | Reliable numbers, no hallucinated stats, structured output. |
 | Writes in a session aren't awaited by the UI | Logging works without signal; Firestore syncs later. |
 | Lapse = pause, never delete | Coaches keep their history; clients keep read-only access. |
+| Live state inside the workout doc (`live`: next set, rest end) | The watcher's "Up next" and rest countdown come from the same document as the sets, so they never disagree and need no extra listener. |
+| Saved workouts are copied, not linked | Editing one client's day never changes the saved one or other clients' plans, and clients never need to read the coach's library. |
+| Arabic in Modern Standard Arabic; exercise and machine names stay English | Fusha reads correctly for every Arab client; gyms label machines in English, so that's what clients look for. Body parts, muscles and units are translated with a fixed map. |
+| Coach's own "How to do it" steps per exercise | The library's steps are English only; a coach writes Arabic cues once per plan and can hide them. |
 
 ## 9. Testing
 
-- **62 Dart tests** (`flutter test`): session rules (level up, suggested day, last time, 24 h lock), week maths, progress, redirect guards, plan editor, assessment comparison and number parsing, and widget tests for loading/empty/error states, Arabic RTL, dark mode, the responsive shell (rotation keeps state; no overflow at 320 dp with 130 % text).
-- **46 security-rules tests** (Firestore emulator), allowed and denied cases.
+- **85 Dart tests** (`flutter test`): session rules (level up, suggested day, last time, 24 h lock, live "up next", best set and volume), the inline number cell, saved-day copies and warm-up/cool-down round trips, week maths, progress, redirect guards, plan editor, assessment comparison and number parsing, and widget tests for loading/empty/error states, Arabic RTL, dark mode, the responsive shell (rotation keeps state; no overflow at 320 dp with 130 % text).
+- **49 security-rules tests** (Firestore emulator), allowed and denied cases.
 - **Deno tests** for the AI fact counting.
 - Manual two-account runs on Android emulators for every step (live session, chat, push, invites).
 

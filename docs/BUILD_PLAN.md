@@ -34,7 +34,7 @@ Buffer: if a step slips, cut from the bottom of this list first: tiers UI → as
 
 ## Course requirement checklist (must be visible in the demo)
 - [x] Firebase Auth with roles + profile image (step 2)
-- [ ] Firestore + security rules (steps 3, 13) — rules + emulator tests done in step 3; final check in 13
+- [x] Firestore + security rules (steps 3, 13, 14) — 49 emulator tests, deployed Dec 13
 - [x] Storage + a REST API (steps 2, 5)
 - [x] Provider + StreamProvider (steps 1, 7)
 - [x] Protected routes (step 2)
@@ -43,8 +43,8 @@ Buffer: if a step slips, cut from the bottom of this list first: tiers UI → as
 - [x] Camera/gallery + one more device capability: microphone, vibration (steps 2, 9, 7) — QR scanning (camera) added in step 4
 - [x] Local storage: SharedPreferences (steps 1, 5)
 - [ ] Persisted real-time two-account workflow (step 7)
-- [ ] README: install, config, testing, no secrets (step 14)
-- [ ] Short technical report: architecture, data model, APIs, AI, key decisions (step 14)
+- [x] README: install, config, testing, no secrets (step 14)
+- [x] Short technical report: architecture, data model, APIs, AI, key decisions (step 14) — docs/REPORT.md
 
 Source: `docs/project_description.pdf`. Note C: "Firebase Storage … **or any other storage backend**", so Supabase Storage is allowed. Auth must be Firebase Auth; push must use FCM.
 

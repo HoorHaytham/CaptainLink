@@ -70,12 +70,12 @@ Demo accounts (one coach, two clients) are given to the graders separately. Neve
 ```powershell
 flutter test
 ```
-62 Dart tests: models, session logic (level up, suggested day, 24 h lock), week maths, progress, redirect guards, plan editor, assessments, and widget tests for loading/empty/error states, dark mode, Arabic RTL and the responsive shell.
+85 Dart tests: models, session logic (level up, suggested day, 24 h lock, live "up next", best set and volume), week maths, progress, redirect guards, plan editor (saved-day copies, warm-up/cool-down), the inline number cell, title case, assessments, and widget tests for loading/empty/error states, dark mode, Arabic RTL and the responsive shell.
 
 ```powershell
 firebase emulators:exec --only firestore "npm --prefix test_rules test"
 ```
-46 security-rules tests against the local Firestore emulator (port 8085): allowed and denied cases for every collection, tier limit, pause/resume counter, packages, assessments, chat, photos. Run `npm --prefix test_rules install` once first.
+49 security-rules tests against the local Firestore emulator (port 8085): allowed and denied cases for every collection, tier limit, pause/resume counter, packages, assessments, chat (including the progress-photo card), photos, saved workouts. Run `npm --prefix test_rules install` once first.
 
 ```powershell
 npx deno@2 test supabase/functions/summary/facts_test.ts
