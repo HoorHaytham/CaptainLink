@@ -594,9 +594,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get libraryBrowse => 'المكتبة';
 
   @override
-  String get libraryMine => 'تماريني';
-
-  @override
   String get searchExercises => 'ابحث عن تمرين (بالإنجليزية)';
 
   @override
@@ -622,10 +619,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noteOptional => 'ملاحظة (اختياري)';
-
-  @override
-  String get noCustomYet =>
-      'لا توجد تمارين خاصة بك بعد. أضف الحركات غير الموجودة في المكتبة.';
 
   @override
   String deleteExerciseTitle(String name) {

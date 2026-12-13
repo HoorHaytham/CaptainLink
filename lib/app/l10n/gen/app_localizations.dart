@@ -1136,12 +1136,6 @@ abstract class AppLocalizations {
   /// **'Library'**
   String get libraryBrowse;
 
-  /// No description provided for @libraryMine.
-  ///
-  /// In en, this message translates to:
-  /// **'My exercises'**
-  String get libraryMine;
-
   /// No description provided for @searchExercises.
   ///
   /// In en, this message translates to:
@@ -1195,12 +1189,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note (optional)'**
   String get noteOptional;
-
-  /// No description provided for @noCustomYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No custom exercises yet. Add moves the library doesn\'t have.'**
-  String get noCustomYet;
 
   /// No description provided for @deleteExerciseTitle.
   ///

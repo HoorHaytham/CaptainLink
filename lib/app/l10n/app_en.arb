@@ -325,7 +325,6 @@
   "inviteGone": "This invite was used or cancelled",
   "myCoach": "Your coach",
   "libraryBrowse": "Library",
-  "libraryMine": "My exercises",
   "searchExercises": "Search exercises (English)",
   "libraryOffline": "Offline: showing saved exercises",
   "libraryLoadFailed": "Couldn't load exercises. Check your connection.",
@@ -335,7 +334,6 @@
   "exerciseName": "Exercise name",
   "bodyPart": "Body part",
   "noteOptional": "Note (optional)",
-  "noCustomYet": "No custom exercises yet. Add moves the library doesn't have.",
   "deleteExerciseTitle": "Delete {name}?",
   "@deleteExerciseTitle": {
     "placeholders": {

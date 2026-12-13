@@ -590,9 +590,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryBrowse => 'Library';
 
   @override
-  String get libraryMine => 'My exercises';
-
-  @override
   String get searchExercises => 'Search exercises (English)';
 
   @override
@@ -619,10 +616,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noteOptional => 'Note (optional)';
-
-  @override
-  String get noCustomYet =>
-      'No custom exercises yet. Add moves the library doesn\'t have.';
 
   @override
   String deleteExerciseTitle(String name) {

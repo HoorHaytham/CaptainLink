@@ -18,7 +18,7 @@ import '../../widgets/states.dart';
 import '../auth/auth_helpers.dart';
 import '../../widgets/exercise_terms.dart';
 
-enum _Source { library, mine, saved }
+enum _Source { library, saved }
 
 /// Coach's Library tab (SPEC §5): the public GIF library from the REST
 /// API, plus the coach's own custom exercises.
@@ -71,7 +71,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final l10n = AppLocalizations.of(context);
     try {
       await context.read<CustomExerciseService>().add(uid, e);
-      setState(() => _source = _Source.mine);
+      setState(() => _source = _Source.library);
     } catch (_) {
       if (mounted) showSnack(context, l10n.authErrGeneric);
     }
@@ -89,14 +89,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
 
     return Scaffold(
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: AdaptiveShell.barSpace(context)),
-        child: FloatingActionButton.extended(
-          onPressed: () => _addCustom(me.uid),
-          icon: const Icon(Icons.add),
-          label: Text(l10n.newExercise),
-        ),
-      ),
+      // "New exercise" belongs to the exercises, not to Saved workouts.
+      floatingActionButton: _source == _Source.saved
+          ? null
+          : Padding(
+              padding: EdgeInsets.only(bottom: AdaptiveShell.barSpace(context)),
+              child: FloatingActionButton.extended(
+                onPressed: () => _addCustom(me.uid),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.newExercise),
+              ),
+            ),
       body: SafeArea(
         // CustomScrollView = one scroll area made of "slivers": the
         // header parts and the grid scroll together as one page.
@@ -112,32 +115,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     style: text.headlineMedium,
                   ),
                   const SizedBox(height: 16),
-                  SegmentedButton<_Source>(
-                    segments: [
-                      ButtonSegment(
-                        value: _Source.library,
-                        label: Text(l10n.libraryBrowse),
-                        icon: const Icon(Icons.public),
-                      ),
-                      ButtonSegment(
-                        value: _Source.mine,
-                        label: Text(l10n.libraryMine),
-                        icon: const Icon(Icons.person_outline),
-                      ),
-                      // Saved workouts and stretch sets (#18). Not while
-                      // picking: the picker adds single exercises.
-                      if (widget.onPick == null)
+                  // Picking for a plan = single exercises only: no tabs.
+                  if (widget.onPick == null)
+                    SegmentedButton<_Source>(
+                      segments: [
                         ButtonSegment(
-                          value: _Source.saved,
-                          label: Text(l10n.librarySaved),
-                          icon: const Icon(Icons.bookmark_outline),
+                          value: _Source.library,
+                          label: Text(l10n.libraryBrowse),
                         ),
-                    ],
-                    showSelectedIcon: false,
-                    selected: {_source},
-                    onSelectionChanged: (s) =>
-                        setState(() => _source = s.first),
-                  ),
+                        // Saved workouts and stretch sets (#18). Not while
+                        // picking: the picker adds single exercises.
+                        if (widget.onPick == null)
+                          ButtonSegment(
+                            value: _Source.saved,
+                            label: Text(l10n.librarySaved),
+                          ),
+                      ],
+                      showSelectedIcon: false,
+                      selected: {_source},
+                      onSelectionChanged: (s) =>
+                          setState(() => _source = s.first),
+                    ),
                   if (_source == _Source.library) ...[
                     const SizedBox(height: 12),
                     TextField(
@@ -157,9 +155,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
             if (_source == _Source.library)
-              _LibraryGrid(onPick: widget.onPick)
-            else if (_source == _Source.mine)
-              _MineGrid(stream: _mine!, coachId: me.uid, onPick: widget.onPick)
+              _LibraryGrid(mine: _mine!, coachId: me.uid, onPick: widget.onPick)
             else
               _SavedList(coachId: me.uid),
             // Room for the floating nav bar + FAB.
@@ -210,16 +206,37 @@ const _gridShape = SliverGridDelegateWithMaxCrossAxisExtent(
   childAspectRatio: 0.78,
 );
 
+/// One grid for everything (Hoor's call, Dec 13): the coach's own
+/// exercises first, filtered by the same search and body part chips,
+/// then the public library. Own ones carry the small "Custom" tag and
+/// can be deleted from their sheet.
 class _LibraryGrid extends StatelessWidget {
-  const _LibraryGrid({this.onPick});
+  const _LibraryGrid({required this.mine, required this.coachId, this.onPick});
 
+  final Stream<List<Exercise>> mine;
+  final String coachId;
   final void Function(Exercise)? onPick;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => StreamBuilder<List<Exercise>>(
+    stream: mine,
+    // Own exercises failing to load must not hide the library.
+    builder: (context, snap) => _grid(context, snap.data ?? const []),
+  );
+
+  Widget _grid(BuildContext context, List<Exercise> own) {
     final l10n = AppLocalizations.of(context);
     final lib = context.watch<LibraryProvider>();
-    final items = lib.items;
+    final q = lib.query.toLowerCase();
+    final bp = lib.bodyPart;
+    final service = context.read<CustomExerciseService>();
+    final items = [
+      for (final e in own)
+        if (e.name.toLowerCase().contains(q) &&
+            (bp == null || e.bodyParts.contains(bp)))
+          e,
+      ...lib.items,
+    ];
 
     if (items.isEmpty) {
       return SliverToBoxAdapter(
@@ -259,8 +276,15 @@ class _LibraryGrid extends StatelessWidget {
             itemCount: items.length,
             itemBuilder: (context, i) => ExerciseTile(
               exercise: items[i],
-              onTap: () =>
-                  showExerciseDetails(context, items[i], onPick: onPick),
+              onTap: () => showExerciseDetails(
+                context,
+                items[i],
+                // Own exercises can be deleted, but not while picking.
+                onDelete: items[i].custom && onPick == null
+                    ? () => service.delete(coachId, items[i].id)
+                    : null,
+                onPick: onPick,
+              ),
             ),
           ),
         ),
@@ -272,56 +296,6 @@ class _LibraryGrid extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _MineGrid extends StatelessWidget {
-  const _MineGrid({required this.stream, required this.coachId, this.onPick});
-
-  final Stream<List<Exercise>> stream;
-  final String coachId;
-  final void Function(Exercise)? onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final service = context.read<CustomExerciseService>();
-    return StreamBuilder<List<Exercise>>(
-      stream: stream,
-      builder: (context, snap) {
-        // Slivers: a plain widget must be wrapped to sit in a sliver list.
-        final state = snapshotState(snap);
-        if (state != null) return SliverToBoxAdapter(child: state);
-        final items = snap.data!;
-        if (items.isEmpty) {
-          return SliverToBoxAdapter(
-            child: EmptyState(
-              icon: Icons.add_circle_outline,
-              message: l10n.noCustomYet,
-            ),
-          );
-        }
-        return SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          sliver: SliverGrid.builder(
-            gridDelegate: _gridShape,
-            itemCount: items.length,
-            itemBuilder: (context, i) => ExerciseTile(
-              exercise: items[i],
-              onTap: () => showExerciseDetails(
-                context,
-                items[i],
-                // While picking, no deleting: one job per screen.
-                onDelete: onPick == null
-                    ? () => service.delete(coachId, items[i].id)
-                    : null,
-                onPick: onPick,
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }
