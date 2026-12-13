@@ -65,6 +65,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -76,6 +77,7 @@ flutter:
 
   assets:
     - assets/fonts/licenses/
+    - assets/logo/app_icon.png
 
   # Fonts are bundled (not downloaded at runtime) so the app looks the same offline.
   # Variable fonts: one file covers every weight.
@@ -99,3 +101,14 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
           weight: 700
+
+# App icon (run once: dart run flutter_launcher_icons). Adaptive icon =
+# the dumbbell-and-chain on its own layer + a berry background, so any
+# launcher shape (circle, squircle) crops it nicely.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/logo/app_icon.png
+  adaptive_icon_background: "#7A1042"
+  adaptive_icon_foreground: assets/logo/icon_foreground.png
+  min_sdk_android: 21

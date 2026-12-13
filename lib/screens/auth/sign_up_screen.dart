@@ -8,6 +8,7 @@ import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/redirect.dart';
 import '../../models/user_role.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/photo_picker.dart';
 import '../../widgets/user_avatar.dart';
 import 'auth_helpers.dart';
@@ -76,7 +77,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
             padding: const EdgeInsets.all(24),
             children: [
               const SizedBox(height: 24),
-              Text(l10n.createAccount, style: text.headlineMedium),
+              Row(
+                children: [
+                  const AppLogo(size: 44),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(l10n.createAccount, style: text.headlineMedium),
+                  ),
+                ],
+              ),
               const SizedBox(height: 24),
               Center(
                 child: Column(

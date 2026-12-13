@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/app_logo.dart';
 
 /// Shown while we find out who is signed in and their role.
 /// The sign-out button is an escape hatch if the profile never loads.
@@ -17,6 +18,8 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            const AppLogo(size: 96),
+            const SizedBox(height: 32),
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
             Text(l10n.loadingAccount),

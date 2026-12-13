@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/redirect.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/app_logo.dart';
 import 'auth_helpers.dart';
 
 /// Email + password log-in (L8). On success we do NOT navigate here:
@@ -72,7 +73,12 @@ class _LoginScreenState extends State<LoginScreen> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              const SizedBox(height: 48),
+              const SizedBox(height: 32),
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppLogo(size: 80),
+              ),
+              const SizedBox(height: 20),
               Text(l10n.appTitle, style: text.displaySmall),
               const SizedBox(height: 8),
               Text(l10n.welcome, style: text.bodyLarge),

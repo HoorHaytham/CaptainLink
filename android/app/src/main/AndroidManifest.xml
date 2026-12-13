@@ -2,7 +2,7 @@
     <!-- Voice notes in chat (step 9). Android asks the user the first time. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
-        android:label="captain_link"
+        android:label="CaptainLink"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
