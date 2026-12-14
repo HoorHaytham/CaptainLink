@@ -23,7 +23,29 @@ class AuthService {
   /// Emits the signed-in user's id, or null when signed out.
   /// Firebase saves the login on the phone, so after an app restart
   /// this emits the same id again (persistent session).
-  Stream<String?> uidChanges() => _auth.authStateChanges().map((u) => u?.uid);
+  ///
+  /// At start-up the saved login is checked with the server (reload):
+  /// if the account was deleted in the meantime, we sign out at once
+  /// instead of trusting the saved login until its token runs out (up
+  /// to an hour). No signal = keep the saved login (offline use).
+  Stream<String?> uidChanges() => _auth.authStateChanges().asyncMap((u) async {
+    if (u == null) return null;
+    try {
+      await u.reload();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found' || e.code == 'user-disabled') {
+        accountGone = true;
+        await _auth.signOut(); // emits null next
+        return null;
+      }
+    } catch (_) {
+      // offline or a slow network: carry on with the saved login
+    }
+    return u.uid;
+  });
+
+  /// The saved login's account no longer exists (shown on log-in once).
+  bool accountGone = false;
 
   String? get currentEmail => _auth.currentUser?.email;
 

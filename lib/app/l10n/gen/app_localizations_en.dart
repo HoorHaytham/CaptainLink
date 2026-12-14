@@ -1431,4 +1431,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startProfilePhoto => 'Add a profile photo';
+
+  @override
+  String get accountGone =>
+      'This account doesn\'t exist any more. Log in with another one or create a new account.';
+
+  @override
+  String get accountNoProfile =>
+      'This account isn\'t finished: its profile is missing. Tap Create an account and sign up again with the same email and password.';
 }

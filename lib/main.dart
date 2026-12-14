@@ -102,6 +102,7 @@ Future<void> main() async {
           create: (_) => SessionProvider(
             uidChanges: auth.uidChanges(),
             watchUser: users.watch,
+            onMissingProfile: auth.signOut,
           ),
         ),
       ],

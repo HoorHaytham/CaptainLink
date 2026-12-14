@@ -1431,4 +1431,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startProfilePhoto => 'أضف صورة شخصية';
+
+  @override
+  String get accountGone =>
+      'هذا الحساب لم يعد موجودًا. سجّل الدخول بحساب آخر أو أنشئ حسابًا جديدًا.';
+
+  @override
+  String get accountNoProfile =>
+      'هذا الحساب غير مكتمل لأن ملفه الشخصي مفقود. اضغط إنشاء حساب وسجّل مجددًا بالبريد وكلمة المرور نفسيهما.';
 }

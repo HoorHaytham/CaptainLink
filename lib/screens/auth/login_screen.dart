@@ -4,12 +4,15 @@ import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/redirect.dart';
+import '../../providers/session_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_logo.dart';
 import 'auth_helpers.dart';
 
 /// Email + password log-in (L8). On success we do NOT navigate here:
 /// the session changes and the router guard moves us to the right home.
+enum _Notice { accountGone, noProfile }
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -22,6 +25,25 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
+
+  // Why we're back here, if the app sent us (read once, then cleared).
+  // Only WHICH message is kept; build() translates it in the app's
+  // language.
+  _Notice? _notice;
+
+  @override
+  void initState() {
+    super.initState();
+    final session = context.read<SessionProvider>();
+    final auth = context.read<AuthService>();
+    if (auth.accountGone) {
+      _notice = _Notice.accountGone;
+    } else if (session.profileMissing) {
+      _notice = _Notice.noProfile;
+    }
+    auth.accountGone = false;
+    session.clearNotice();
+  }
 
   @override
   void dispose() {
@@ -80,6 +102,21 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 8),
               Text(l10n.welcome, style: text.bodyLarge),
               const SizedBox(height: 28),
+              if (_notice != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Card(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: const Icon(Icons.info_outline),
+                      title: Text(switch (_notice!) {
+                        _Notice.accountGone => l10n.accountGone,
+                        _Notice.noProfile => l10n.accountNoProfile,
+                      }),
+                    ),
+                  ),
+                ),
               TextFormField(
                 controller: _email,
                 decoration: InputDecoration(labelText: l10n.email),

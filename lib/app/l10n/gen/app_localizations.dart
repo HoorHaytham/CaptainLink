@@ -2617,6 +2617,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a profile photo'**
   String get startProfilePhoto;
+
+  /// No description provided for @accountGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This account doesn\'t exist any more. Log in with another one or create a new account.'**
+  String get accountGone;
+
+  /// No description provided for @accountNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'This account isn\'t finished: its profile is missing. Tap Create an account and sign up again with the same email and password.'**
+  String get accountNoProfile;
 }
 
 class _AppLocalizationsDelegate

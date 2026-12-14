@@ -813,5 +813,7 @@
       }
     }
   },
-  "startProfilePhoto": "Add a profile photo"
+  "startProfilePhoto": "Add a profile photo",
+  "accountGone": "This account doesn't exist any more. Log in with another one or create a new account.",
+  "accountNoProfile": "This account isn't finished: its profile is missing. Tap Create an account and sign up again with the same email and password."
 }
