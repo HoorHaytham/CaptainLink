@@ -671,8 +671,6 @@
   },
   "photoNoLongerShared": "Photo no longer shared",
   "chatMedia": "Media",
-  "mediaPhotos": "Photos",
-  "mediaVoice": "Voice notes",
   "noMediaYet": "Nothing here yet.",
   "aiFocusThisWeek": "Focus for the rest of this week",
   "aiCovers": "Week of {week} · written {when}",

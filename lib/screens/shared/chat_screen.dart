@@ -13,6 +13,7 @@ import '../../models/chat_message.dart';
 import '../../models/link.dart';
 import '../../models/plan.dart';
 import '../../providers/session_provider.dart';
+import '../../services/share_latest.dart';
 import '../../services/chat_service.dart';
 import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
@@ -39,14 +40,17 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   late Stream<Link?> _link = context.read<LinkService>().watch(widget.linkId);
-  late Stream<List<ChatMessage>> _messages = context.read<ChatService>().watch(
-    widget.linkId,
+  // shareLatest: the chat AND the Media screen listen to this one stream;
+  // Media opens later, so it must get the latest list at once (a plain
+  // Firestore stream gives a late listener nothing until a new message).
+  late Stream<List<ChatMessage>> _messages = shareLatest(
+    context.read<ChatService>().watch(widget.linkId),
   );
 
   // After an error a Firestore listener is dead: listen again.
   void _retry() => setState(() {
     _link = context.read<LinkService>().watch(widget.linkId);
-    _messages = context.read<ChatService>().watch(widget.linkId);
+    _messages = shareLatest(context.read<ChatService>().watch(widget.linkId));
   });
   Stream<AppUser?>? _other;
 
@@ -97,8 +101,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 icon: const Icon(Icons.perm_media_outlined),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) =>
-                        ChatMediaScreen(link: link, messages: _messages),
+                    builder: (_) => ChatMediaScreen(messages: _messages),
                   ),
                 ),
               ),

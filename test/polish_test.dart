@@ -206,6 +206,20 @@ void main() {
       expect(find.byTooltip('Clients'), findsOneWidget);
     });
 
+    testWidgets('tablet upright: bottom bar; tablet sideways: side bar', (
+      tester,
+    ) async {
+      screen(tester, 800, 1280); // Pixel Tablet in dp, portrait
+      await tester.pumpWidget(shell(const SizedBox.expand()));
+      expect(
+        tester.getRect(find.byType(FloatingNavBar)).top,
+        greaterThan(1100),
+      );
+      screen(tester, 1280, 800); // rotated
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byType(FloatingNavBar)).left, lessThan(100));
+    });
+
     testWidgets('Arabic landscape: the side bar is on the right', (
       tester,
     ) async {

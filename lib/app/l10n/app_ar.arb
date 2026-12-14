@@ -339,8 +339,6 @@
   "progressPhotoCard": "📸 صورة تقدّم · {date}",
   "photoNoLongerShared": "لم تعد الصورة مشارَكة",
   "chatMedia": "الوسائط",
-  "mediaPhotos": "الصور",
-  "mediaVoice": "الرسائل الصوتية",
   "noMediaYet": "لا يوجد شيء هنا بعد.",
   "aiFocusThisWeek": "ركّز بقية هذا الأسبوع على",
   "aiCovers": "أسبوع {week} · كُتب {when}",

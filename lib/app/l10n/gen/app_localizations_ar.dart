@@ -1162,12 +1162,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chatMedia => 'الوسائط';
 
   @override
-  String get mediaPhotos => 'الصور';
-
-  @override
-  String get mediaVoice => 'الرسائل الصوتية';
-
-  @override
   String get noMediaYet => 'لا يوجد شيء هنا بعد.';
 
   @override

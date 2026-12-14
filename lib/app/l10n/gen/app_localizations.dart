@@ -2132,18 +2132,6 @@ abstract class AppLocalizations {
   /// **'Media'**
   String get chatMedia;
 
-  /// No description provided for @mediaPhotos.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos'**
-  String get mediaPhotos;
-
-  /// No description provided for @mediaVoice.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice notes'**
-  String get mediaVoice;
-
   /// No description provided for @noMediaYet.
   ///
   /// In en, this message translates to:

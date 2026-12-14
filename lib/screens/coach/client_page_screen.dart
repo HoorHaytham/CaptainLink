@@ -18,6 +18,7 @@ import '../../services/plan_service.dart';
 import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
 import '../../services/workout_service.dart';
+import '../../widgets/adaptive_shell.dart';
 import '../../widgets/ai_summary_card.dart';
 import '../../widgets/assessments_view.dart';
 import '../../widgets/link_settings_sheet.dart';
@@ -126,6 +127,18 @@ class _ClientPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= AdaptiveShell.wideFrom;
+    final tabBar = TabBar(
+      isScrollable: !wide,
+      tabAlignment: wide ? TabAlignment.fill : TabAlignment.start,
+      tabs: [
+        Tab(text: l10n.tabOverview),
+        Tab(text: l10n.tabPlan),
+        Tab(text: l10n.tabHistory),
+        Tab(text: l10n.tabAssessments),
+        Tab(text: l10n.tabPackage),
+      ],
+    );
     // DefaultTabController links the TabBar (titles) with the
     // TabBarView (pages) so swiping and tapping stay in sync.
     return DefaultTabController(
@@ -166,30 +179,31 @@ class _ClientPage extends StatelessWidget {
               icon: const Icon(Icons.settings_outlined),
             ),
           ],
-          // The tabs don't all fit on a phone, so the row scrolls. The fade
+          // Phone: the tabs don't all fit, so the row scrolls, and the fade
           // at the end edge hints "there's more →" (← in Arabic).
+          // Tablet / landscape (wide): fixed tabs share the full width.
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(kTextTabBarHeight),
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (rect) => LinearGradient(
-                begin: AlignmentDirectional.centerStart,
-                end: AlignmentDirectional.centerEnd,
-                colors: const [Colors.white, Colors.white, Colors.transparent],
-                stops: const [0, 0.85, 1],
-              ).createShader(rect, textDirection: Directionality.of(context)),
-              child: TabBar(
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                tabs: [
-                  Tab(text: l10n.tabOverview),
-                  Tab(text: l10n.tabPlan),
-                  Tab(text: l10n.tabHistory),
-                  Tab(text: l10n.tabAssessments),
-                  Tab(text: l10n.tabPackage),
-                ],
-              ),
-            ),
+            child: wide
+                ? tabBar
+                : ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (rect) =>
+                        LinearGradient(
+                          begin: AlignmentDirectional.centerStart,
+                          end: AlignmentDirectional.centerEnd,
+                          colors: const [
+                            Colors.white,
+                            Colors.white,
+                            Colors.transparent,
+                          ],
+                          stops: const [0, 0.85, 1],
+                        ).createShader(
+                          rect,
+                          textDirection: Directionality.of(context),
+                        ),
+                    child: tabBar,
+                  ),
           ),
         ),
         body: TabBarView(

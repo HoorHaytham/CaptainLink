@@ -51,7 +51,7 @@ A paused link is read-only for both sides.
 - Progress: level-up card, per-exercise trend, personal bests.
 - Progress photos: private by default, each shows its date; "Send to coach" also posts a "📸 Progress photo · date" card in the chat (**decided Dec 13**), which shows "no longer shared" after Stop sharing.
 **Shared**
-- Chat: text, images, voice notes, "Set session time" card (client confirms), "Send workout day" card, progress-photo card; a Media view with all pictures and voice notes (**decided Dec 13**).
+- Chat: text, images, voice notes, "Set session time" card (client confirms), "Send workout day" card, progress-photo card; a Media view with all pictures (**decided Dec 13**; voice notes removed from it Dec 14, they stay in the chat).
 - Week tracking: a day ticks automatically when its session is logged (coach never ticks by hand); missed days show; resets on the week start day.
 - **Level up:** when ANY set reaches the top of its rep range → suggest a heavier weight next time. Only for rep-range exercises. Fixed-rep and timed exercises track personal bests instead.
 - Push notifications that open the related screen.

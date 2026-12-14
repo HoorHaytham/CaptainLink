@@ -1161,12 +1161,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatMedia => 'Media';
 
   @override
-  String get mediaPhotos => 'Photos';
-
-  @override
-  String get mediaVoice => 'Voice notes';
-
-  @override
   String get noMediaYet => 'Nothing here yet.';
 
   @override

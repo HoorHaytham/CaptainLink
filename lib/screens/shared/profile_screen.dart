@@ -185,9 +185,8 @@ class ProfileScreen extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 32),
-            // kDebugMode is false in release builds, so this button is
-            // removed from the real app completely.
-            if (kDebugMode && user != null) ...[
+            // Demo helpers: never in a normal release build (see _demoTools).
+            if (_demoTools && user != null) ...[
               FilledButton.tonalIcon(
                 onPressed: () => _loadDemoData(context, user),
                 icon: const Icon(Icons.science_outlined),
@@ -286,3 +285,8 @@ class _EditableAvatarState extends State<_EditableAvatar> {
     );
   }
 }
+
+/// The demo buttons show in debug builds, and in a fast release build for
+/// the emulators made with --dart-define=DEMO_TOOLS=true. A normal
+/// release build (the one for users) never has them.
+const _demoTools = kDebugMode || bool.fromEnvironment('DEMO_TOOLS');

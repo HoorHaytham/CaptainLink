@@ -15,9 +15,15 @@ class AdaptiveShell extends StatelessWidget {
     required this.child,
   });
 
-  /// L4 breakpoint: from 600 dp (a phone in landscape, a tablet) height
-  /// is short and width is plenty, so the bar moves to the side.
+  /// L4 breakpoint: from 600 dp wide a screen counts as "wide".
   static const wideFrom = 600.0;
+
+  /// The bar goes to the side only in LANDSCAPE (wide and wider than tall):
+  /// there height is short and width is plenty. A tablet held upright is
+  /// 800 dp wide but tall, so it keeps the bottom bar like a phone
+  /// (decided Dec 14).
+  static bool sideBar(Size size) =>
+      size.width >= wideFrom && size.width > size.height;
 
   /// Content wider than this is hard to read; centre it instead.
   static const maxContentWidth = 840.0;
@@ -25,7 +31,7 @@ class AdaptiveShell extends StatelessWidget {
   /// Room the floating bottom bar takes over a tab's content, for
   /// buttons that must sit above it. 0 when the bar is on the side.
   static double barSpace(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < wideFrom ? 88 : 0;
+      sideBar(MediaQuery.sizeOf(context)) ? 0 : 88;
 
   final List<NavItem> items;
   final int currentIndex;
@@ -36,7 +42,7 @@ class AdaptiveShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth >= wideFrom;
+        final wide = sideBar(constraints.biggest);
         // ONE tree shape for both layouts: if `child` moved to another
         // place in the tree on rotation, Flutter would rebuild it from
         // scratch and every tab would lose its state (even a live
@@ -60,7 +66,9 @@ class AdaptiveShell extends StatelessWidget {
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxWidth: wide ? maxContentWidth : double.infinity,
+                      // Long lines are hard to read on any wide screen,
+                      // bar on the side or not.
+                      maxWidth: maxContentWidth,
                     ),
                     child: child,
                   ),
