@@ -171,16 +171,19 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 24),
-            // The guided tour again (decided Dec 14).
-            if (user != null)
+            // The guided tour, only until it has run once (decided Dec 14).
+            if (user != null && !settings.tourSeen(user.uid)) ...[
+              const SizedBox(height: 24),
               OutlinedButton.icon(
-                key: TourKeys.profileTour,
-                onPressed: () =>
-                    startTour(context, coach: user.role == UserRole.coach),
+                onPressed: () => startTour(
+                  context,
+                  uid: user.uid,
+                  coach: user.role == UserRole.coach,
+                ),
                 icon: const Icon(Icons.tour_outlined),
                 label: Text(l10n.takeTour),
               ),
+            ],
             const SizedBox(height: 32),
             // kDebugMode is false in release builds, so this button is
             // removed from the real app completely.

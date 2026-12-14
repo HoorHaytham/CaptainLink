@@ -1585,12 +1585,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Switch between Arabic and English, light and dark.';
 
   @override
-  String get tourAgainTitle => 'See this again';
-
-  @override
-  String get tourAgainBody => 'You can take this tour any time from here.';
-
-  @override
   String get tourHomeTitle => 'Your home';
 
   @override

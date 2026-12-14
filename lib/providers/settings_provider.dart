@@ -38,6 +38,14 @@ class SettingsProvider extends ChangeNotifier {
   bool introSeen(String uid) => _prefs.introSeen(uid);
   void markIntroSeen(String uid) => _prefs.setIntroSeen(uid);
 
+  /// The guided tour ran once (finished or skipped): Profile stops
+  /// offering it.
+  bool tourSeen(String uid) => _prefs.tourSeen(uid);
+  void markTourSeen(String uid) {
+    _prefs.setTourSeen(uid);
+    notifyListeners(); // "Take the tour" disappears now
+  }
+
   bool startHidden(String uid) => _prefs.startHidden(uid);
   void hideStart(String uid) {
     _prefs.setStartHidden(uid);

@@ -37,6 +37,10 @@ class PrefsService {
   Future<void> setIntroSeen(String uid) =>
       _prefs.setBool('intro_seen_$uid', true);
 
+  bool tourSeen(String uid) => _prefs.getBool('tour_seen_$uid') ?? false;
+  Future<void> setTourSeen(String uid) =>
+      _prefs.setBool('tour_seen_$uid', true);
+
   bool startHidden(String uid) => _prefs.getBool('start_hidden_$uid') ?? false;
   Future<void> setStartHidden(String uid) =>
       _prefs.setBool('start_hidden_$uid', true);

@@ -2888,18 +2888,6 @@ abstract class AppLocalizations {
   /// **'Switch between Arabic and English, light and dark.'**
   String get tourSettingsBody;
 
-  /// No description provided for @tourAgainTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'See this again'**
-  String get tourAgainTitle;
-
-  /// No description provided for @tourAgainBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You can take this tour any time from here.'**
-  String get tourAgainBody;
-
   /// No description provided for @tourHomeTitle.
   ///
   /// In en, this message translates to:

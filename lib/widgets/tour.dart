@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../app/l10n/gen/app_localizations.dart';
+import '../providers/settings_provider.dart';
 
 /// The guided tour (decided Dec 14): the app dims the screen, lights up
 /// ONE real button at a time with a short bubble, and Next moves on,
 /// switching tabs by itself. Shown once after the intro pages, and any
-/// time from Profile → "Take the tour".
+/// time from Profile → "Take the tour" until it has
+/// run once (finished or skipped), then the button goes away.
 ///
 /// How it finds the buttons: each target on a screen is wrapped in a
 /// KeyedSubtree with one of the GlobalKeys below. A GlobalKey can tell
@@ -30,7 +33,6 @@ class TourKeys {
   // Both (whole tabs like Plan or Chat have no target: the page itself
   // is the point, so it is only lightly dimmed under a centred bubble)
   static final profileSettings = GlobalKey(debugLabel: 'tour.profileSettings');
-  static final profileTour = GlobalKey(debugLabel: 'tour.profileTour');
 }
 
 /// One stop of the tour: which tab, what to light up (null = just a
@@ -114,12 +116,6 @@ List<TourStep> coachTour(AppLocalizations l) => [
     title: l.tourSettingsTitle,
     body: l.tourSettingsBody,
   ),
-  TourStep(
-    path: '/coach/profile',
-    target: TourKeys.profileTour,
-    title: l.tourAgainTitle,
-    body: l.tourAgainBody,
-  ),
 ];
 
 List<TourStep> clientTour(AppLocalizations l) => [
@@ -160,17 +156,16 @@ List<TourStep> clientTour(AppLocalizations l) => [
     title: l.tourSettingsTitle,
     body: l.tourSettingsBody,
   ),
-  TourStep(
-    path: '/client/profile',
-    target: TourKeys.profileTour,
-    title: l.tourAgainTitle,
-    body: l.tourAgainBody,
-  ),
 ];
 
 /// Starts the tour on top of everything (the root Overlay, above the
 /// nav bar and sheets). Ends on Skip or Done, back on the first tab.
-void startTour(BuildContext context, {required bool coach}) {
+void startTour(
+  BuildContext context, {
+  required String uid,
+  required bool coach,
+}) {
+  final settings = context.read<SettingsProvider>();
   final l = AppLocalizations.of(context);
   // Drop optional stops whose target isn't on its page right now. These
   // all sit on the first tab, which is always built (other tabs keep
@@ -187,6 +182,7 @@ void startTour(BuildContext context, {required bool coach}) {
       router: router,
       onEnd: () {
         entry.remove();
+        settings.markTourSeen(uid);
         router.go(steps.first.path);
       },
     ),

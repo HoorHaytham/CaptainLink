@@ -34,7 +34,7 @@ void showIntroOnce(
         // Then the guided tour over the real screens (decided Dec 14).
         // Once, like the intro; Profile → "Take the tour" replays it.
         .then((_) {
-          if (context.mounted) startTour(context, coach: coach);
+          if (context.mounted) startTour(context, uid: uid, coach: coach);
         });
   });
 }

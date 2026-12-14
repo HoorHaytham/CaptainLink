@@ -1586,12 +1586,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'بدّل بين العربية والإنجليزية، والوضع الفاتح والداكن.';
 
   @override
-  String get tourAgainTitle => 'شاهدها مرة أخرى';
-
-  @override
-  String get tourAgainBody => 'يمكنك أخذ هذه الجولة في أي وقت من هنا.';
-
-  @override
   String get tourHomeTitle => 'صفحتك الرئيسية';
 
   @override
