@@ -112,11 +112,21 @@ The watch screen follows every tick on Ahmed's phone: sets done, **Up next**, th
 
 <img src="screenshots/remote/17_coach_list_after.png" width="420">
 
-## 9. Chat
+## 9. Progress photos and chat
 
-**Coach:** the chat icon on the client page. Text, pictures, voice notes, a "Send workout day" card, and a Media view with every picture. A push opens the chat on the other phone.
+**Client:** Progress → **Add photo** → Camera or Gallery. Each photo shows its date and stays **private** (only the client sees it). Ahmed adds a *before* and an *after* photo, opens the after one → **Send to coach**.
 
-<img src="screenshots/remote/18_coach_chat.png" width="420">
+<img src="screenshots/remote/21_client_send_photo.png" width="300">
+
+The sent photo gets a lime ✈ mark; the before photo is still private.
+
+<img src="screenshots/remote/22_client_photo_shared.png" width="300">
+
+**Coach:** the chat gets a **📸 Progress photo · Mon, Dec 14** card, under the coach's earlier message. The chat also does pictures, voice notes, a "Send workout day" card and a Media view with every picture; each message pushes to the other phone.
+
+<img src="screenshots/remote/23_coach_photo_card.png" width="420">
+
+> Say: "The photo sits in a private Supabase bucket. Sending it copies the file into a folder the coach may read and sets `sharedWithCoach`; the rules only let the coach read shared photos. If Ahmed taps Stop sharing, the card says 'no longer shared'."
 
 ## 10. AI weekly summary (Pro)
 
@@ -128,7 +138,7 @@ The watch screen follows every tick on Ahmed's phone: sets done, **Up next**, th
 
 ---
 
-## Demo order (remote focus, about 6 minutes)
+## Demo order (remote focus, about 7 minutes)
 
 | # | Phone | Do | Shows |
 |---|---|---|---|
@@ -140,4 +150,5 @@ The watch screen follows every tick on Ahmed's phone: sets done, **Up next**, th
 | 6 | Coach | Live now → Watch | StreamProvider, real time on two accounts |
 | 7 | Client | Finish | Week tick on both, push to coach |
 | 8 | Client | Progress | Personal bests |
-| 9 | Coach | Chat, then AI summary | Chat, Gemini via Edge Function |
+| 9 | Client | Add photo → Send to coach | Gallery/camera, private by default, chat card |
+| 10 | Coach | Chat, then AI summary | Chat, Gemini via Edge Function |
