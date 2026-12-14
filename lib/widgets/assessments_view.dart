@@ -155,8 +155,6 @@ class _AssessmentCard extends StatelessWidget {
               ] else if (a.filePath != null)
                 Text(
                   a.fileName ?? l10n.assessmentFromFile,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: text.bodyMedium?.copyWith(color: c.muted),
                 ),
             ],
@@ -230,11 +228,7 @@ class AssessmentDetailsScreen extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false, // swipe back (SPEC §12)
         titleSpacing: 20,
-        title: Text(
-          shortDate(context, a.date),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: Text(shortDate(context, a.date)),
         actions: [
           if (onEdit != null)
             PopupMenuButton<bool>(

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../app/l10n/gen/app_localizations.dart';
+import '../app/theme.dart';
 import '../models/plan.dart';
 import '../models/session_logic.dart';
 import '../models/workout.dart';
@@ -85,22 +86,14 @@ class SessionCard extends StatelessWidget {
               title: Text(
                 l10n.pickDay,
                 style: Theme.of(ctx).textTheme.titleLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
             for (final d in plan.days)
               ListTile(
                 leading: CircleAvatar(child: Text('${d.order}')),
-                title: Text(
-                  d.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                title: Text(d.name),
                 subtitle: Text(
                   d.exercises.map((e) => e.name).take(3).join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 onTap: () => Navigator.pop(ctx, d),
               ),
@@ -171,6 +164,7 @@ class SessionCard extends StatelessWidget {
               return _card(
                 context,
                 icon: Icons.check_circle,
+                done: true,
                 title: l10n.doneToday(today.dayName),
                 subtitle: l10n.setsCount(today.sets.length),
                 actions: [
@@ -209,22 +203,34 @@ class SessionCard extends StatelessWidget {
     required String title,
     required String subtitle,
     required List<Widget> actions,
+    bool done = false,
   }) {
+    final c = Theme.of(context).extension<AppColors>()!;
+    final scheme = Theme.of(context).colorScheme;
+    final lead = Icon(icon, color: done ? c.progress : scheme.primary);
+    final head = Text(title);
+    final sub = Text(subtitle);
+    // One action fits on the same line: no extra button row, no empty
+    // band under the text. Two actions (Other day + Start) get a row.
+    if (actions.length == 1) {
+      return Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: ListTile(
+          contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 6),
+          leading: lead,
+          title: head,
+          subtitle: sub,
+          trailing: actions.single,
+        ),
+      );
+    }
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 12, 12),
         child: Column(
           children: [
-            ListTile(
-              leading: Icon(icon),
-              title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            ListTile(leading: lead, title: head, subtitle: sub),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [

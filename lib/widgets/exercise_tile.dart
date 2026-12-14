@@ -116,13 +116,13 @@ class ExerciseTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(child: ExerciseGif(exercise, animate: false)),
-                    _label(text, c, sub, 1),
+                    _label(text, c, sub),
                   ],
                 )
               : Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [_label(text, c, sub, 1, big: true)],
+                  children: [_label(text, c, sub, big: true)],
                 ),
         ),
       ),
@@ -132,20 +132,16 @@ class ExerciseTile extends StatelessWidget {
   Widget _label(
     TextTheme text,
     AppColors c,
-    String sub,
-    int lines, {
+    String sub, {
     bool big = false,
   }) => Padding(
     padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          exercise.name,
-          maxLines: lines,
-          overflow: TextOverflow.ellipsis,
-          style: big ? text.titleMedium : text.titleSmall,
-        ),
+        // No line limit: the picture above shrinks to make room, so a
+        // long name is never cut.
+        Text(exercise.name, style: big ? text.titleMedium : text.titleSmall),
         if (sub.isNotEmpty)
           Text(
             sub,

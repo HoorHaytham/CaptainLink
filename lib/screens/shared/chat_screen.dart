@@ -287,32 +287,20 @@ class _ComposerState extends State<_Composer> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_outlined),
-              title: Text(
-                l10n.sendPhoto,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              title: Text(l10n.sendPhoto),
               onTap: () => Navigator.pop(ctx, 'photo'),
             ),
             // Session time is for in-gym clients only (SPEC §4).
             if (isCoach && widget.link.type == LinkType.inGym)
               ListTile(
                 leading: const Icon(Icons.event),
-                title: Text(
-                  l10n.setSessionTime,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                title: Text(l10n.setSessionTime),
                 onTap: () => Navigator.pop(ctx, 'time'),
               ),
             if (isCoach)
               ListTile(
                 leading: const Icon(Icons.fitness_center),
-                title: Text(
-                  l10n.sendWorkoutDay,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                title: Text(l10n.sendWorkoutDay),
                 onTap: () => Navigator.pop(ctx, 'day'),
               ),
           ],
@@ -386,22 +374,14 @@ class _ComposerState extends State<_Composer> {
               child: Text(
                 l10n.pickDay,
                 style: Theme.of(ctx).textTheme.titleMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
             for (final d in days)
               ListTile(
                 title: Text(
                   d.name.isEmpty ? l10n.dayNumber(d.order + 1) : d.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-                subtitle: Text(
-                  l10n.exercisesCount(d.exercises.length),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                subtitle: Text(l10n.exercisesCount(d.exercises.length)),
                 onTap: () => Navigator.pop(ctx, d),
               ),
           ],

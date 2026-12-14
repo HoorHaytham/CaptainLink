@@ -86,8 +86,6 @@ class _ProgressPhotosSectionState extends State<ProgressPhotosSection> {
                   child: Text(
                     l10n.progressPhotos,
                     style: Theme.of(context).textTheme.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 _uploading
@@ -358,8 +356,6 @@ class _SharedPhotosStripState extends State<SharedPhotosStrip> {
               Text(
                 l10n.progressPhotos,
                 style: Theme.of(context).textTheme.titleMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 8),
               SizedBox(

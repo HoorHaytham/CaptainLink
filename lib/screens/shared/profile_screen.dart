@@ -71,12 +71,7 @@ class ProfileScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          user.name,
-                          style: text.titleLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        Text(user.name, style: text.titleLarge),
                         Text(user.email, style: text.bodyMedium),
                       ],
                     ),
@@ -94,11 +89,7 @@ class ProfileScreen extends StatelessWidget {
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.workspace_premium_outlined),
-                    title: Text(
-                      l10n.subscription,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    title: Text(l10n.subscription),
                     trailing: Text(
                       tierName(user.tier),
                       style: text.titleMedium,
@@ -121,12 +112,7 @@ class ProfileScreen extends StatelessWidget {
               key: TourKeys.profileSettings,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.theme,
-                  style: text.titleMedium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(l10n.theme, style: text.titleMedium),
                 const SizedBox(height: 8),
                 SegmentedButton<ThemeMode>(
                   segments: [
@@ -147,12 +133,7 @@ class ProfileScreen extends StatelessWidget {
                   onSelectionChanged: (s) => settings.setThemeMode(s.first),
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  l10n.language,
-                  style: text.titleMedium,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(l10n.language, style: text.titleMedium),
                 const SizedBox(height: 8),
                 SegmentedButton<String>(
                   // Language names stay in their own language on purpose.

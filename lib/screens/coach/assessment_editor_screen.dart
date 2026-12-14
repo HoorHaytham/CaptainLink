@@ -203,25 +203,12 @@ class _AssessmentEditorScreenState extends State<AssessmentEditorScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.event_outlined),
-              title: Text(
-                l10n.assessmentDate,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                shortDate(context, _date),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              title: Text(l10n.assessmentDate),
+              subtitle: Text(shortDate(context, _date)),
               onTap: _pickDate,
             ),
             const SizedBox(height: 8),
-            Text(
-              l10n.assessmentTemplate,
-              style: text.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            Text(l10n.assessmentTemplate, style: text.titleMedium),
             const SizedBox(height: 8),
             // Two number fields per row.
             Wrap(
@@ -250,25 +237,12 @@ class _AssessmentEditorScreenState extends State<AssessmentEditorScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            Text(
-              l10n.assessmentCustom,
-              style: text.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            Text(l10n.assessmentCustom, style: text.titleMedium),
             for (final (i, r) in _custom.indexed)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(
-                  r.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(
-                  '${formatValue(r.value)} ${r.unit}'.trim(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                title: Text(r.name),
+                subtitle: Text('${formatValue(r.value)} ${r.unit}'.trim()),
                 trailing: IconButton(
                   tooltip: l10n.remove,
                   onPressed: () => setState(() => _custom.removeAt(i)),
@@ -292,12 +266,7 @@ class _AssessmentEditorScreenState extends State<AssessmentEditorScreen> {
               decoration: InputDecoration(labelText: l10n.noteOptional),
             ),
             const SizedBox(height: 12),
-            Text(
-              l10n.assessmentFile,
-              style: text.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            Text(l10n.assessmentFile, style: text.titleMedium),
             const SizedBox(height: 8),
             if (_fileName != null)
               Card(
@@ -307,11 +276,7 @@ class _AssessmentEditorScreenState extends State<AssessmentEditorScreen> {
                         ? Icons.picture_as_pdf_outlined
                         : Icons.image_outlined,
                   ),
-                  title: Text(
-                    _fileName!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  title: Text(_fileName!),
                   trailing: IconButton(
                     tooltip: l10n.remove,
                     onPressed: _removeFile,
@@ -329,12 +294,7 @@ class _AssessmentEditorScreenState extends State<AssessmentEditorScreen> {
                 ),
               ),
             const SizedBox(height: 20),
-            Text(
-              l10n.assessmentPhotos,
-              style: text.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            Text(l10n.assessmentPhotos, style: text.titleMedium),
             const SizedBox(height: 8),
             SizedBox(
               height: 96,

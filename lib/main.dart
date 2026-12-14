@@ -29,6 +29,7 @@ import 'services/link_service.dart';
 import 'services/notifications.dart';
 import 'services/photo_service.dart';
 import 'services/plan_service.dart';
+import 'services/truncation_probe.dart';
 import 'services/prefs_service.dart';
 import 'services/push_service.dart';
 import 'services/storage_service.dart';
@@ -69,6 +70,7 @@ Future<void> main() async {
   final push = PushService();
   final workouts = WorkoutService(push);
 
+  TruncationProbe.start();
   runApp(
     // MultiProvider (L6): puts our providers at the top of the widget
     // tree, so any screen below can read them.

@@ -46,8 +46,6 @@ class StretchList extends StatelessWidget {
               title: Text(
                 warmup ? l10n.warmupTitle : l10n.cooldownTitle,
                 style: text.titleSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
             for (final e in items)
@@ -57,11 +55,7 @@ class StretchList extends StatelessWidget {
                   start: 72,
                   end: 16,
                 ),
-                title: Text(
-                  e.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                title: Text(e.name),
                 trailing: Text(
                   setsTimesTarget(context, e),
                   style: text.bodyMedium?.copyWith(color: c.muted),

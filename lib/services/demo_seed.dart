@@ -102,6 +102,8 @@ class DemoSeed {
         : 'Accepted ${invites.length} invite(s). Now tap it on the coach.';
   }
 
+  // Library ids (ExerciseDB) so the tiles and sheets show the real GIF.
+  // Wall Sit has no library match: it stays a custom exercise.
   static final _demoDays = [
     const PlanDay(
       id: 'd1',
@@ -109,6 +111,7 @@ class DemoSeed {
       order: 1,
       exercises: [
         PlanExercise(
+          exerciseId: 'EIeI8Vf',
           name: 'Bench Press',
           type: ExerciseType.repRange,
           sets: 3,
@@ -117,6 +120,7 @@ class DemoSeed {
           weight: 40,
         ),
         PlanExercise(
+          exerciseId: '67n3r98',
           name: 'Shoulder Press',
           type: ExerciseType.fixedReps,
           sets: 3,
@@ -124,6 +128,7 @@ class DemoSeed {
           weight: 14,
         ),
         PlanExercise(
+          exerciseId: 'VBAWRPG',
           name: 'Plank',
           type: ExerciseType.time,
           sets: 2,
@@ -137,6 +142,7 @@ class DemoSeed {
       order: 2,
       exercises: [
         PlanExercise(
+          exerciseId: '7F1DVzn',
           name: 'Lat Pulldown',
           type: ExerciseType.repRange,
           sets: 3,
@@ -145,6 +151,7 @@ class DemoSeed {
           weight: 35,
         ),
         PlanExercise(
+          exerciseId: 'fUBheHs',
           name: 'Seated Row',
           type: ExerciseType.repRange,
           sets: 3,
@@ -154,6 +161,7 @@ class DemoSeed {
           supersetWithNext: true,
         ),
         PlanExercise(
+          exerciseId: '3s4NnTh',
           name: 'Biceps Curl',
           type: ExerciseType.fixedReps,
           sets: 3,
@@ -168,6 +176,7 @@ class DemoSeed {
       order: 3,
       exercises: [
         PlanExercise(
+          exerciseId: 'qXTaZnJ',
           name: 'Squat',
           type: ExerciseType.repRange,
           sets: 4,
@@ -176,6 +185,7 @@ class DemoSeed {
           weight: 50,
         ),
         PlanExercise(
+          exerciseId: '10Z2DXU',
           name: 'Leg Press',
           type: ExerciseType.repRange,
           sets: 3,

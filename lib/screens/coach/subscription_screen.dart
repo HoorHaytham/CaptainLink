@@ -128,8 +128,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               ? l10n.tierNoLimit
                               : l10n.tierClients(t.maxClients!),
                           style: text.titleMedium,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                         Text(
                           t.isPaid
@@ -209,16 +207,8 @@ class _KeepDialogState extends State<_KeepDialog> {
                       builder: (context, snap) => CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
                         value: _keep.contains(l.id),
-                        title: Text(
-                          snap.data?.name ?? '…',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          linkTypeName(l10n, l.type),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        title: Text(snap.data?.name ?? '…'),
+                        subtitle: Text(linkTypeName(l10n, l.type)),
                         // Can't tick more than the plan allows.
                         onChanged:
                             _keep.contains(l.id) || _keep.length < widget.max

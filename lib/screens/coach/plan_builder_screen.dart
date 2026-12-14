@@ -521,12 +521,7 @@ class _ExerciseCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        e.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleMedium,
-                      ),
+                      Text(e.name, style: text.titleMedium),
                       Text(
                         [
                           _typeName(l10n),
@@ -742,12 +737,7 @@ class _TargetSheetState extends State<_TargetSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            _e.name,
-            style: text.titleLarge,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          Text(_e.name, style: text.titleLarge),
           const SizedBox(height: 16),
           SegmentedButton<ExerciseType>(
             segments: [
@@ -856,12 +846,7 @@ class _DetailsEditorState extends State<_DetailsEditor> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                widget.e.name,
-                style: text.titleLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              Text(widget.e.name, style: text.titleLarge),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _youtube,
@@ -888,19 +873,10 @@ class _DetailsEditorState extends State<_DetailsEditor> {
               ),
               // "How to do it" for this client (#34): the coach's own
               // steps (any language) and whether the client sees them.
-              Text(
-                l10n.howToDoIt,
-                style: text.titleMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              Text(l10n.howToDoIt, style: text.titleMedium),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(
-                  l10n.stepsShow,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                title: Text(l10n.stepsShow),
                 value: _showSteps,
                 onChanged: (v) => setState(() => _showSteps = v),
               ),

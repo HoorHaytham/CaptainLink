@@ -548,12 +548,7 @@ class _LivePanel extends StatelessWidget {
                 l10n.upNextTitle,
                 style: text.labelMedium?.copyWith(color: c.muted),
               ),
-              Text(
-                next,
-                style: text.titleLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              Text(next, style: text.titleLarge),
               Text(
                 [
                   l10n.setXofY(live.nextSet ?? 1, live.nextOf ?? 1),
@@ -700,12 +695,7 @@ class _PastSession extends StatelessWidget {
             margin: const EdgeInsets.only(top: 12),
             child: ListTile(
               leading: const Icon(Icons.sticky_note_2_outlined),
-              title: Text(
-                l10n.coachNote,
-                style: text.labelMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              title: Text(l10n.coachNote, style: text.labelMedium),
               subtitle: Text(w.notes, style: text.bodyLarge),
             ),
           ),
@@ -775,12 +765,7 @@ class _PastSession extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  style: text.titleSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(name, style: text.titleSmall),
                 Text(
                   '${l10n.setsCount(sets.length)} · '
                   '${l10n.bestSetLabel(bestText)}',
@@ -835,20 +820,11 @@ class _FinishedDialog extends StatelessWidget {
         backgroundColor: c.progress,
         child: Icon(Icons.check, size: 32, color: c.onProgress),
       ),
-      title: Text(
-        l10n.sessionDoneTitle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(l10n.sessionDoneTitle, textAlign: TextAlign.center),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            w.dayName,
-            style: text.titleMedium,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          Text(w.dayName, style: text.titleMedium),
           const SizedBox(height: 4),
           Text(
             [
@@ -986,12 +962,7 @@ class _ExerciseLog extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              exercise.name,
-              style: text.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            Text(exercise.name, style: text.titleMedium),
             Text(
               [
                 setsTimesTarget(context, exercise),
@@ -1144,12 +1115,7 @@ class _ExerciseWatch extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              name,
-              style: text.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            Text(name, style: text.titleMedium),
             for (final (i, s) in sets.indexed)
               _RiseIn(
                 key: ValueKey('$name#$i'),

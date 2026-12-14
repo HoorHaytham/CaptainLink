@@ -428,14 +428,7 @@ class _BodyPartFieldState extends State<_BodyPartField> {
               shrinkWrap: true,
               children: [
                 for (final o in options)
-                  ListTile(
-                    title: Text(
-                      o,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    onTap: () => onSelected(o),
-                  ),
+                  ListTile(title: Text(o), onTap: () => onSelected(o)),
               ],
             ),
           ),

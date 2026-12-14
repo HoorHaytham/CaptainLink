@@ -126,12 +126,7 @@ class _Details extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: text.titleSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                Text(title, style: text.titleSmall),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 6,
@@ -276,12 +271,7 @@ class _HowToDoIt extends StatelessWidget {
         child: ExpansionTile(
           shape: const Border(),
           collapsedShape: const Border(),
-          title: Text(
-            l10n.howToDoIt,
-            style: text.titleMedium,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          title: Text(l10n.howToDoIt, style: text.titleMedium),
           subtitle: tags.isEmpty
               ? null
               : Text(tags, style: text.labelSmall?.copyWith(color: c.muted)),

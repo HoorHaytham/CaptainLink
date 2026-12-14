@@ -76,14 +76,7 @@ class _AiSummaryCardState extends State<AiSummaryCard> {
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.aiSummary,
-                    style: text.titleMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Expanded(child: Text(l10n.aiSummary, style: text.titleMedium)),
                 _ProChip(),
               ],
             ),

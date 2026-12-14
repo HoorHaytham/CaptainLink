@@ -187,8 +187,6 @@ class _PhotoCard extends StatelessWidget {
             taken == null ? '' : shortDate(context, taken),
           ),
           style: text.titleSmall,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 8),
         StreamBuilder<ProgressPhoto?>(
@@ -481,8 +479,6 @@ class _WorkoutDayCard extends StatelessWidget {
               child: Text(
                 l10n.workoutDayCard(message.dayName),
                 style: Theme.of(context).textTheme.titleMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

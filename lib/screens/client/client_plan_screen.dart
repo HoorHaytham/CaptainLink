@@ -183,8 +183,6 @@ class _DayList extends StatelessWidget {
                         Text(
                           e.name,
                           style: Theme.of(context).textTheme.titleSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(details, style: TextStyle(color: c.muted)),
@@ -265,15 +263,9 @@ class _InGymSessionsState extends State<_InGymSessions> {
                   onTap: () => context.go(
                     '$clientHome/session/${widget.link.id}/${w.id}',
                   ),
-                  title: Text(
-                    w.dayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  title: Text(w.dayName),
                   subtitle: Text(
                     '${shortDate(context, w.date)} · ${l10n.setsCount(w.sets.length)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                   trailing: Icon(
                     w.sets.any((s) => s.levelUp)

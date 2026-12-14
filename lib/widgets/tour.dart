@@ -375,12 +375,7 @@ class _TourState extends State<_Tour> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                step.title,
-                style: text.titleMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              Text(step.title, style: text.titleMedium),
               const SizedBox(height: 6),
               Text(step.body, style: text.bodyMedium),
               const SizedBox(height: 8),
