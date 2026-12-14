@@ -2,27 +2,31 @@
 
 Two Android emulators side by side (both with Google Play):
 - **Left = Pixel_4 = coach** (`coach1@test.com`, Pro).
-- **Right = Pixel_4_2 = client.** Starts signed out; a new client signs up live.
+- **Right = Pixel_4_-2 = client.** Starts signed out; a new client signs up live.
 
 Target: about 12 minutes. "Say" lines are short on purpose: say them in your own words.
 
 ## 30 minutes before
 
-- [ ] Close Docker / WSL and other heavy apps (the emulators need the RAM).
+- [ ] Close Docker / WSL, Android Studio and the **tablet emulator** (the two phones need the RAM).
 - [ ] Cold-boot both emulators. If "System UI isn't responding" pops up, tap **Wait**.
-- [ ] Install the same build on both (`flutter build apk --debug`, then `adb -s <device> install -r build/app/outputs/flutter-apk/app-debug.apk`).
+- [ ] Install the same **release** build on both: much faster than debug on the emulators.
+  `flutter build apk --release --dart-define=DEMO_TOOLS=true`, then `adb -s <device> install -r build/app/outputs/flutter-apk/app-release.apk`.
+  `DEMO_TOOLS` keeps **Load demo data** and the test-notification button on Profile; a plain `--release` (for real phones) hides them.
+- [ ] Supabase SQL Editor: [supabase/videos_bucket.sql](../supabase/videos_bucket.sql) has been run once (coach video uploads fail without it).
 - [ ] **Wait for the client list before tapping** on the coach phone: the loading screen has a Log out button.
 - [ ] Coach: signed in, English, light theme, Clients tab, a real-looking name and photo (not "test"). Client emulator: signed out, on the login screen.
 - [ ] Pick a **new email** for the live sign-up (an email can sign up only once), e.g. `mona.demo@test.com`. Have a photo in the client emulator's gallery or use the emulator camera.
 - [ ] Coach Library → **Saved** has a saved "Push" day and a warm-up set (so step 3 is quick). Make them in a rehearsal.
-- [ ] Coach Profile → "Send me a test notification (debug)": the push must arrive. If not, check the internet and Google Play services.
+- [ ] Coach Profile → "Send me a test notification": the push must arrive. If not, check the internet and Google Play services.
 - [ ] Backup: **Sara** (in-gym) already has a plan with a warm-up, history, a session pack, an assessment and an AI summary. If a live step fails, continue the story with Sara.
 
 ## 1. The idea (1 min, coach screen)
 
-Say: "In Egypt clients call their trainer Captain. Coaches track clients in notebooks or WhatsApp spreadsheets: clients never see their progress, and packages are counted by hand. CaptainLink connects them live. Coaches pay a monthly tier (Free 3 clients, Pro 15, Studio 40); clients are free. If a coach stops paying, extra clients are paused, never deleted."
+Say: "In Egypt clients call their trainer Captain. Coaches track clients in notebooks or WhatsApp spreadsheets: clients never see their progress, and packages are counted by hand. CaptainLink connects them live. Coaches pay monthly: Free (3 clients), Pro 299 EGP (15 clients, AI, assessments, packages), Studio 699 (40), Unlimited 1,199. That's about 20 pounds a client on Pro, less than one session. Clients are free. If a coach stops paying, extra clients are paused, never deleted."
 
-Show: client list with weekly rings, filters, Profile → Subscription (tiers).
+Show: client list with weekly rings, filters, Profile → Subscription (the four tiers with prices).
+(Optional opener: the 7-slide pitch in [docs/pitch/CaptainLink_pitch.pptx](pitch/CaptainLink_pitch.pptx), about 4:20 with its speaker notes. Then cut this step to the Subscription screen.)
 
 ## 2. Invite → sign up (2 min)
 
@@ -30,7 +34,8 @@ Show: client list with weekly rings, filters, Profile → Subscription (tiers).
    Say: "The invite only asks what's needed to start. The rest is set later on the client's page."
    (The other choice, **QR code**, shows a QR: "On real phones the client scans this; emulator cameras can't scan another screen.")
 2. Client: **New here? Create an account** → role **Client**, name, email, password → sign up. The intro pages show once → **Let's start**.
-   Say: "Firebase Auth; the role is fixed at sign-up by the security rules."
+   The **guided tour** starts by itself: it dims the screen and lights up the real buttons one by one. Show 2 stops, then **Skip**.
+   Say: "Firebase Auth; the role is fixed at sign-up by the security rules. The tour runs once; Profile offers 'Take the tour' only until it has been seen."
 3. Client Home: the **Getting started** card + the invite → **Accept**. Then Getting started → **Add a profile photo** → Profile → photo from the **camera**.
    Say: "The photo goes to Supabase Storage; the checklist ticks itself from the real data." Home greets them with their photo: "Let's go, Mona!"
 4. Coach: the new client appears in the list **by themself** (StreamProvider), "4 of 15 clients".
@@ -44,6 +49,7 @@ Show: client list with weekly rings, filters, Profile → Subscription (tiers).
 3. Show the **Warm-up · dynamic** card at the top and **Cool-down · static** at the bottom; tap an exercise's **Reps** to show Range / Fixed / Time. Open ⋮ → details → **How to do it**: write one step in Arabic, keep "Show to client" on.
 4. **Save** → back on the Plan tab, the day is highlighted, "Updated today". Sessions per week now follow the number of days.
    Say: "The library comes from the ExerciseDB REST API, cached in SharedPreferences. Your own exercises sit in the same grid."
+   Optional (30 s): Library → open an exercise → **pencil** → the exercise editor: rename it (only for this coach), add a photo, steps, a YouTube link or a clip up to 1 min. "The public library never changes; these are the coach's own edits."
 5. **Session pack** tab → New → 10 sessions. Client Home shows "10 of 10 sessions left" (no confirm step).
 
 ## 4. Session time + push (1 min)
@@ -71,7 +77,7 @@ Show: client list with weekly rings, filters, Profile → Subscription (tiers).
 1. **Progress**: level-up card, personal bests.
 2. Progress photos (each shows its date) → add one → **Send to coach**. A "📸 Progress photo" card appears in the chat.
    Say: "Private by default; the coach can only see it while it's shared. Stop sharing and the card says 'no longer shared'."
-3. Chat: record a short **voice note** (microphone). Open **Media** (top of the chat): pictures and voice notes in one place.
+3. Chat: record a short **voice note** (microphone); it stays in the chat. Open **Media** (top of the chat): every picture sent in this chat, in one grid (empty chats say so instead of loading).
 
 ## 7. Assessment + AI (2 min, coach)
 
@@ -84,13 +90,15 @@ Show: client list with weekly rings, filters, Profile → Subscription (tiers).
 
 1. Profile → **Arabic**: the whole app flips right-to-left, in Modern Standard Arabic. Library: body parts and muscles in Arabic (exercise and machine names stay English, like gyms label them). Units: كجم, ث. **Dark** theme.
 2. Client in Arabic → plan → open the exercise: the coach's Arabic step from step 3.
-3. Rotate the coach emulator: the bottom bar moves to the side; the screen keeps its state.
+3. Rotate the coach emulator: sideways, the bottom bar moves to the side; upright again, it comes back. The screen keeps its state.
+   (On a tablet held upright the bar stays at the bottom and the client page's tabs spread across the full width.)
 4. Back to English / System.
 
 ## If something goes wrong
 
 | Problem | Do |
 |---|---|
+| Emulators slow | They run the release build; close the tablet emulator and Android Studio. |
 | Push doesn't arrive | Say it's the emulator's Play services; show the in-app result instead (both screens update live anyway). |
 | Live sign-up fails | Sign in on the client emulator as **Sara** and continue from step 4. |
 | App frozen / ANR | Tap Wait; if needed restart the app (the session survives, Firebase keeps the login). |
@@ -107,4 +115,4 @@ Show: client list with weekly rings, filters, Profile → Subscription (tiers).
 | AI integration | 15% | 7 |
 | User interactions + push | 15% | 2–6 (two accounts, live), 4 and 5 pushes |
 | Media, device, local storage | 10% | camera (2), QR (2), microphone (6), file picker (7), vibration (5), SharedPreferences (3) |
-| Code quality, testing, presentation | 5% | Mention: 85 Dart tests, 49 rules tests, `dart analyze` clean |
+| Code quality, testing, presentation | 5% | Mention: 96 Dart tests, 56 rules tests, `dart analyze` clean |
