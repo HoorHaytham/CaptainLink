@@ -46,6 +46,17 @@ Future<void> saveToMyWorkouts(BuildContext context, SavedWorkout w) async {
   final l10n = AppLocalizations.of(context);
   final uid = context.read<SessionProvider>().user!.uid;
   final service = context.read<SavedWorkoutService>();
+  // Already saved, unchanged? Say where it is instead of a duplicate.
+  final all = await _saved(
+    context,
+    w.kind,
+  ).first.catchError((Object _) => <SavedWorkout>[]);
+  final same = all.where(w.sameContentAs).firstOrNull;
+  if (!context.mounted) return;
+  if (same != null) {
+    showSnack(context, l10n.alreadySaved(same.name));
+    return;
+  }
   final name = await showTextPrompt(
     context,
     title: l10n.saveToWorkouts,
@@ -339,6 +350,48 @@ class _StretchRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The bookmark on a plan day: outlined = not saved yet (tap to save),
+/// filled = this exact day is already in My workouts (tap says where).
+class SaveDayButton extends StatefulWidget {
+  const SaveDayButton({super.key, required this.day});
+
+  final PlanDay day;
+
+  @override
+  State<SaveDayButton> createState() => _SaveDayButtonState();
+}
+
+class _SaveDayButtonState extends State<SaveDayButton> {
+  late final Stream<List<SavedWorkout>> _days = _saved(
+    context,
+    WorkoutKind.day,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final w = SavedWorkout.fromDay(widget.day);
+    return StreamBuilder<List<SavedWorkout>>(
+      stream: _days,
+      builder: (context, snap) {
+        final same = (snap.data ?? const []).where(w.sameContentAs).firstOrNull;
+        return IconButton(
+          tooltip: same == null
+              ? l10n.saveToWorkouts
+              : l10n.alreadySaved(same.name),
+          icon: Icon(
+            same == null ? Icons.bookmark_add_outlined : Icons.bookmark,
+            color: same == null ? null : Theme.of(context).colorScheme.primary,
+          ),
+          onPressed: () => same == null
+              ? saveToMyWorkouts(context, w)
+              : showSnack(context, l10n.alreadySaved(same.name)),
+        );
+      },
     );
   }
 }

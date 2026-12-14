@@ -382,12 +382,7 @@ class _DayView extends StatelessWidget {
                 ),
                 // Save this day for other clients (#18): a copy goes to
                 // the coach's library.
-                IconButton(
-                  tooltip: l10n.saveToWorkouts,
-                  icon: const Icon(Icons.bookmark_add_outlined),
-                  onPressed: () =>
-                      saveToMyWorkouts(context, SavedWorkout.fromDay(day)),
-                ),
+                SaveDayButton(key: ValueKey(day.id), day: day),
               ],
             ),
             const StretchSection(kind: WorkoutKind.warmup),

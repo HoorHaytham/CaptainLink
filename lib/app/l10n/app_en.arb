@@ -911,5 +911,15 @@
   "discardSession": "Discard",
   "discardTitle": "Discard this session?",
   "discardBody": "It is deleted and today is not recorded. This can't be undone.",
-  "discardFailed": "Couldn't discard. Check your connection."
+  "discardFailed": "Couldn't discard. Check your connection.",
+  "invitePackageHint": "Sessions the client paid for. Each finished session takes one off.",
+  "noPackage": "No package",
+  "alreadySaved": "Already saved in My workouts as \"{name}\"",
+  "@alreadySaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

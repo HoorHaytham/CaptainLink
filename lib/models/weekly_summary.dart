@@ -13,6 +13,7 @@ class WeeklySummary {
     required this.focus,
     this.focusThisWeek = false,
     this.createdAt,
+    this.lang = 'en',
   });
 
   final String headline;
@@ -23,6 +24,7 @@ class WeeklySummary {
   final String focus; // one concrete thing to work on
   final bool focusThisWeek; // days still left: "this week", else "next"
   final DateTime? createdAt;
+  final String lang; // 'en' | 'ar': the language it was written in
 
   factory WeeklySummary.fromMap(Map<String, dynamic> m) => WeeklySummary(
     headline: m['headline'] as String? ?? '',
@@ -33,6 +35,7 @@ class WeeklySummary {
     focus: m['focus'] as String? ?? '',
     focusThisWeek: m['focusFor'] == 'thisWeek',
     createdAt: (m['createdAt'] as Timestamp?)?.toDate(),
+    lang: m['lang'] as String? ?? 'en',
   );
 
   /// The doc id part for a week: its first day as yyyy-mm-dd.

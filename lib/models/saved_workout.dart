@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'plan.dart';
@@ -57,6 +59,13 @@ class SavedWorkout {
     if (warmup.isNotEmpty) 'warmup': [for (final e in warmup) e.toMap()],
     if (cooldown.isNotEmpty) 'cooldown': [for (final e in cooldown) e.toMap()],
   };
+
+  /// Same kind and same exercises, warm-up and cool-down (any name):
+  /// saving it again would only make a duplicate.
+  bool sameContentAs(SavedWorkout o) {
+    String body(SavedWorkout w) => jsonEncode({...w.toMap()}..remove('name'));
+    return kind == o.kind && body(this) == body(o);
+  }
 
   SavedWorkout copyWith({String? name}) => SavedWorkout(
     id: id,

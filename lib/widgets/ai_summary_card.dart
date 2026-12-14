@@ -35,6 +35,8 @@ class _AiSummaryCardState extends State<AiSummaryCard> {
       .read<SummaryService>()
       .watch(widget.linkId, widget.weekStart);
   bool _writing = false;
+  // The language we already rewrote it in automatically (once each).
+  String? _autoLang;
 
   Future<void> _write() async {
     final l10n = AppLocalizations.of(context);
@@ -91,6 +93,19 @@ class _AiSummaryCardState extends State<AiSummaryCard> {
                 stream: _summary,
                 builder: (context, snap) {
                   final s = snap.data;
+                  // Written in the other language (the coach switched
+                  // since): write it again in the one the app shows now.
+                  final lang = Localizations.localeOf(context).languageCode;
+                  if (s != null &&
+                      s.lang != lang &&
+                      widget.canWrite &&
+                      !_writing &&
+                      _autoLang != lang) {
+                    _autoLang = lang;
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) _write();
+                    });
+                  }
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

@@ -19,6 +19,7 @@ class Invite {
     required this.weeklyTarget,
     required this.weekStart,
     this.email,
+    this.packageSessions,
     this.status = InviteStatus.open,
     this.createdAt,
   });
@@ -30,6 +31,11 @@ class Invite {
   final int weeklyTarget;
   final int weekStart;
   final String? email; // null = QR invite (anyone who scans it)
+
+  /// In-gym + Pro (decided Dec 14): the session package the client
+  /// starts with, so it's there before the first session is logged.
+  /// null = no package (the coach can still add one later).
+  final int? packageSessions;
   final InviteStatus status;
   final DateTime? createdAt;
 
@@ -75,6 +81,7 @@ class Invite {
     weeklyTarget: (m['weeklyTarget'] as num).toInt(),
     weekStart: (m['weekStart'] as num).toInt(),
     email: m['email'] as String?,
+    packageSessions: (m['packageSessions'] as num?)?.toInt(),
     status: InviteStatus.values.byName(m['status'] as String),
     createdAt: (m['createdAt'] as Timestamp?)?.toDate(),
   );
@@ -87,6 +94,7 @@ class Invite {
     'weekStart': weekStart,
     // Emails are compared in lower case (Firebase stores them that way).
     'email': email?.trim().toLowerCase(),
+    if (packageSessions != null) 'packageSessions': packageSessions,
     'status': status.name,
   };
 }

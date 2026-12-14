@@ -124,7 +124,15 @@ service cloud.firestore {
         && request.resource.data.weeklyTarget <= 7
         && request.resource.data.weekStart is int
         && request.resource.data.weekStart >= 1
-        && request.resource.data.weekStart <= 7;
+        && request.resource.data.weekStart <= 7
+        // Optional starting package (decided Dec 14): in-gym and Pro only,
+        // the same limits as a package set later.
+        && (!('packageSessions' in request.resource.data)
+            || (request.resource.data.type == 'inGym'
+                && isPaid(me())
+                && request.resource.data.packageSessions is int
+                && request.resource.data.packageSessions >= 1
+                && request.resource.data.packageSessions <= 200));
 
       allow update: if signedIn() && (
         // The coach may cancel their own invite.
@@ -154,7 +162,12 @@ service cloud.firestore {
         && inv.type == d.type
         && inv.weeklyTarget == d.weeklyTarget
         && inv.weekStart == d.weekStart
-        && (inv.email == null || inv.email == myEmail());
+        && (inv.email == null || inv.email == myEmail())
+        // The package from the invite, full, or none at all.
+        && ((inv.get('packageSessions', null) == null && !('package' in d))
+            || d.get('package', null) == {'total': inv.get('packageSessions', 0),
+                                          'left': inv.get('packageSessions', 0),
+                                          'confirmed': false});
     }
     function coachCount(u) { return u.get('activeClientCount', 0); }
     // Client may only flip the "confirmed" flag inside a map field that
@@ -230,7 +243,7 @@ service cloud.firestore {
         && request.resource.data.status == 'active'
         && request.resource.data.keys().hasOnly([
              'inviteId', 'coachId', 'clientId', 'type', 'status',
-             'weeklyTarget', 'weekStart', 'createdAt'])
+             'weeklyTarget', 'weekStart', 'createdAt', 'package'])
         && matchesInvite(get(invitePath(request.resource.data.inviteId)).data,
                          request.resource.data)
         && getAfter(invitePath(request.resource.data.inviteId)).data.status == 'accepted'

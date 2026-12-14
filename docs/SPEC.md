@@ -13,7 +13,7 @@ CaptainLink connects personal trainers ("Captain" is what Egyptian clients call 
 
 ## 3. Roles and links
 - Two roles chosen at sign-up: **Coach**, **Client**.
-- **Inviting (decided Dec 3):** no phone numbers exchanged (privacy). Coach creates an invite (type only; **decided Dec 13:** weekly target and week start are not asked in the invite: they start at 3 and Saturday and the coach changes them later on the client page) and either shows a **QR code** the client scans in the app (in-gym), or enters the client's **email** (remote) — the invite shows up for that email after sign-up/login. Accepting turns the invite into an active link. QR scanning also counts as a device capability.
+- **Inviting (decided Dec 3):** no phone numbers exchanged (privacy). Coach creates an invite (type only; **decided Dec 13:** weekly target and week start are not asked in the invite: they start at 3 and Saturday and the coach changes them later on the client page; **decided Dec 14:** for an in-gym client a Pro coach can set the session package in the invite, so it starts full before the first session; a package added later counts from then on) and either shows a **QR code** the client scans in the app (in-gym), or enters the client's **email** (remote) — the invite shows up for that email after sign-up/login. Accepting turns the invite into an active link. QR scanning also counts as a device capability.
 - A coach–client **link** has: `type` = `inGym` (Sessions only — client can NOT read the plan) or `remote` (Full plan); `status` = pending | active | paused | ended; weekly target (e.g. 3); week start day; next session time; package (total, left — in-gym only).
 
 ## 4. Permissions

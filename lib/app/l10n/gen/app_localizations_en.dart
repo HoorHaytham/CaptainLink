@@ -1629,4 +1629,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discardFailed => 'Couldn\'t discard. Check your connection.';
+
+  @override
+  String get invitePackageHint =>
+      'Sessions the client paid for. Each finished session takes one off.';
+
+  @override
+  String get noPackage => 'No package';
+
+  @override
+  String alreadySaved(String name) {
+    return 'Already saved in My workouts as \"$name\"';
+  }
 }

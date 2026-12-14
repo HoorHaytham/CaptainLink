@@ -75,6 +75,8 @@ class InviteService {
       status: LinkStatus.active,
       weeklyTarget: invite.weeklyTarget,
       weekStart: invite.weekStart,
+      // The package from the invite (in-gym, Pro): full at the start.
+      packageTotal: invite.packageSessions,
     );
     final batch = _db.batch()
       ..set(_db.collection('links').doc(linkId), {

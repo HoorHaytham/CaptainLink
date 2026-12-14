@@ -2953,6 +2953,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t discard. Check your connection.'**
   String get discardFailed;
+
+  /// No description provided for @invitePackageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions the client paid for. Each finished session takes one off.'**
+  String get invitePackageHint;
+
+  /// No description provided for @noPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'No package'**
+  String get noPackage;
+
+  /// No description provided for @alreadySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved in My workouts as \"{name}\"'**
+  String alreadySaved(String name);
 }
 
 class _AppLocalizationsDelegate

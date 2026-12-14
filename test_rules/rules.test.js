@@ -342,6 +342,35 @@ describe('session packages (SPEC §5, Pro)', () => {
   });
 });
 
+describe('package in the invite (decided Dec 14)', () => {
+  const full = { package: { total: 10, left: 10, confirmed: false } };
+  test('only a pro coach, only for an in-gym client, 1 to 200 sessions', async () => {
+    const create = (extra) => setDoc(doc(as(COACH), 'invites', 'p1'), openInvite(extra));
+    await assertFails(create({ packageSessions: 10 })); // free tier
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { tier: 'pro' }));
+    await assertFails(create({ packageSessions: 10, type: 'remote' }));
+    await assertFails(create({ packageSessions: 0 }));
+    await assertFails(create({ packageSessions: 201 }));
+    await assertSucceeds(create({ packageSessions: 10 }));
+  });
+  test('the client joins with exactly that package, full', async () => {
+    await seed((db) => setDoc(doc(db, 'invites', 'p1'), openInvite({ packageSessions: 10 })));
+    await assertFails(acceptBatch(as(CLIENT), CLIENT, 'p1')); // dropped it
+    await assertFails(
+      acceptBatch(as(CLIENT), CLIENT, 'p1', { package: { total: 50, left: 50, confirmed: false } }),
+    );
+    await assertFails(
+      acceptBatch(as(CLIENT), CLIENT, 'p1', { package: { total: 10, left: 9, confirmed: false } }),
+    );
+    await assertSucceeds(acceptBatch(as(CLIENT), CLIENT, 'p1', full));
+  });
+  test('no package in the invite = the client cannot add one', async () => {
+    await seed((db) => setDoc(doc(db, 'invites', 'p1'), openInvite()));
+    await assertFails(acceptBatch(as(CLIENT), CLIENT, 'p1', full));
+    await assertSucceeds(acceptBatch(as(CLIENT), CLIENT, 'p1'));
+  });
+});
+
 describe('assessments (SPEC §5, Pro)', () => {
   const path = (id) => ['links', LINK, 'assessments', id];
   const a = (extra = {}) => ({

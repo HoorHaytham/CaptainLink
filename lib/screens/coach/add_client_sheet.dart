@@ -7,6 +7,7 @@ import '../../models/invite.dart';
 import '../../models/link.dart';
 import '../../services/invite_service.dart';
 import '../../widgets/invite_qr_dialog.dart';
+import '../../widgets/num_cell.dart';
 import '../auth/auth_helpers.dart';
 
 enum _Method { qr, email }
@@ -45,6 +46,10 @@ class _AddClientSheetState extends State<_AddClientSheet> {
   static const _defaultTarget = 3;
   static const _defaultWeekStart = DateTime.saturday; // usual week in Egypt
   _Method _method = _Method.qr;
+  // Session package (decided Dec 14): set here for an in-gym client, so
+  // it's in place before the first session. 0 = none. Pro only.
+  int _package = 0;
+  bool get _askPackage => _type == LinkType.inGym && widget.coach.tier.isPaid;
   bool _busy = false;
 
   @override
@@ -75,6 +80,7 @@ class _AddClientSheetState extends State<_AddClientSheet> {
           weeklyTarget: _defaultTarget,
           weekStart: _defaultWeekStart,
           email: byEmail ? email : null,
+          packageSessions: _askPackage && _package > 0 ? _package : null,
         ),
       );
       if (!screen.mounted) return;
@@ -136,6 +142,19 @@ class _AddClientSheetState extends State<_AddClientSheet> {
                     : l10n.typeRemoteHint,
                 style: text.bodySmall,
               ),
+              if (_askPackage) ...[
+                const SizedBox(height: 20),
+                Text(l10n.packageTitle, style: text.titleMedium),
+                const SizedBox(height: 8),
+                NumCell(
+                  value: _package,
+                  max: 200,
+                  emptyText: l10n.noPackage,
+                  onChanged: (v) => setState(() => _package = (v ?? 0).toInt()),
+                ),
+                const SizedBox(height: 6),
+                Text(l10n.invitePackageHint, style: text.bodySmall),
+              ],
               const SizedBox(height: 20),
 
               Text(l10n.inviteHow, style: text.titleMedium),

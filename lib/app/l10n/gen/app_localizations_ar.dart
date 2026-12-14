@@ -1627,4 +1627,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get discardFailed => 'تعذّر التجاهل. تحقّق من الاتصال.';
+
+  @override
+  String get invitePackageHint =>
+      'الحصص التي دفعها المتدرّب. كل حصة تنتهي تُخصم منها.';
+
+  @override
+  String get noPackage => 'بلا باقة';
+
+  @override
+  String alreadySaved(String name) {
+    return 'محفوظ بالفعل في التمارين المحفوظة باسم «$name»';
+  }
 }
