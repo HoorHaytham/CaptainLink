@@ -15,6 +15,9 @@ class UserService {
 
   /// Live copy of one user doc: emits again whenever the doc changes.
   /// Emits null if the doc doesn't exist (yet).
+  /// Does this person have a profile yet? (One read.)
+  Future<bool> exists(String uid) async => (await _users.doc(uid).get()).exists;
+
   Stream<AppUser?> watch(String uid) => _users
       .doc(uid)
       .snapshots()

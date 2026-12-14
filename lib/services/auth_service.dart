@@ -36,11 +36,33 @@ class AuthService {
     required UserRole role,
     Uint8List? photo,
   }) async {
-    final cred = await _auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-    final uid = cred.user!.uid;
+    late String uid; // set in the try, or by the repair below
+    try {
+      final cred = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      uid = cred.user!.uid;
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'email-already-in-use') rethrow;
+      // Repair: the login exists but its profile doesn't (sign-up
+      // stopped half-way, or the profile was deleted). With the right
+      // password we sign in and create the missing profile, instead of
+      // leaving the account stuck forever on the loading screen.
+      try {
+        final cred = await _auth.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+        uid = cred.user!.uid;
+      } on FirebaseAuthException {
+        throw e; // wrong password: "email already in use" as usual
+      }
+      if (await _users.exists(uid)) {
+        await _auth.signOut();
+        rethrow; // a complete account: they should log in instead
+      }
+    }
 
     String? photoUrl;
     if (photo != null) {
