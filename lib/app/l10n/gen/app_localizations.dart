@@ -2971,6 +2971,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Already saved in My workouts as \"{name}\"'**
   String alreadySaved(String name);
+
+  /// No description provided for @authPointPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full plan on your phone'**
+  String get authPointPlan;
+
+  /// No description provided for @authPointLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Every set shows up live for your coach'**
+  String get authPointLive;
+
+  /// No description provided for @authPointAi.
+  ///
+  /// In en, this message translates to:
+  /// **'A weekly AI summary of your progress'**
+  String get authPointAi;
 }
 
 class _AppLocalizationsDelegate

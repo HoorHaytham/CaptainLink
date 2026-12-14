@@ -1641,4 +1641,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String alreadySaved(String name) {
     return 'Already saved in My workouts as \"$name\"';
   }
+
+  @override
+  String get authPointPlan => 'Your full plan on your phone';
+
+  @override
+  String get authPointLive => 'Every set shows up live for your coach';
+
+  @override
+  String get authPointAi => 'A weekly AI summary of your progress';
 }

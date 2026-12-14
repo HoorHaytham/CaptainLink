@@ -65,11 +65,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
           key: _formKey,
           child: CenteredForm(
             children: [
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: BrandMark(size: 22),
-              ),
-              const SizedBox(height: 20),
+              // Wide: the brand panel already shows the logo.
+              if (!CenteredForm.isSplit(context)) ...[
+                const Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: BrandMark(size: 22),
+                ),
+                const SizedBox(height: 20),
+              ],
               // One line: shrinks a little on a narrow phone instead of
               // wrapping (FittedBox.scaleDown never makes it bigger).
               FittedBox(

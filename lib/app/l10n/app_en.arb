@@ -921,5 +921,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "authPointPlan": "Your full plan on your phone",
+  "authPointLive": "Every set shows up live for your coach",
+  "authPointAi": "A weekly AI summary of your progress"
 }

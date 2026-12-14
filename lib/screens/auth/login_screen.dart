@@ -95,6 +95,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    // Wide: the brand panel already shows the logo and the tagline.
+    final split = CenteredForm.isSplit(context);
 
     return Scaffold(
       body: SafeArea(
@@ -102,13 +104,17 @@ class _LoginScreenState extends State<LoginScreen> {
           key: _formKey,
           child: CenteredForm(
             children: [
-              // Symbol + name side by side, in the logo's colours.
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: BrandMark(),
-              ),
-              const SizedBox(height: 8),
-              Text(l10n.welcome, style: text.bodyLarge),
+              if (split)
+                Text(l10n.logIn, style: text.headlineMedium)
+              else ...[
+                // Symbol + name side by side, in the logo's colours.
+                const Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: BrandMark(),
+                ),
+                const SizedBox(height: 8),
+                Text(l10n.welcome, style: text.bodyLarge),
+              ],
               const SizedBox(height: 28),
               if (_notice != null)
                 Padding(

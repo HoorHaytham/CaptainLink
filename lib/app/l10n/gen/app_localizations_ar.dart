@@ -1639,4 +1639,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String alreadySaved(String name) {
     return 'محفوظ بالفعل في التمارين المحفوظة باسم «$name»';
   }
+
+  @override
+  String get authPointPlan => 'خطتك كاملة على هاتفك';
+
+  @override
+  String get authPointLive => 'كل مجموعة تظهر لمدربك مباشرة';
+
+  @override
+  String get authPointAi => 'ملخص أسبوعي لتقدمك بالذكاء الاصطناعي';
 }
