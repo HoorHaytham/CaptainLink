@@ -2402,59 +2402,11 @@ abstract class AppLocalizations {
   /// **'Chat, voice notes and progress photos. Your photos stay private until you send them.'**
   String get introClientBody4;
 
-  /// No description provided for @gettingStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Getting started'**
-  String get gettingStarted;
-
-  /// No description provided for @stepsDone.
-  ///
-  /// In en, this message translates to:
-  /// **'{done} of {total}'**
-  String stepsDone(int done, int total);
-
   /// No description provided for @close.
   ///
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
-
-  /// No description provided for @startInvite.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite your first client'**
-  String get startInvite;
-
-  /// No description provided for @startPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Build their plan'**
-  String get startPlan;
-
-  /// No description provided for @startSessionTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a session time'**
-  String get startSessionTime;
-
-  /// No description provided for @startJoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Join your coach'**
-  String get startJoin;
-
-  /// No description provided for @startPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a progress photo'**
-  String get startPhoto;
-
-  /// No description provided for @startMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Send your coach a message'**
-  String get startMessage;
 
   /// No description provided for @orTypeCode.
   ///
@@ -2593,12 +2545,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} was removed'**
   String clientRemoved(String name);
-
-  /// No description provided for @startProfilePhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a profile photo'**
-  String get startProfilePhoto;
 
   /// No description provided for @accountGone.
   ///
@@ -2756,18 +2702,6 @@ abstract class AppLocalizations {
   /// **'Show a QR code in the gym, share a short code, or invite by email. No phone numbers needed.'**
   String get tourInviteBody;
 
-  /// No description provided for @tourChecklistTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your first steps'**
-  String get tourChecklistTitle;
-
-  /// No description provided for @tourChecklistBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This checklist ticks itself as you go. Close it with ✕ when you\'re done.'**
-  String get tourChecklistBody;
-
   /// No description provided for @tourFiltersTitle.
   ///
   /// In en, this message translates to:
@@ -2891,7 +2825,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourJoinBody.
   ///
   /// In en, this message translates to:
-  /// **'Scan your coach\'s QR code, or type the short code they gave you.'**
+  /// **'Your coach can invite your email: the invite appears right here, just tap Accept. Or scan their QR code, or type the short code they gave you.'**
   String get tourJoinBody;
 
   /// No description provided for @tourPlanTitle.
@@ -2923,6 +2857,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{price} EGP / month'**
   String tierPrice(String price);
+
+  /// No description provided for @needsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get needsYou;
+
+  /// No description provided for @needNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no plan yet'**
+  String needNoPlan(String name);
+
+  /// No description provided for @needNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no session time'**
+  String needNoTime(String name);
+
+  /// No description provided for @needBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build plan'**
+  String get needBuild;
+
+  /// No description provided for @needSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set time'**
+  String get needSetTime;
+
+  /// No description provided for @joinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join your coach'**
+  String get joinTitle;
+
+  /// No description provided for @joinWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for an invite: when your coach invites {email}, it shows up right here.'**
+  String joinWait(String email);
+
+  /// No description provided for @joinOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Or join now:'**
+  String get joinOr;
+
+  /// No description provided for @planComing.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is preparing your plan'**
+  String planComing(String name);
+
+  /// No description provided for @planComingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It shows up here as soon as it\'s saved.'**
+  String get planComingBody;
+
+  /// No description provided for @tourNeedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get tourNeedsTitle;
+
+  /// No description provided for @tourNeedsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients who still need a plan or a session time show up here, with a button to fix it. The card disappears when nothing is left.'**
+  String get tourNeedsBody;
+
+  /// No description provided for @dayPlanComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is on its way'**
+  String get dayPlanComing;
 }
 
 class _AppLocalizationsDelegate

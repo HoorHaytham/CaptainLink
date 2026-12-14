@@ -1312,33 +1312,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'محادثة ورسائل صوتية وصور تقدّم. تبقى صورك خاصة حتى ترسلها.';
 
   @override
-  String get gettingStarted => 'خطوات البداية';
-
-  @override
-  String stepsDone(int done, int total) {
-    return '$done من $total';
-  }
-
-  @override
   String get close => 'إغلاق';
-
-  @override
-  String get startInvite => 'ادعُ أول عميل';
-
-  @override
-  String get startPlan => 'أعدّ خطته';
-
-  @override
-  String get startSessionTime => 'حدّد موعد جلسة';
-
-  @override
-  String get startJoin => 'انضمّ إلى مدرّبك';
-
-  @override
-  String get startPhoto => 'أضف صورة تقدّم';
-
-  @override
-  String get startMessage => 'أرسل رسالة إلى مدرّبك';
 
   @override
   String get orTypeCode =>
@@ -1420,9 +1394,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String clientRemoved(String name) {
     return 'تمت إزالة $name';
   }
-
-  @override
-  String get startProfilePhoto => 'أضف صورة شخصية';
 
   @override
   String get accountGone =>
@@ -1510,13 +1481,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'اعرض رمز QR في الصالة، أو شارك رمزًا قصيرًا، أو ادعُ بالبريد. لا حاجة لأرقام الهواتف.';
 
   @override
-  String get tourChecklistTitle => 'خطواتك الأولى';
-
-  @override
-  String get tourChecklistBody =>
-      'تُعلَّم هذه القائمة تلقائيًا كلما تقدّمت. أغلقها بـ ✕ عندما تنتهي.';
-
-  @override
   String get tourFiltersTitle => 'اعثر على عملائك بسرعة';
 
   @override
@@ -1587,7 +1551,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourJoinBody =>
-      'امسح رمز QR الخاص بمدربك، أو اكتب الرمز القصير الذي أعطاك إياه.';
+      'يمكن لمدربك دعوة بريدك الإلكتروني: ستظهر الدعوة هنا، فقط اضغط قبول. أو امسح رمز QR الخاص به، أو اكتب الرمز القصير الذي أعطاك إياه.';
 
   @override
   String get tourPlanTitle => 'خطتك';
@@ -1606,4 +1570,52 @@ class AppLocalizationsAr extends AppLocalizations {
   String tierPrice(String price) {
     return '$price ج.م / شهريًا';
   }
+
+  @override
+  String get needsYou => 'بحاجة إليك';
+
+  @override
+  String needNoPlan(String name) {
+    return '$name ليس لديه خطة بعد';
+  }
+
+  @override
+  String needNoTime(String name) {
+    return '$name ليس لديه موعد جلسة';
+  }
+
+  @override
+  String get needBuild => 'أنشئ الخطة';
+
+  @override
+  String get needSetTime => 'حدد الموعد';
+
+  @override
+  String get joinTitle => 'انضم إلى مدربك';
+
+  @override
+  String joinWait(String email) {
+    return 'انتظر الدعوة: عندما يدعو مدربك $email ستظهر هنا مباشرة.';
+  }
+
+  @override
+  String get joinOr => 'أو انضم الآن:';
+
+  @override
+  String planComing(String name) {
+    return '$name يُعدّ خطتك';
+  }
+
+  @override
+  String get planComingBody => 'ستظهر هنا فور حفظها.';
+
+  @override
+  String get tourNeedsTitle => 'بحاجة إليك';
+
+  @override
+  String get tourNeedsBody =>
+      'يظهر هنا العملاء الذين ما زالوا بحاجة إلى خطة أو موعد جلسة، مع زر لإكمال ذلك. تختفي البطاقة عندما لا يبقى شيء.';
+
+  @override
+  String get dayPlanComing => 'خطتك في الطريق';
 }

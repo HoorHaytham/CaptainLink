@@ -37,7 +37,7 @@ A paused link is read-only for both sides.
 
 ## 5. Features
 **Coach**
-- Client list: today's sessions, weekly progress ring per client, filters (all / in-gym / remote / behind), one-tap Nudge for clients with no workout in 7 days. Rows show: in-gym → next session time; remote → last workout. (NOT the next workout name.)
+- Client list: today's sessions, weekly progress ring per client, filters (all / in-gym / remote / behind), one-tap Nudge for clients with no workout in 7 days. A **Needs you** card on top lists what is left to do (a client with no plan → Build plan; an in-gym client with no session time → Set time) and hides when nothing is left (**decided Dec 14**, replaces the Getting started checklist). Rows show: in-gym → next session time; remote → last workout. (NOT the next workout name.)
 - Client page: name with an In-gym/Remote pill (**decided Dec 13**, replaces the settings card; tap "This week" or ⚙ to change target and week start), next session card (suggested day = next in sequence, "Other day" to pick another, Change time), this week's calendar, package left, level ups, recent sessions, tabs Overview / Plan / History / Assessments / Package, Pro AI summary card, chat + settings icons.
 - Plan builder: days named freely by the coach (Arabic or English) + automatic number; long-press day tabs → x to delete, + to add; day name shown big with an edit button (no "Arabic or English" label); exercises from GIF library or custom; type = **rep range | fixed reps | time**; sets, reps, rest, optional weight shown as large tappable values; superset link; coach video / YouTube / note; a collapsed "How to do it" per exercise: the coach can write their own steps (any language) and show or hide them for the client, else the library's English steps show (**decided Dec 13**). Changes apply from the next session; plan has a version number (kept internally; **decided Dec 13:** the coach sees "Updated today", and sessions per week follow the number of days).
 - Warm-up (dynamic) and cool-down (static) per day, from library or custom stretches; shown on the client's plan and in the session, not logged as sets (**decided Dec 13**).
@@ -47,7 +47,7 @@ A paused link is read-only for both sides.
 - Assessments: several per client, from a template OR an uploaded file; results compared with the previous one; add custom results; photos.
 - Session packages (in-gym): sessions left; the client sees "X of Y sessions left" (**decided Dec 13:** no client confirm step).
 **Client**
-- Home: today's workout with GIF tiles, session time, weekly goal ring, streak, stats, recent sessions.
+- Home: today's workout with GIF tiles, session time, weekly goal ring, streak, stats, recent sessions. With no coach yet, a **Join your coach** card: wait for an email invite (it appears by itself), or scan the QR, or type a code. A remote client whose coach hasn't saved a plan sees "<Coach> is preparing your plan" (**decided Dec 14**, replaces the Getting started checklist).
 - Progress: level-up card, per-exercise trend, personal bests.
 - Progress photos: private by default, each shows its date; "Send to coach" also posts a "📸 Progress photo · date" card in the chat (**decided Dec 13**), which shows "no longer shared" after Stop sharing.
 **Shared**

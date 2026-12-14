@@ -1311,33 +1311,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Chat, voice notes and progress photos. Your photos stay private until you send them.';
 
   @override
-  String get gettingStarted => 'Getting started';
-
-  @override
-  String stepsDone(int done, int total) {
-    return '$done of $total';
-  }
-
-  @override
   String get close => 'Close';
-
-  @override
-  String get startInvite => 'Invite your first client';
-
-  @override
-  String get startPlan => 'Build their plan';
-
-  @override
-  String get startSessionTime => 'Set a session time';
-
-  @override
-  String get startJoin => 'Join your coach';
-
-  @override
-  String get startPhoto => 'Add a progress photo';
-
-  @override
-  String get startMessage => 'Send your coach a message';
 
   @override
   String get orTypeCode =>
@@ -1419,9 +1393,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String clientRemoved(String name) {
     return '$name was removed';
   }
-
-  @override
-  String get startProfilePhoto => 'Add a profile photo';
 
   @override
   String get accountGone =>
@@ -1509,13 +1480,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show a QR code in the gym, share a short code, or invite by email. No phone numbers needed.';
 
   @override
-  String get tourChecklistTitle => 'Your first steps';
-
-  @override
-  String get tourChecklistBody =>
-      'This checklist ticks itself as you go. Close it with ✕ when you\'re done.';
-
-  @override
   String get tourFiltersTitle => 'Find clients fast';
 
   @override
@@ -1587,7 +1551,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourJoinBody =>
-      'Scan your coach\'s QR code, or type the short code they gave you.';
+      'Your coach can invite your email: the invite appears right here, just tap Accept. Or scan their QR code, or type the short code they gave you.';
 
   @override
   String get tourPlanTitle => 'Your plan';
@@ -1607,4 +1571,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String tierPrice(String price) {
     return '$price EGP / month';
   }
+
+  @override
+  String get needsYou => 'Needs you';
+
+  @override
+  String needNoPlan(String name) {
+    return '$name has no plan yet';
+  }
+
+  @override
+  String needNoTime(String name) {
+    return '$name has no session time';
+  }
+
+  @override
+  String get needBuild => 'Build plan';
+
+  @override
+  String get needSetTime => 'Set time';
+
+  @override
+  String get joinTitle => 'Join your coach';
+
+  @override
+  String joinWait(String email) {
+    return 'Wait for an invite: when your coach invites $email, it shows up right here.';
+  }
+
+  @override
+  String get joinOr => 'Or join now:';
+
+  @override
+  String planComing(String name) {
+    return '$name is preparing your plan';
+  }
+
+  @override
+  String get planComingBody => 'It shows up here as soon as it\'s saved.';
+
+  @override
+  String get tourNeedsTitle => 'Needs you';
+
+  @override
+  String get tourNeedsBody =>
+      'Clients who still need a plan or a session time show up here, with a button to fix it. The card disappears when nothing is left.';
+
+  @override
+  String get dayPlanComing => 'Your plan is on its way';
 }

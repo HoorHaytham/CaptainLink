@@ -740,25 +740,7 @@
   "introClientBody3": "During a session, every set appears live on your phone. Your week ticks itself.",
   "introClientTitle4": "Stay in touch",
   "introClientBody4": "Chat, voice notes and progress photos. Your photos stay private until you send them.",
-  "gettingStarted": "Getting started",
-  "stepsDone": "{done} of {total}",
-  "@stepsDone": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "close": "Close",
-  "startInvite": "Invite your first client",
-  "startPlan": "Build their plan",
-  "startSessionTime": "Set a session time",
-  "startJoin": "Join your coach",
-  "startPhoto": "Add a progress photo",
-  "startMessage": "Send your coach a message",
   "orTypeCode": "No app yet? They can install CaptainLink, sign up as a client and type this code:",
   "inviteCode": "Invite code",
   "codeLabel": "Code {code}",
@@ -810,7 +792,6 @@
       }
     }
   },
-  "startProfilePhoto": "Add a profile photo",
   "accountGone": "This account doesn't exist any more. Log in with another one or create a new account.",
   "accountNoProfile": "This account isn't finished: its profile is missing. Tap Create an account and sign up again with the same email and password.",
   "editExercise": "Edit exercise",
@@ -854,8 +835,6 @@
   "takeTour": "Take the tour",
   "tourInviteTitle": "Invite your clients",
   "tourInviteBody": "Show a QR code in the gym, share a short code, or invite by email. No phone numbers needed.",
-  "tourChecklistTitle": "Your first steps",
-  "tourChecklistBody": "This checklist ticks itself as you go. Close it with ✕ when you're done.",
   "tourFiltersTitle": "Find clients fast",
   "tourFiltersBody": "Filter in-gym or remote clients, or see who is behind this week and nudge them.",
   "tourClientPageTitle": "Each client's page",
@@ -876,7 +855,7 @@
   "tourHomeTitle": "Your home",
   "tourHomeBody": "Today's workout, your session time and your week's goal all live here.",
   "tourJoinTitle": "Join your coach",
-  "tourJoinBody": "Scan your coach's QR code, or type the short code they gave you.",
+  "tourJoinBody": "Your coach can invite your email: the invite appears right here, just tap Accept. Or scan their QR code, or type the short code they gave you.",
   "tourPlanTitle": "Your plan",
   "tourPlanBody": "Your coach's plan, day by day, with how to do each exercise.",
   "tourProgressTitle": "Your progress",
@@ -888,5 +867,46 @@
         "type": "String"
       }
     }
-  }
+  },
+  "needsYou": "Needs you",
+  "needNoPlan": "{name} has no plan yet",
+  "@needNoPlan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "needNoTime": "{name} has no session time",
+  "@needNoTime": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "needBuild": "Build plan",
+  "needSetTime": "Set time",
+  "joinTitle": "Join your coach",
+  "joinWait": "Wait for an invite: when your coach invites {email}, it shows up right here.",
+  "@joinWait": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "joinOr": "Or join now:",
+  "planComing": "{name} is preparing your plan",
+  "@planComing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planComingBody": "It shows up here as soon as it's saved.",
+  "tourNeedsTitle": "Needs you",
+  "tourNeedsBody": "Clients who still need a plan or a session time show up here, with a button to fix it. The card disappears when nothing is left.",
+  "dayPlanComing": "Your plan is on its way"
 }

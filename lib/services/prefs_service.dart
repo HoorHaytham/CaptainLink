@@ -41,10 +41,6 @@ class PrefsService {
   Future<void> setTourSeen(String uid) =>
       _prefs.setBool('tour_seen_$uid', true);
 
-  bool startHidden(String uid) => _prefs.getBool('start_hidden_$uid') ?? false;
-  Future<void> setStartHidden(String uid) =>
-      _prefs.setBool('start_hidden_$uid', true);
-
   // Picture links that answered 404 (missing from the GIF dataset).
   List<String> get missingImages =>
       _prefs.getStringList('missing_images') ?? const [];

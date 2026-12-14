@@ -28,7 +28,6 @@ class TourKeys {
   static final librarySaved = GlobalKey(debugLabel: 'tour.librarySaved');
   // Client
   static final homeGreeting = GlobalKey(debugLabel: 'tour.homeGreeting');
-  static final homeStart = GlobalKey(debugLabel: 'tour.homeStart');
   static final homeJoin = GlobalKey(debugLabel: 'tour.homeJoin');
   // Both (whole tabs like Plan or Chat have no target: the page itself
   // is the point, so it is only lightly dimmed under a centred bubble)
@@ -67,8 +66,8 @@ List<TourStep> coachTour(AppLocalizations l) => [
     path: '/coach/clients',
     target: TourKeys.clientsStart,
     optional: true,
-    title: l.tourChecklistTitle,
-    body: l.tourChecklistBody,
+    title: l.tourNeedsTitle,
+    body: l.tourNeedsBody,
   ),
   TourStep(
     path: '/coach/clients',
@@ -124,13 +123,6 @@ List<TourStep> clientTour(AppLocalizations l) => [
     target: TourKeys.homeGreeting,
     title: l.tourHomeTitle,
     body: l.tourHomeBody,
-  ),
-  TourStep(
-    path: '/client/home',
-    target: TourKeys.homeStart,
-    optional: true,
-    title: l.tourChecklistTitle,
-    body: l.tourChecklistBody,
   ),
   TourStep(
     path: '/client/home',

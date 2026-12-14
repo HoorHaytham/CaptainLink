@@ -17,9 +17,7 @@ import '../../models/session_logic.dart';
 import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
-import '../../services/chat_service.dart';
 import '../../services/invite_service.dart';
-import '../../services/photo_service.dart';
 import '../../services/plan_service.dart';
 import '../../services/share_latest.dart';
 import '../../services/user_service.dart';
@@ -47,64 +45,6 @@ class ClientHomeScreen extends StatefulWidget {
 class _ClientHomeScreenState extends State<ClientHomeScreen> {
   Stream<List<Invite>>? _invites;
   String? _uid;
-  // "Getting started" data, opened once: my photos, and the chat with
-  // my first coach (did I write anything yet?).
-  Stream<bool>? _hasPhoto;
-  String? _chatLink;
-  Stream<bool>? _wrote;
-
-  Widget _gettingStarted(AppUser me, List<Link>? links) {
-    final uid = me.uid;
-    if (links == null) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    final first = links.firstOrNull;
-    _hasPhoto ??= context
-        .read<PhotoService>()
-        .watchMine(uid)
-        .map((p) => p.isNotEmpty);
-    if (first?.id != _chatLink) {
-      _chatLink = first?.id;
-      _wrote = first == null
-          ? null
-          : context
-                .read<ChatService>()
-                .watch(first.id, limit: 50)
-                .map((m) => m.any((x) => x.senderId == uid));
-    }
-    return StreamBuilder<bool>(
-      stream: _hasPhoto,
-      builder: (context, photo) => StreamBuilder<bool>(
-        stream: _wrote,
-        builder: (context, wrote) => GettingStartedCard(
-          uid: uid,
-          steps: [
-            // Not asked at sign-up any more: added from Profile.
-            StartStep(
-              l10n.startProfilePhoto,
-              done: me.photoUrl != null,
-              onTap: () => context.go('/client/profile'),
-            ),
-            StartStep(
-              l10n.startJoin,
-              done: first != null,
-              onTap: () => context.go('/client/home/scan'),
-            ),
-            StartStep(
-              l10n.startPhoto,
-              done: photo.data ?? false,
-              onTap: () => context.go('/client/progress'),
-            ),
-            StartStep(
-              l10n.startMessage,
-              done: wrote.data ?? false,
-              onTap: first == null ? null : () => context.go('/client/chat'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -148,31 +88,12 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                 ],
               ),
               const SizedBox(height: 4),
-              KeyedSubtree(
-                key: TourKeys.homeStart,
-                child: _gettingStarted(me, links),
-              ),
               for (final (i, l) in (links ?? const <Link>[]).indexed)
                 _LinkDashboard(key: ValueKey(l.id), link: l, first: i == 0),
               if (links == null || links.isEmpty) const SizedBox(height: 12),
               _Invites(invites: _invites),
               if (links != null && links.isEmpty)
-                Column(
-                  key: TourKeys.homeJoin,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () => context.go('/client/home/scan'),
-                      icon: const Icon(Icons.qr_code_scanner),
-                      label: Text(l10n.scanCoachQr),
-                    ),
-                    TextButton.icon(
-                      onPressed: () => joinWithCode(context),
-                      icon: const Icon(Icons.keyboard_outlined),
-                      label: Text(l10n.haveCode),
-                    ),
-                  ],
-                ),
+                _JoinCard(key: TourKeys.homeJoin, email: me.email),
             ],
           ),
         ),
@@ -193,8 +114,10 @@ class _LinkDashboard extends StatefulWidget {
 }
 
 class _LinkDashboardState extends State<_LinkDashboard> {
-  late final Stream<AppUser?> _coach = context.read<UserService>().watch(
-    widget.link.coachId,
+  // Two widgets read the coach (card + "preparing your plan"):
+  // shareLatest replays the name to the one that listens second.
+  late final Stream<AppUser?> _coach = shareLatest(
+    context.read<UserService>().watch(widget.link.coachId),
   );
   // Enough history for the streak, stats and recent list.
   // Several widgets below listen; shareLatest = one Firestore listener.
@@ -213,10 +136,20 @@ class _LinkDashboardState extends State<_LinkDashboard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.first)
-          StreamBuilder<List<Workout>>(
-            stream: _history,
-            builder: (context, hs) =>
-                _DayLine(link: link, history: hs.data ?? const <Workout>[]),
+          StreamBuilder<Plan?>(
+            stream: _plan,
+            builder: (context, ps) => StreamBuilder<List<Workout>>(
+              stream: _history,
+              builder: (context, hs) => _DayLine(
+                link: link,
+                history: hs.data ?? const <Workout>[],
+                // Remote and loaded, but no plan saved yet.
+                noPlan:
+                    link.clientSeesPlan &&
+                    ps.connectionState != ConnectionState.waiting &&
+                    ps.data == null,
+              ),
+            ),
           ),
         const SizedBox(height: 16),
         _CoachCard(link: link, coach: _coach),
@@ -239,7 +172,7 @@ class _LinkDashboardState extends State<_LinkDashboard> {
               children: [
                 if (!link.isActive) const _PausedBanner(),
                 if (link.clientSeesPlan)
-                  _TodayTiles(plan: _plan, history: history)
+                  _TodayTiles(plan: _plan, history: history, coach: _coach)
                 else
                   _NextSessionCard(link: link),
                 if (!link.clientSeesPlan && link.packageTotal != null)
@@ -259,10 +192,15 @@ class _LinkDashboardState extends State<_LinkDashboard> {
 
 /// The line under "Let's go, Sara!": what today means for me.
 class _DayLine extends StatelessWidget {
-  const _DayLine({required this.link, required this.history});
+  const _DayLine({
+    required this.link,
+    required this.history,
+    required this.noPlan,
+  });
 
   final Link link;
   final List<Workout> history;
+  final bool noPlan;
 
   String _line(AppLocalizations l10n, BuildContext context) {
     final now = DateTime.now();
@@ -271,6 +209,7 @@ class _DayLine extends StatelessWidget {
     final thisWeek = done.where((w) => !w.date.isBefore(weekStart)).length;
     final trainedToday = done.any((w) => Week.sameDay(w.date, now));
     // The order matters: the most useful news first.
+    if (noPlan) return l10n.dayPlanComing;
     if (thisWeek >= link.weeklyTarget) return l10n.dayWeekDone;
     if (trainedToday) return l10n.dayDoneToday;
     final at = link.upcomingSession(now);
@@ -422,10 +361,15 @@ class _PackageCard extends StatelessWidget {
 /// Remote: today's (suggested) workout as GIF tiles. Still pictures; the
 /// GIF only moves when an exercise is opened (decided in step 5).
 class _TodayTiles extends StatelessWidget {
-  const _TodayTiles({required this.plan, required this.history});
+  const _TodayTiles({
+    required this.plan,
+    required this.history,
+    required this.coach,
+  });
 
   final Stream<Plan?> plan;
   final List<Workout> history;
+  final Stream<AppUser?> coach;
 
   @override
   Widget build(BuildContext context) {
@@ -435,6 +379,10 @@ class _TodayTiles extends StatelessWidget {
       stream: plan,
       builder: (context, ps) {
         final p = ps.data;
+        // Loaded and still no plan: the coach hasn't saved one yet.
+        if (p == null && ps.connectionState != ConnectionState.waiting) {
+          return _PlanComing(coach: coach);
+        }
         final day = p == null ? null : SessionLogic.suggestedDay(p, history);
         if (day == null || day.exercises.isEmpty) {
           return const SizedBox.shrink();
@@ -505,6 +453,92 @@ class _ExerciseChipTile extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Remote client, linked, but the coach hasn't saved a plan yet.
+class _PlanComing extends StatelessWidget {
+  const _PlanComing({required this.coach});
+
+  final Stream<AppUser?> coach;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = Theme.of(context).extension<AppColors>()!;
+    return StreamBuilder<AppUser?>(
+      stream: coach,
+      builder: (context, s) => Card(
+        color: c.soft,
+        margin: const EdgeInsets.only(bottom: 12),
+        child: ListTile(
+          leading: Icon(Icons.hourglass_top, color: c.onSoft),
+          title: Text(
+            l10n.planComing(s.data?.name.split(' ').first ?? '…'),
+            style: TextStyle(color: c.onSoft, fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(
+            l10n.planComingBody,
+            style: TextStyle(color: c.onSoft),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// No coach yet: the three ways in. Waiting comes first because it
+/// needs nothing from the client: an email invite appears above this
+/// card by itself (a live query on my email).
+class _JoinCard extends StatelessWidget {
+  const _JoinCard({super.key, required this.email});
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = Theme.of(context).extension<AppColors>()!;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.joinTitle,
+              style: text.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.mail_outline, color: c.muted),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.joinWait(email))),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.joinOr, style: text.bodySmall?.copyWith(color: c.muted)),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => context.go('/client/home/scan'),
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(l10n.scanCoachQr),
+            ),
+            TextButton.icon(
+              onPressed: () => joinWithCode(context),
+              icon: const Icon(Icons.keyboard_outlined),
+              label: Text(l10n.haveCode),
             ),
           ],
         ),

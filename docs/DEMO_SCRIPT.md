@@ -36,8 +36,8 @@ Show: client list with weekly rings, filters, Profile → Subscription (the four
 2. Client: **New here? Create an account** → role **Client**, name, email, password → sign up. The intro pages show once → **Let's start**.
    The **guided tour** starts by itself: it dims the screen and lights up the real buttons one by one. Show 2 stops, then **Skip**.
    Say: "Firebase Auth; the role is fixed at sign-up by the security rules. The tour runs once; Profile offers 'Take the tour' only until it has been seen."
-3. Client Home: the **Getting started** card + the invite → **Accept**. Then Getting started → **Add a profile photo** → Profile → photo from the **camera**.
-   Say: "The photo goes to Supabase Storage; the checklist ticks itself from the real data." Home greets them with their photo: "Let's go, Mona!"
+3. Client Home: the invite is already there, above the **Join your coach** card ("wait for an invite, or scan, or type a code") → **Accept**. Then Profile → photo from the **camera**.
+   Say: "The invite query is live on my email, so it just appears. The photo goes to Supabase Storage." Home greets them with their photo: "Let's go, Mona!"
 4. Coach: the new client appears in the list **by themself** (StreamProvider), "4 of 15 clients".
    Say: "Accepting is one batch: create the link, close the invite, coach counter +1. The rules refuse it if the coach is full."
 

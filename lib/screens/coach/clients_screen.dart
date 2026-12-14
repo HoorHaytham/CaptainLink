@@ -9,10 +9,10 @@ import '../../app/theme.dart';
 import '../../models/app_user.dart';
 import '../../models/invite.dart';
 import '../../models/link.dart';
-import '../../models/plan.dart';
 import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
+import '../../services/combine_latest.dart';
 import '../../services/invite_service.dart';
 import '../../services/link_service.dart';
 import '../../services/plan_service.dart';
@@ -78,10 +78,6 @@ class _ClientsView extends StatefulWidget {
 class _ClientsViewState extends State<_ClientsView> {
   _Filter _filter = _Filter.all;
 
-  // "Build a plan" step: the first client's plan, opened once per link.
-  String? _planLink;
-  Stream<Plan?>? _plan;
-
   @override
   void initState() {
     super.initState();
@@ -90,48 +86,6 @@ class _ClientsViewState extends State<_ClientsView> {
       uid: widget.me.uid,
       name: widget.me.name,
       coach: true,
-    );
-  }
-
-  /// The self-ticking "Getting started" steps, from the real data.
-  Widget _gettingStarted(List<Link>? links) {
-    if (links == null) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    final first = links.where((l) => l.status != LinkStatus.ended).firstOrNull;
-    if (first?.id != _planLink) {
-      _planLink = first?.id;
-      _plan = first == null
-          ? null
-          : context.read<PlanService>().watch(first.id);
-    }
-    return StreamBuilder<Plan?>(
-      stream: _plan,
-      builder: (context, snap) => GettingStartedCard(
-        uid: widget.me.uid,
-        steps: [
-          // Not asked at sign-up any more: added from Profile.
-          StartStep(
-            l10n.startProfilePhoto,
-            done: widget.me.photoUrl != null,
-            onTap: () => context.go('/coach/profile'),
-          ),
-          StartStep(l10n.startInvite, done: first != null, onTap: _onAdd),
-          StartStep(
-            l10n.startPlan,
-            done: snap.data != null,
-            onTap: first == null
-                ? null
-                : () => context.go('/coach/clients/${first.id}/plan'),
-          ),
-          StartStep(
-            l10n.startSessionTime,
-            done: links.any((l) => l.nextSessionAt != null),
-            onTap: first == null
-                ? null
-                : () => context.go('/coach/clients/${first.id}/chat'),
-          ),
-        ],
-      ),
     );
   }
 
@@ -205,7 +159,7 @@ class _ClientsViewState extends State<_ClientsView> {
             const SizedBox(height: 16),
             KeyedSubtree(
               key: TourKeys.clientsStart,
-              child: _gettingStarted(links),
+              child: _NeedsYou(links: links),
             ),
             Wrap(
               key: TourKeys.clientsFilters,
@@ -256,6 +210,134 @@ class _ClientsViewState extends State<_ClientsView> {
 }
 
 /// Open invites, with "show QR" and "cancel". Hidden when there are none.
+/// "Needs you": what the coach still has to do for each active client.
+/// - any client with no plan yet → Build plan
+/// - an in-gym client with no upcoming session time → Set time
+/// The card is hidden when the list is empty, so it never nags.
+/// Paused clients are skipped: their link is read-only (SPEC §7).
+class _NeedsYou extends StatefulWidget {
+  const _NeedsYou({required this.links});
+
+  final List<Link>? links;
+
+  @override
+  State<_NeedsYou> createState() => _NeedsYouState();
+}
+
+class _NeedsYouState extends State<_NeedsYou> {
+  static const _maxRows = 5;
+
+  // One stream per client: [their user doc, their plan], all merged.
+  // Rebuilt only when the set of active clients changes, not on every
+  // link update (a new session time doesn't need new listeners).
+  String? _key;
+  Stream<List<List<Object?>>>? _data;
+
+  List<Link> get _active =>
+      (widget.links ?? const <Link>[]).where((l) => l.isActive).toList();
+
+  void _listen(List<Link> active) {
+    final key = active.map((l) => l.id).join(',');
+    if (key == _key) return;
+    _key = key;
+    final users = context.read<UserService>();
+    final plans = context.read<PlanService>();
+    _data = combineLatest([
+      for (final l in active)
+        combineLatest<Object?>([users.watch(l.clientId), plans.watch(l.id)]),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final active = _active;
+    // No clients yet: nothing to need (and no listeners to open).
+    if (active.isEmpty) return const SizedBox.shrink();
+    _listen(active);
+    final l10n = AppLocalizations.of(context);
+    return StreamBuilder<List<List<Object?>>>(
+      stream: _data,
+      builder: (context, snap) {
+        final data = snap.data;
+        // Wait for every stream (and a matching list) before deciding.
+        if (data == null || data.length != active.length) {
+          return const SizedBox.shrink();
+        }
+        final rows = <Widget>[];
+        for (final (i, link) in active.indexed) {
+          final name = (data[i][0] as AppUser?)?.name.split(' ').first ?? '…';
+          final hasPlan = data[i][1] != null;
+          if (!hasPlan) {
+            rows.add(
+              _NeedRow(
+                icon: Icons.event_note_outlined,
+                text: l10n.needNoPlan(name),
+                action: l10n.needBuild,
+                onTap: () => context.go('/coach/clients/${link.id}/plan'),
+              ),
+            );
+          }
+          if (link.type == LinkType.inGym && link.upcomingSession() == null) {
+            rows.add(
+              _NeedRow(
+                icon: Icons.schedule,
+                text: l10n.needNoTime(name),
+                action: l10n.needSetTime,
+                onTap: () => context.go('/coach/clients/${link.id}/chat'),
+              ),
+            );
+          }
+        }
+        if (rows.isEmpty) return const SizedBox.shrink();
+        return Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.needsYou,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                ...rows.take(_maxRows),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _NeedRow extends StatelessWidget {
+  const _NeedRow({
+    required this.icon,
+    required this.text,
+    required this.action,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String text;
+  final String action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).extension<AppColors>()!;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      leading: Icon(icon, color: c.muted),
+      title: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: TextButton(onPressed: onTap, child: Text(action)),
+    );
+  }
+}
+
 class _PendingInvites extends StatelessWidget {
   const _PendingInvites({required this.coachId});
 

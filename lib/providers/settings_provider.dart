@@ -46,12 +46,6 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners(); // "Take the tour" disappears now
   }
 
-  bool startHidden(String uid) => _prefs.startHidden(uid);
-  void hideStart(String uid) {
-    _prefs.setStartHidden(uid);
-    notifyListeners(); // the card disappears now
-  }
-
   static ThemeMode _parseTheme(String? value) => ThemeMode.values.firstWhere(
     (m) => m.name == value,
     orElse: () => ThemeMode.system,
