@@ -106,8 +106,14 @@ class AuthService {
     );
   }
 
-  Future<void> signIn(String email, String password) =>
-      _auth.signInWithEmailAndPassword(email: email, password: password);
+  /// Returns the signed-in uid.
+  Future<String> signIn(String email, String password) async {
+    final cred = await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    return cred.user!.uid;
+  }
 
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email);

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/redirect.dart';
 import '../../providers/session_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_logo.dart';
 import 'auth_helpers.dart';
@@ -56,11 +57,18 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
+    final settings = context.read<SettingsProvider>();
     try {
-      await context.read<AuthService>().signIn(
+      final uid = await context.read<AuthService>().signIn(
         _email.text.trim(),
         _password.text,
       );
+      // Signing IN = an existing account: the intro and the tour are only
+      // for a new sign-up, also on a phone this account never used. Saved
+      // now, before the home screen opens (it first loads the profile).
+      // Profile → "Take the tour" still replays it.
+      settings.markIntroSeen(uid);
+      settings.markTourSeen(uid);
     } catch (e) {
       if (mounted) showSnack(context, authErrorText(l10n, e));
     } finally {
