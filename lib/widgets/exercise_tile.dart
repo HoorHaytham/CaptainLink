@@ -20,10 +20,12 @@ final missingImages = ValueNotifier<Set<String>>({});
 
 /// True when this exercise has a picture that is known to work (or not
 /// tried yet): the coach's photo or a library GIF.
-bool hasImage(Exercise e) {
-  final url = e.imageUrl;
-  return url != null && !missingImages.value.contains(url);
-}
+bool hasImage(Exercise e) => shownImage(e) != null;
+
+/// The first picture of this exercise that isn't known to be broken
+/// (photo, else GIF, else YouTube thumbnail), or null.
+String? shownImage(Exercise e) =>
+    e.imageUrls.where((u) => !missingImages.value.contains(u)).firstOrNull;
 
 class ExerciseGif extends StatelessWidget {
   const ExerciseGif(this.exercise, {super.key, this.animate = true});
@@ -34,8 +36,8 @@ class ExerciseGif extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).extension<AppColors>()!;
-    final url = exercise.imageUrl;
-    if (url == null || missingImages.value.contains(url)) {
+    final url = shownImage(exercise);
+    if (url == null) {
       return ColoredBox(
         color: c.soft,
         child: Center(

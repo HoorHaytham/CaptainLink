@@ -1190,7 +1190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stepsShow => 'Show \"How to do it\" to the client';
 
   @override
-  String get stepsYours => 'Your steps, one per line (optional)';
+  String get stepsYours => 'Your steps (optional)';
 
   @override
   String get stepsHint => 'Empty = the library\'s English steps';
@@ -1388,11 +1388,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removePhoto => 'Remove photo';
 
   @override
-  String get mySteps => 'My steps (one per line)';
+  String get mySteps => 'My steps';
 
   @override
   String get myStepsHelp =>
-      'Any language. Copied into plans when you add this exercise.';
+      'Any language. Each line is a step. Copied into plans when you add this exercise.';
 
   @override
   String get splashQuote1 => 'One more rep than last time.';
@@ -1439,4 +1439,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountNoProfile =>
       'This account isn\'t finished: its profile is missing. Tap Create an account and sign up again with the same email and password.';
+
+  @override
+  String get editExercise => 'Edit exercise';
+
+  @override
+  String get descriptionOptional => 'Description (optional)';
+
+  @override
+  String get videoTitle => 'Video';
+
+  @override
+  String get videoLink => 'Video link (YouTube or any link)';
+
+  @override
+  String get notALink => 'Paste a full link that starts with https://';
+
+  @override
+  String get addVideo => 'Add a video (up to 1 min)';
+
+  @override
+  String get changeVideo => 'Change video';
+
+  @override
+  String get removeVideo => 'Remove video';
+
+  @override
+  String get recordVideo => 'Record a video';
+
+  @override
+  String videoReady(String mb) {
+    return 'New video ($mb MB), uploads when you save';
+  }
+
+  @override
+  String get videoUploaded => 'Your video';
+
+  @override
+  String get videoTooBig => 'That video is over 50 MB. Pick a shorter one.';
+
+  @override
+  String get uploadingVideo => 'Uploading video…';
+
+  @override
+  String get bodyPartHelp => 'Pick one or type your own';
+
+  @override
+  String get watchVideo => 'Watch video';
+
+  @override
+  String get openVideoLink => 'Watch on YouTube';
+
+  @override
+  String get openLink => 'Open video link';
+
+  @override
+  String get cantOpenLink => 'Couldn\'t open the link.';
 }

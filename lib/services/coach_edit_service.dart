@@ -26,23 +26,42 @@ class CoachEditService {
         },
       );
 
-  /// Saves the edit. [photo] = new picture bytes to upload first;
-  /// [removePhoto] clears it. An edit with nothing left is deleted.
+  /// Saves the edit. [photo] / [video] = new files to upload first
+  /// (their links go in the edit); [removePhoto] / [removeVideo] clear
+  /// them. Empty text counts as "not set". An edit with nothing left is
+  /// deleted, so the exercise looks like the plain library one again.
   Future<void> save(
     String coachId,
     CoachEdit edit, {
     Uint8List? photo,
     bool removePhoto = false,
+    Uint8List? video,
+    String videoType = 'video/mp4',
+    bool removeVideo = false,
   }) async {
-    var url = removePhoto ? null : edit.photoUrl;
+    final id = edit.exerciseId;
+    var photoUrl = removePhoto ? null : edit.photoUrl;
     if (photo != null) {
-      url = await _storage.uploadExercisePhoto(coachId, edit.exerciseId, photo);
+      photoUrl = await _storage.uploadExercisePhoto(coachId, id, photo);
     }
-    final steps = edit.steps?.trim();
+    var videoUrl = removeVideo ? null : edit.videoUrl;
+    if (video != null) {
+      videoUrl = await _storage.uploadExerciseVideo(
+        coachId,
+        id,
+        video,
+        contentType: videoType,
+      );
+    }
+    String? clean(String? v) => v == null || v.trim().isEmpty ? null : v.trim();
     final next = CoachEdit(
-      exerciseId: edit.exerciseId,
-      photoUrl: url,
-      steps: steps == null || steps.isEmpty ? null : steps,
+      exerciseId: id,
+      name: clean(edit.name),
+      photoUrl: photoUrl,
+      steps: clean(edit.steps),
+      note: clean(edit.note),
+      youtube: clean(edit.youtube),
+      videoUrl: videoUrl,
     );
     final doc = _col(coachId).doc(edit.exerciseId);
     await (next.isEmpty ? doc.delete() : doc.set(next.toMap()));

@@ -21,6 +21,8 @@ class Exercise {
     this.custom = false,
     this.photoUrl,
     this.coachSteps,
+    this.youtube,
+    this.videoUrl,
   });
 
   final String id;
@@ -36,27 +38,43 @@ class Exercise {
   /// from library/{coachId}/edits, or from a plan that copied it.
   final String? photoUrl;
 
-  /// The coach's own default steps, one per line (copied into plans).
+  /// The coach's own default steps, a step per line (copied into plans).
   final String? coachSteps;
+
+  /// The coach's video: a link (YouTube or any https link) and/or a
+  /// file they uploaded. Both are copied into plans.
+  final String? youtube;
+  final String? videoUrl;
 
   /// What to show: the coach's photo, else the library GIF, else nothing
   /// (custom exercise without a photo: no image area at all).
-  String? get imageUrl => photoUrl ?? gifUrl;
+  String? get imageUrl => imageUrls.firstOrNull;
+
+  /// Every picture we could show, best first: the coach's photo, the
+  /// library GIF, then the YouTube thumbnail (decided Dec 14: a video's
+  /// still frame is only the fallback, the GIF shows the move better).
+  /// The tile takes the first one that loads.
+  List<String> get imageUrls => [?photoUrl, ?gifUrl, ?youtubeThumb(youtube)];
 
   /// This exercise with the coach's edit on top (photo + steps).
   Exercise withEdit(CoachEdit? edit) => edit == null
       ? this
       : Exercise(
           id: id,
-          name: name,
+          // The coach may rename even a library exercise (decided Dec 14).
+          name: edit.name ?? name,
           bodyParts: bodyParts,
           equipments: equipments,
           targetMuscles: targetMuscles,
           instructions: instructions,
-          note: note,
+          // A library exercise's description lives in the edit; a custom
+          // one's in its own doc.
+          note: edit.note ?? note,
           custom: custom,
           photoUrl: edit.photoUrl,
           coachSteps: edit.steps,
+          youtube: edit.youtube,
+          videoUrl: edit.videoUrl,
         );
 
   /// Every library GIF lives at the same address + its id, so plans and
@@ -131,3 +149,23 @@ const bodyPartNames = [
   'cardio',
   'neck',
 ];
+
+/// The video id in a YouTube link, or null for any other link.
+/// Handles youtube.com/watch?v=ID, youtu.be/ID, /shorts/ID and /embed/ID.
+String? youtubeId(String? link) {
+  final u = Uri.tryParse(link?.trim() ?? '');
+  if (u == null) return null;
+  final host = u.host.replaceFirst('www.', '').replaceFirst('m.', '');
+  if (host == 'youtu.be') return u.pathSegments.firstOrNull;
+  if (host != 'youtube.com') return null;
+  final v = u.queryParameters['v'];
+  if (v != null) return v;
+  final p = u.pathSegments;
+  return p.length >= 2 && (p[0] == 'shorts' || p[0] == 'embed') ? p[1] : null;
+}
+
+/// YouTube's own still frame for a video (a public image, no API key).
+String? youtubeThumb(String? link) {
+  final id = youtubeId(link);
+  return id == null ? null : 'https://img.youtube.com/vi/$id/hqdefault.jpg';
+}

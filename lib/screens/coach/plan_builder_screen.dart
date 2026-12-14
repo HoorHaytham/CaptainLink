@@ -96,6 +96,8 @@ class _BuilderState extends State<_Builder> {
         // The coach's own photo + steps travel with it (a copy).
         photoUrl: picked.photoUrl,
         steps: picked.coachSteps,
+        youtube: picked.youtube,
+        videoUrl: picked.videoUrl,
       ),
     );
   }
@@ -850,14 +852,17 @@ class _DetailsEditorState extends State<_DetailsEditor> {
               TextFormField(
                 controller: _youtube,
                 keyboardType: TextInputType.url,
-                decoration: InputDecoration(labelText: l10n.youtubeLink),
+                decoration: InputDecoration(labelText: l10n.videoLink),
+                // Any video link (decided Dec 14), not only YouTube.
                 validator: (v) {
                   final t = v?.trim() ?? '';
                   if (t.isEmpty) return null;
-                  final host = Uri.tryParse(t)?.host ?? '';
-                  return host.contains('youtube.com') || host == 'youtu.be'
-                      ? null
-                      : l10n.notYoutube;
+                  final u = Uri.tryParse(t);
+                  final ok =
+                      u != null &&
+                      (u.scheme == 'https' || u.scheme == 'http') &&
+                      u.host.contains('.');
+                  return ok ? null : l10n.notALink;
                 },
               ),
               const SizedBox(height: 12),

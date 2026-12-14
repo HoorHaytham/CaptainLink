@@ -183,3 +183,5 @@ create policy "assessments: coach writes" on storage.objects
          and split_part((storage.foldername(name))[1], '_', 1) = public.firebase_uid())
   with check (bucket_id = 'assessments'
               and split_part((storage.foldername(name))[1], '_', 1) = public.firebase_uid());
+
+-- Exercise videos (Dec 14): see videos_bucket.sql (run it once in the SQL editor).

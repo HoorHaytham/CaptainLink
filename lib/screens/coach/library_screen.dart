@@ -19,7 +19,6 @@ import '../../services/custom_exercise_service.dart';
 import '../../widgets/exercise_details_sheet.dart';
 import '../../widgets/exercise_tile.dart';
 import '../../widgets/states.dart';
-import '../auth/auth_helpers.dart';
 import '../../widgets/exercise_terms.dart';
 
 enum _Source { library, saved }
@@ -67,19 +66,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
     super.dispose();
   }
 
+  /// New exercise = the same full editor as Edit, starting empty.
   Future<void> _addCustom(String uid) async {
-    final e = await showDialog<Exercise>(
-      context: context,
-      builder: (_) => const _NewExerciseDialog(),
-    );
-    if (e == null || !mounted) return;
-    final l10n = AppLocalizations.of(context);
-    try {
-      await context.read<CustomExerciseService>().add(uid, e);
-      setState(() => _source = _Source.library);
-    } catch (_) {
-      if (mounted) showSnack(context, l10n.authErrGeneric);
-    }
+    await showExerciseEditor(context, coachId: uid);
+    if (mounted) setState(() => _source = _Source.library);
   }
 
   @override
@@ -257,11 +247,27 @@ class _LibraryGrid extends StatelessWidget {
     final bp = lib.bodyPart;
     final service = context.read<CustomExerciseService>();
     // Every exercise with my photo/steps on top (withEdit).
+    final apiIds = {for (final e in lib.items) e.id};
+    // The plain item (without my edit) by id: the editor needs it to
+    // tell "renamed" from "the library's own name".
+    final raw = <String, Exercise>{
+      for (final e in own) e.id: e,
+      for (final e in lib.items) e.id: e,
+    };
     final items = [
       for (final e in own)
-        if (searchKey(e.name).contains(q) &&
+        if (searchKey(e.withEdit(edits[e.id]).name).contains(q) &&
             (bp == null || e.bodyParts.contains(bp)))
           e.withEdit(edits[e.id]),
+      // Library exercises I renamed (maybe in Arabic): the API searches
+      // its own English names, so find mine here too.
+      if (q.isNotEmpty && bp == null)
+        for (final ed in edits.values)
+          if (ed.name != null &&
+              !apiIds.contains(ed.exerciseId) &&
+              !raw.containsKey(ed.exerciseId) &&
+              searchKey(ed.name!).contains(q))
+            Exercise(id: ed.exerciseId, name: ed.name!).withEdit(ed),
       for (final e in lib.items) e.withEdit(edits[e.id]),
     ];
 
@@ -311,8 +317,12 @@ class _LibraryGrid extends StatelessWidget {
                     ? () => service.delete(coachId, items[i].id)
                     : null,
                 onPick: onPick,
-                onEdit: (e) =>
-                    showExerciseEditor(context, coachId: coachId, exercise: e),
+                onEdit: (e) => showExerciseEditor(
+                  context,
+                  coachId: coachId,
+                  exercise: raw[e.id] ?? e,
+                  edit: edits[e.id],
+                ),
               ),
             ),
           ),
@@ -494,102 +504,6 @@ class _OfflineBanner extends StatelessWidget {
         title: Text(l10n.libraryOffline, style: TextStyle(color: c.onSoft)),
         trailing: TextButton(onPressed: onRetry, child: Text(l10n.retry)),
       ),
-    );
-  }
-}
-
-/// Form for a custom exercise. Returns the new Exercise, or null on
-/// Cancel. Saving happens in the screen, not here.
-class _NewExerciseDialog extends StatefulWidget {
-  const _NewExerciseDialog();
-
-  @override
-  State<_NewExerciseDialog> createState() => _NewExerciseDialogState();
-}
-
-class _NewExerciseDialogState extends State<_NewExerciseDialog> {
-  final _form = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _note = TextEditingController();
-  String? _bodyPart;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _note.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    if (!_form.currentState!.validate()) return;
-    Navigator.pop(
-      context,
-      Exercise(
-        id: '',
-        name: _name.text.trim(),
-        bodyParts: [?_bodyPart],
-        note: _note.text.trim(),
-        custom: true,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.newExercise),
-      content: Form(
-        key: _form,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _name,
-                autofocus: true,
-                decoration: InputDecoration(labelText: l10n.exerciseName),
-                // Same limits as firestore.rules, so the user sees the
-                // problem here instead of a failed save.
-                validator: (v) {
-                  final t = v?.trim() ?? '';
-                  if (t.isEmpty) return l10n.fieldRequired;
-                  if (t.length > 60) return l10n.nameTooLong;
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String?>(
-                initialValue: _bodyPart,
-                decoration: InputDecoration(labelText: l10n.bodyPart),
-                items: [
-                  const DropdownMenuItem(value: null, child: Text('—')),
-                  for (final bp in bodyPartNames)
-                    DropdownMenuItem(
-                      value: bp,
-                      child: Text(exerciseTerm(context, bp)),
-                    ),
-                ],
-                onChanged: (v) => setState(() => _bodyPart = v),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _note,
-                maxLines: 3,
-                maxLength: 500,
-                decoration: InputDecoration(labelText: l10n.noteOptional),
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(onPressed: _save, child: Text(l10n.save)),
-      ],
     );
   }
 }

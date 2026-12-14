@@ -47,3 +47,51 @@ Future<Uint8List?> pickProfilePhoto(
   );
   return file?.readAsBytes();
 }
+
+/// "Record or pick a video" (decided Dec 14: exercise videos). Up to a
+/// minute, and at most 50 MB (the bucket's limit), checked here so the
+/// coach hears it before a long upload fails.
+/// Returns the bytes and their type, or null when cancelled.
+Future<({Uint8List bytes, String type})?> pickExerciseVideo(
+  BuildContext context, {
+  required void Function() onTooBig,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final source = await showModalBottomSheet<ImageSource>(
+    context: context,
+    useRootNavigator: true,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.videocam_outlined),
+            title: Text(l10n.recordVideo),
+            onTap: () => Navigator.pop(ctx, ImageSource.camera),
+          ),
+          ListTile(
+            leading: const Icon(Icons.video_library_outlined),
+            title: Text(l10n.gallery),
+            onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (source == null) return null;
+  final file = await ImagePicker().pickVideo(
+    source: source,
+    maxDuration: const Duration(minutes: 1),
+  );
+  if (file == null) return null;
+  if (await file.length() > 50 * 1024 * 1024) {
+    onTooBig();
+    return null;
+  }
+  final mov = file.path.toLowerCase().endsWith('.mov');
+  return (
+    bytes: await file.readAsBytes(),
+    type: mov ? 'video/quicktime' : 'video/mp4',
+  );
+}

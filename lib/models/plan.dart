@@ -141,6 +141,15 @@ class PlanExercise {
   /// The coach's switch: show "How to do it" to the client or not.
   final bool showSteps;
 
+  /// Something worth opening the details sheet for, even without a
+  /// library entry: steps, a photo, a description or a video.
+  bool get hasExtras =>
+      coachSteps.isNotEmpty ||
+      photoUrl != null ||
+      (note ?? '').isNotEmpty ||
+      youtube != null ||
+      videoUrl != null;
+
   /// The coach's steps as a list (empty lines dropped).
   List<String> get coachSteps => [
     for (final l in (steps ?? '').split('\n'))
@@ -174,10 +183,14 @@ class PlanExercise {
     String? note,
     String? photoUrl,
     String? steps,
+    String? youtube,
+    String? videoUrl,
   }) => PlanExercise(
     exerciseId: exerciseId,
     photoUrl: photoUrl,
     steps: steps,
+    youtube: youtube,
+    videoUrl: videoUrl,
     name: name,
     type: ExerciseType.time,
     sets: 1,
@@ -194,10 +207,14 @@ class PlanExercise {
     String? note,
     String? photoUrl,
     String? steps,
+    String? youtube,
+    String? videoUrl,
   }) => PlanExercise(
     exerciseId: exerciseId,
     photoUrl: photoUrl,
     steps: steps,
+    youtube: youtube,
+    videoUrl: videoUrl,
     name: name,
     type: ExerciseType.repRange,
     sets: 3,
@@ -250,6 +267,9 @@ class PlanExercise {
     name: name,
     custom: exerciseId == null,
     photoUrl: photoUrl,
+    note: note ?? '',
+    youtube: youtube,
+    videoUrl: videoUrl,
   );
 
   /// Switch the type and fill in a sensible target for it, so a timed

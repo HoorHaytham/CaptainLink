@@ -367,18 +367,26 @@ service cloud.firestore {
         && request.resource.data.exercises.size() <= 40;
     }
 
-    // The coach's own photo + steps for an exercise (decided Dec 13).
+    // The coach's own touch on any exercise (Dec 13, more fields Dec 14):
+    // name, photo, description, steps, a video link and an uploaded video.
+    // Every field is optional text with a size limit.
     match /library/{coachId}/edits/{exerciseId} {
+      function d() { return request.resource.data; }
+      function textOk(k, max) {
+        return d().get(k, null) == null
+          || (d()[k] is string && d()[k].size() <= max);
+      }
       allow read, delete: if isMe(coachId);
       allow create, update: if isMe(coachId)
         && myRole() == 'coach'
-        && request.resource.data.keys().hasOnly(['photoUrl', 'steps'])
-        && (request.resource.data.get('photoUrl', null) == null
-            || (request.resource.data.photoUrl is string
-                && request.resource.data.photoUrl.size() <= 500))
-        && (request.resource.data.get('steps', null) == null
-            || (request.resource.data.steps is string
-                && request.resource.data.steps.size() <= 2000));
+        && d().keys().hasOnly(
+             ['name', 'photoUrl', 'steps', 'note', 'youtube', 'videoUrl'])
+        && textOk('name', 60)
+        && textOk('photoUrl', 500)
+        && textOk('steps', 2000)
+        && textOk('note', 500)
+        && textOk('youtube', 500)
+        && textOk('videoUrl', 500);
     }
 
     match /library/{coachId}/exercises/{id} {
@@ -388,7 +396,9 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60
-        && request.resource.data.get('note', '').size() <= 500;
+        && request.resource.data.get('note', '').size() <= 500
+        // A body part may be typed by hand (decided Dec 14).
+        && request.resource.data.get('bodyPart', '').size() <= 40;
     }
 
     // ---------- chats/{linkId}/messages/{id} ----------

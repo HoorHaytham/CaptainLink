@@ -2189,7 +2189,7 @@ abstract class AppLocalizations {
   /// No description provided for @stepsYours.
   ///
   /// In en, this message translates to:
-  /// **'Your steps, one per line (optional)'**
+  /// **'Your steps (optional)'**
   String get stepsYours;
 
   /// No description provided for @stepsHint.
@@ -2543,13 +2543,13 @@ abstract class AppLocalizations {
   /// No description provided for @mySteps.
   ///
   /// In en, this message translates to:
-  /// **'My steps (one per line)'**
+  /// **'My steps'**
   String get mySteps;
 
   /// No description provided for @myStepsHelp.
   ///
   /// In en, this message translates to:
-  /// **'Any language. Copied into plans when you add this exercise.'**
+  /// **'Any language. Each line is a step. Copied into plans when you add this exercise.'**
   String get myStepsHelp;
 
   /// No description provided for @splashQuote1.
@@ -2629,6 +2629,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account isn\'t finished: its profile is missing. Tap Create an account and sign up again with the same email and password.'**
   String get accountNoProfile;
+
+  /// No description provided for @editExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit exercise'**
+  String get editExercise;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptional;
+
+  /// No description provided for @videoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get videoTitle;
+
+  /// No description provided for @videoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Video link (YouTube or any link)'**
+  String get videoLink;
+
+  /// No description provided for @notALink.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a full link that starts with https://'**
+  String get notALink;
+
+  /// No description provided for @addVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a video (up to 1 min)'**
+  String get addVideo;
+
+  /// No description provided for @changeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change video'**
+  String get changeVideo;
+
+  /// No description provided for @removeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove video'**
+  String get removeVideo;
+
+  /// No description provided for @recordVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a video'**
+  String get recordVideo;
+
+  /// No description provided for @videoReady.
+  ///
+  /// In en, this message translates to:
+  /// **'New video ({mb} MB), uploads when you save'**
+  String videoReady(String mb);
+
+  /// No description provided for @videoUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your video'**
+  String get videoUploaded;
+
+  /// No description provided for @videoTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'That video is over 50 MB. Pick a shorter one.'**
+  String get videoTooBig;
+
+  /// No description provided for @uploadingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading video…'**
+  String get uploadingVideo;
+
+  /// No description provided for @bodyPartHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one or type your own'**
+  String get bodyPartHelp;
+
+  /// No description provided for @watchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video'**
+  String get watchVideo;
+
+  /// No description provided for @openVideoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch on YouTube'**
+  String get openVideoLink;
+
+  /// No description provided for @openLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open video link'**
+  String get openLink;
+
+  /// No description provided for @cantOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link.'**
+  String get cantOpenLink;
 }
 
 class _AppLocalizationsDelegate

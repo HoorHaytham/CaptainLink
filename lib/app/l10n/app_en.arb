@@ -690,7 +690,7 @@
   "stepsEnglish": "English",
   "stepsHidden": "Hidden from the client",
   "stepsShow": "Show \"How to do it\" to the client",
-  "stepsYours": "Your steps, one per line (optional)",
+  "stepsYours": "Your steps (optional)",
   "stepsHint": "Empty = the library's English steps",
   "warmupTitle": "Warm-up · dynamic",
   "cooldownTitle": "Cool-down · static",
@@ -787,8 +787,8 @@
   "editPhotoSteps": "Edit photo & steps",
   "myPhoto": "My photo",
   "removePhoto": "Remove photo",
-  "mySteps": "My steps (one per line)",
-  "myStepsHelp": "Any language. Copied into plans when you add this exercise.",
+  "mySteps": "My steps",
+  "myStepsHelp": "Any language. Each line is a step. Copied into plans when you add this exercise.",
   "splashQuote1": "One more rep than last time.",
   "splashQuote2": "Every set counts.",
   "splashQuote3": "Stronger than last week.",
@@ -815,5 +815,30 @@
   },
   "startProfilePhoto": "Add a profile photo",
   "accountGone": "This account doesn't exist any more. Log in with another one or create a new account.",
-  "accountNoProfile": "This account isn't finished: its profile is missing. Tap Create an account and sign up again with the same email and password."
+  "accountNoProfile": "This account isn't finished: its profile is missing. Tap Create an account and sign up again with the same email and password.",
+  "editExercise": "Edit exercise",
+  "descriptionOptional": "Description (optional)",
+  "videoTitle": "Video",
+  "videoLink": "Video link (YouTube or any link)",
+  "notALink": "Paste a full link that starts with https://",
+  "addVideo": "Add a video (up to 1 min)",
+  "changeVideo": "Change video",
+  "removeVideo": "Remove video",
+  "recordVideo": "Record a video",
+  "videoReady": "New video ({mb} MB), uploads when you save",
+  "@videoReady": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "videoUploaded": "Your video",
+  "videoTooBig": "That video is over 50 MB. Pick a shorter one.",
+  "uploadingVideo": "Uploading video…",
+  "bodyPartHelp": "Pick one or type your own",
+  "watchVideo": "Watch video",
+  "openVideoLink": "Watch on YouTube",
+  "openLink": "Open video link",
+  "cantOpenLink": "Couldn't open the link."
 }

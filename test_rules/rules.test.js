@@ -125,6 +125,21 @@ describe('exercise edits', () => {
     await assertFails(setDoc(ref(COACH, COACH), { steps: 'x', extra: 1 }));
     await assertFails(setDoc(ref(COACH, COACH), { steps: 'x'.repeat(2001) }));
   });
+  test('name, description and video fields are allowed, with limits', async () => {
+    const ref = doc(as(COACH), 'library', COACH, 'edits', 'ex2');
+    await assertSucceeds(setDoc(ref, {
+      name: 'سكوات', note: 'Slow down', youtube: 'https://youtu.be/v1',
+      videoUrl: 'https://x/videos/a.mp4',
+    }));
+    await assertFails(setDoc(ref, { name: 'x'.repeat(61) }));
+    await assertFails(setDoc(ref, { note: 'x'.repeat(501) }));
+    await assertFails(setDoc(ref, { youtube: 5 }));
+  });
+  test('a custom exercise may have a typed body part, up to 40 letters', async () => {
+    const ref = doc(as(COACH), 'library', COACH, 'exercises', 'c1');
+    await assertSucceeds(setDoc(ref, { name: 'Band pull', bodyPart: 'Rotator cuff' }));
+    await assertFails(setDoc(ref, { name: 'Band pull', bodyPart: 'x'.repeat(41) }));
+  });
 });
 
 describe('invites', () => {

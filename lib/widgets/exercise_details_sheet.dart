@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app/l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
@@ -139,10 +140,32 @@ class _Details extends StatelessWidget {
             ),
           );
 
+    // From a plan: that plan's copy of the video; from the library: mine.
+    final youtube = plan?.youtube ?? e.youtube;
+    final video = plan?.videoUrl ?? e.videoUrl;
+
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 24),
       children: [
+        // Edit (coach, from the Library): a pencil in the top corner
+        // (top left in English, top right in Arabic: "start" follows
+        // the reading direction). Opens the full editor.
+        if (onEdit != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: IconButton.filledTonal(
+                tooltip: l10n.editExercise,
+                onPressed: () {
+                  Navigator.pop(context);
+                  onEdit!(e);
+                },
+                icon: const Icon(Icons.edit_outlined),
+              ),
+            ),
+          ),
         // No picture (missing GIF, custom without a photo): no image box.
         ValueListenableBuilder<Set<String>>(
           valueListenable: missingImages,
@@ -168,20 +191,11 @@ class _Details extends StatelessWidget {
             label: Text(l10n.addToDay),
           ),
         ],
-        if (onEdit != null) ...[
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () {
-              Navigator.pop(context);
-              onEdit!(e);
-            },
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(l10n.editPhotoSteps),
-          ),
-        ],
         chips(l10n.bodyPart, e.bodyParts),
         chips(l10n.targetMuscles, e.targetMuscles),
         chips(l10n.equipment, e.equipments),
+        if (youtube != null || video != null)
+          _VideoCard(youtube: youtube, video: video),
         if (e.note.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(e.note, style: text.bodyLarge),
@@ -281,6 +295,87 @@ class _HowToDoIt extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The coach's video (decided Dec 14): a card with YouTube's still
+/// frame (when it's a YouTube link) and a play button. Opens in the
+/// phone's YouTube app / video player (url_launcher), which plays
+/// better than anything we'd build in a day. Both can be there.
+class _VideoCard extends StatelessWidget {
+  const _VideoCard({this.youtube, this.video});
+
+  final String? youtube;
+  final String? video;
+
+  Future<void> _open(BuildContext context, String url) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final ok = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok) {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.cantOpenLink)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final thumb = youtubeThumb(youtube);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (thumb != null)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                onTap: () => _open(context, youtube!),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.network(
+                        thumb,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            const ColoredBox(color: Colors.black12),
+                      ),
+                      const Center(
+                        child: Icon(
+                          Icons.play_circle_fill,
+                          size: 64,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (video != null) ...[
+            const SizedBox(height: 8),
+            FilledButton.tonalIcon(
+              onPressed: () => _open(context, video!),
+              icon: const Icon(Icons.play_arrow),
+              label: Text(l10n.watchVideo),
+            ),
+          ],
+          if (youtube != null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => _open(context, youtube!),
+              icon: const Icon(Icons.open_in_new),
+              label: Text(thumb != null ? l10n.openVideoLink : l10n.openLink),
+            ),
+          ],
+        ],
       ),
     );
   }

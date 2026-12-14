@@ -44,4 +44,25 @@ class StorageService {
     final version = DateTime.now().millisecondsSinceEpoch;
     return '${bucket.getPublicUrl(path)}?v=$version';
   }
+
+  /// The coach's own exercise video (decided Dec 14): public `videos`
+  /// bucket (max 50 MB, mp4/mov), the coach's folder only, so clients
+  /// can play it from a plan: videos/{uid}/exercises/{exerciseId}.mp4.
+  Future<String> uploadExerciseVideo(
+    String uid,
+    String exerciseId,
+    Uint8List bytes, {
+    String contentType = 'video/mp4',
+  }) async {
+    final bucket = _db.storage.from('videos');
+    final ext = contentType == 'video/quicktime' ? 'mov' : 'mp4';
+    final path = '$uid/exercises/$exerciseId.$ext';
+    await bucket.uploadBinary(
+      path,
+      bytes,
+      fileOptions: FileOptions(upsert: true, contentType: contentType),
+    );
+    final version = DateTime.now().millisecondsSinceEpoch;
+    return '${bucket.getPublicUrl(path)}?v=$version';
+  }
 }

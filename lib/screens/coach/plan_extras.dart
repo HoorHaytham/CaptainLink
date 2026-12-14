@@ -154,6 +154,8 @@ class StretchSection extends StatelessWidget {
         // The coach's own photo + steps travel with it (a copy).
         photoUrl: picked.photoUrl,
         steps: picked.coachSteps,
+        youtube: picked.youtube,
+        videoUrl: picked.videoUrl,
       ),
     ]);
   }

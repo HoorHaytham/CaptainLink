@@ -1191,7 +1191,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stepsShow => 'أظهر \"طريقة الأداء\" للمتدرب';
 
   @override
-  String get stepsYours => 'خطواتك، خطوة في كل سطر (اختياري)';
+  String get stepsYours => 'خطواتك (اختياري)';
 
   @override
   String get stepsHint => 'اتركها فارغة لعرض خطوات المكتبة بالإنجليزية';
@@ -1389,10 +1389,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get removePhoto => 'إزالة الصورة';
 
   @override
-  String get mySteps => 'خطواتي (خطوة في كل سطر)';
+  String get mySteps => 'خطواتي';
 
   @override
-  String get myStepsHelp => 'بأي لغة. تُنسخ إلى الخطط عند إضافة هذا التمرين.';
+  String get myStepsHelp =>
+      'بأي لغة. كل سطر خطوة. تُنسخ إلى الخطط عند إضافة هذا التمرين.';
 
   @override
   String get splashQuote1 => 'تكرار واحد أكثر من المرة الماضية.';
@@ -1439,4 +1440,60 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get accountNoProfile =>
       'هذا الحساب غير مكتمل لأن ملفه الشخصي مفقود. اضغط إنشاء حساب وسجّل مجددًا بالبريد وكلمة المرور نفسيهما.';
+
+  @override
+  String get editExercise => 'تعديل التمرين';
+
+  @override
+  String get descriptionOptional => 'الوصف (اختياري)';
+
+  @override
+  String get videoTitle => 'فيديو';
+
+  @override
+  String get videoLink => 'رابط فيديو (يوتيوب أو أي رابط)';
+
+  @override
+  String get notALink => 'الصق رابطًا كاملًا يبدأ بـ https://';
+
+  @override
+  String get addVideo => 'أضف فيديو (حتى دقيقة)';
+
+  @override
+  String get changeVideo => 'تغيير الفيديو';
+
+  @override
+  String get removeVideo => 'إزالة الفيديو';
+
+  @override
+  String get recordVideo => 'سجّل فيديو';
+
+  @override
+  String videoReady(String mb) {
+    return 'فيديو جديد ($mb ميجابايت)، يُرفع عند الحفظ';
+  }
+
+  @override
+  String get videoUploaded => 'الفيديو الخاص بك';
+
+  @override
+  String get videoTooBig => 'هذا الفيديو أكبر من 50 ميجابايت. اختر فيديو أقصر.';
+
+  @override
+  String get uploadingVideo => 'جارٍ رفع الفيديو…';
+
+  @override
+  String get bodyPartHelp => 'اختر من القائمة أو اكتب بنفسك';
+
+  @override
+  String get watchVideo => 'شاهد الفيديو';
+
+  @override
+  String get openVideoLink => 'شاهد على يوتيوب';
+
+  @override
+  String get openLink => 'افتح رابط الفيديو';
+
+  @override
+  String get cantOpenLink => 'تعذّر فتح الرابط.';
 }

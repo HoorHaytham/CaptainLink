@@ -16,7 +16,17 @@ class CustomExerciseService {
       .snapshots()
       .map((q) => [for (final d in q.docs) Exercise.fromMap(d.id, d.data())]);
 
-  Future<void> add(String coachId, Exercise e) => _col(coachId).add(e.toMap());
+  /// Creates it and returns its new id (the editor then saves the photo,
+  /// steps and video under that id).
+  Future<String> add(String coachId, Exercise e) async =>
+      (await _col(coachId).add(e.toMap())).id;
+
+  /// Name, body part and description of an existing one.
+  Future<void> update(String coachId, Exercise e) {
+    final m = e.toMap()..remove('createdAt'); // keep the original date
+    if (e.bodyParts.isEmpty) m['bodyPart'] = FieldValue.delete();
+    return _col(coachId).doc(e.id).update(m);
+  }
 
   Future<void> delete(String coachId, String id) =>
       _col(coachId).doc(id).delete();

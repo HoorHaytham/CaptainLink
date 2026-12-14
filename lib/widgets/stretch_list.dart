@@ -60,10 +60,7 @@ class StretchList extends StatelessWidget {
                   setsTimesTarget(context, e),
                   style: text.bodyMedium?.copyWith(color: c.muted),
                 ),
-                onTap:
-                    e.exerciseId == null &&
-                        e.coachSteps.isEmpty &&
-                        e.photoUrl == null
+                onTap: e.exerciseId == null && !e.hasExtras
                     ? null
                     : () => showExerciseDetails(
                         context,

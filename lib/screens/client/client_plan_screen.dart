@@ -158,7 +158,7 @@ class _DayList extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             // Tap = big GIF + steps (same sheet as the library).
-            onTap: id == null && e.coachSteps.isEmpty
+            onTap: id == null && !e.hasExtras
                 ? null
                 : () => showExerciseDetails(
                     context,
