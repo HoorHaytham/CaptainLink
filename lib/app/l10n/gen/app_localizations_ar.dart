@@ -537,9 +537,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get packageRemoteNote => 'باقات الحصص لمتدربي الصالة فقط.';
-
-  @override
   String get noPackageYet => 'لا توجد باقة بعد';
 
   @override

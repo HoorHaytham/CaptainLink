@@ -319,6 +319,11 @@ describe('session packages (SPEC §5, Pro)', () => {
       updateDoc(doc(as(COACH), 'links', LINK), { package: { total: 5, left: 9, confirmed: false } }),
     );
   });
+  test('a remote client never gets a package, even from a pro coach', async () => {
+    await seed((db) => updateDoc(doc(db, 'users', COACH), { tier: 'pro' }));
+    await seed((db) => updateDoc(doc(db, 'links', LINK), { type: 'remote' }));
+    await assertFails(updateDoc(doc(as(COACH), 'links', LINK), pkg));
+  });
   test('the client confirms, but cannot change the numbers', async () => {
     await seed((db) => updateDoc(doc(db, 'links', LINK), pkg));
     await assertFails(updateDoc(doc(as(CLIENT), 'links', LINK), { 'package.left': 20 }));

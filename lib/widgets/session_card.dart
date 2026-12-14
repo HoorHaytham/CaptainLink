@@ -50,7 +50,9 @@ class SessionCard extends StatelessWidget {
     }
   }
 
-  Future<void> _startAnother(BuildContext context, PlanDay day) async {
+  /// Already trained today: confirm, then let them pick ANY day (not only
+  /// the suggested one). A one-day plan has nothing to pick.
+  Future<void> _startAnother(BuildContext context, Plan plan) async {
     final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
@@ -69,7 +71,12 @@ class SessionCard extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true && context.mounted) await _start(context, day);
+    if (ok != true || !context.mounted) return;
+    if (plan.days.length == 1) {
+      await _start(context, plan.days.single);
+    } else {
+      await _otherDay(context, plan);
+    }
   }
 
   Future<void> _otherDay(BuildContext context, Plan plan) async {
@@ -169,7 +176,7 @@ class SessionCard extends StatelessWidget {
                 subtitle: l10n.setsCount(today.sets.length),
                 actions: [
                   TextButton(
-                    onPressed: () => _startAnother(context, next),
+                    onPressed: () => _startAnother(context, p),
                     child: Text(l10n.startAnother),
                   ),
                 ],

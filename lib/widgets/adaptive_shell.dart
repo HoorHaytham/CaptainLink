@@ -25,8 +25,10 @@ class AdaptiveShell extends StatelessWidget {
   static bool sideBar(Size size) =>
       size.width >= wideFrom && size.width > size.height;
 
-  /// Content wider than this is hard to read; centre it instead.
-  static const maxContentWidth = 840.0;
+  /// Only a very wide screen (a desktop window) gets a centred column:
+  /// a tablet in landscape (about 1,280 dp) uses its whole width instead
+  /// of leaving empty bands on both sides (decided Dec 14).
+  static const maxContentWidth = 1400.0;
 
   /// Room the floating bottom bar takes over a tab's content, for
   /// buttons that must sit above it. 0 when the bar is on the side.
@@ -66,8 +68,7 @@ class AdaptiveShell extends StatelessWidget {
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      // Long lines are hard to read on any wide screen,
-                      // bar on the side or not.
+                      // Long lines are hard to read on very wide screens.
                       maxWidth: maxContentWidth,
                     ),
                     child: child,

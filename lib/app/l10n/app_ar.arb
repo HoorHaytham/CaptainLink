@@ -157,7 +157,6 @@
   "noPlanYet": "لا توجد خطة بعد",
   "edited": "معدّلة",
   "setsCount": "{n, plural, =1{مجموعة واحدة} =2{مجموعتان} few{{n} مجموعات} other{{n} مجموعة}}",
-  "packageRemoteNote": "باقات الحصص لمتدربي الصالة فقط.",
   "noPackageYet": "لا توجد باقة بعد",
   "packageLeft": "متبقٍّ {left} من {total} حصص",
   "invitesForYou": "دعوات لك",

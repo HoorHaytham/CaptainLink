@@ -201,7 +201,8 @@ service cloud.firestore {
           && newLink().weekStart >= 1 && newLink().weekStart <= 7;
       }
 
-      // A NEW or changed package needs Pro (SPEC §7) and sane numbers.
+      // A NEW or changed package needs Pro (SPEC §7), an in-gym client
+      // (remote clients have no packages, SPEC §4) and sane numbers.
       // Finishing a session (-1 left) always works, even after a lapse.
       function packageChangeOk() {
         let before = resource.data.get('package', {});
@@ -211,6 +212,7 @@ service cloud.firestore {
               && after.left == before.left - 1
               && after.left >= 0)
           || (isPaid(me())
+              && newLink().type == 'inGym'
               && after.total is int && after.total >= 1 && after.total <= 200
               && after.left is int && after.left >= 0 && after.left <= after.total);
       }

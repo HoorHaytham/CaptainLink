@@ -278,7 +278,6 @@
       }
     }
   },
-  "packageRemoteNote": "Packages are for in-gym clients.",
   "noPackageYet": "No package yet",
   "packageLeft": "{left} of {total} sessions left",
   "@packageLeft": {

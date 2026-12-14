@@ -45,7 +45,7 @@ A paused link is read-only for both sides.
 - Exercise editor (**decided Dec 14**): New exercise and Edit (a pencil in the top corner of the exercise sheet) open the same editor: name, body part (pick or type your own), description, photo, steps, and a video as a link (YouTube or any link) and/or an uploaded clip (up to 1 min, 50 MB). The coach may also rename library exercises (overrides "names stay English" for their own copy; the public library never changes). Picture shown: the coach's photo, else the GIF, else the YouTube thumbnail. The client opens the video from the exercise sheet.
 - Coached session: table Set | Last time | kg | Reps | ✓, rest timer (+15 s, Skip), notes, up-next list, Finish session.
 - Assessments: several per client, from a template OR an uploaded file; results compared with the previous one; add custom results; photos.
-- Session packages (in-gym): sessions left; the client sees "X of Y sessions left" (**decided Dec 13:** no client confirm step).
+- Session packages (in-gym only: a remote client's page has no Session pack tab and the rules refuse one, **decided Dec 14**): sessions left; the client sees "X of Y sessions left" (**decided Dec 13:** no client confirm step).
 **Client**
 - Home: today's workout with GIF tiles, session time, weekly goal ring, streak, stats, recent sessions. With no coach yet, a **Join your coach** card: wait for an email invite (it appears by itself), or scan the QR, or type a code. A remote client whose coach hasn't saved a plan sees "<Coach> is preparing your plan" (**decided Dec 14**, replaces the Getting started checklist).
 - Progress: level-up card, per-exercise trend, personal bests.

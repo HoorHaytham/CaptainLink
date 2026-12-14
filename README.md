@@ -84,7 +84,7 @@ flutter test
 ```powershell
 firebase emulators:exec --only firestore "npm --prefix test_rules test"
 ```
-56 security-rules tests against the local Firestore emulator (port 8085): allowed and denied cases for every collection, tier limit, pause/resume counter, packages, assessments, chat (including the progress-photo card), photos, saved workouts. Run `npm --prefix test_rules install` once first.
+57 security-rules tests against the local Firestore emulator (port 8085): allowed and denied cases for every collection, tier limit, pause/resume counter, packages, assessments, chat (including the progress-photo card), photos, saved workouts. Run `npm --prefix test_rules install` once first.
 
 ```powershell
 npx deno@2 test supabase/functions/summary/facts_test.ts

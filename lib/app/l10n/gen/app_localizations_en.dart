@@ -533,9 +533,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get packageRemoteNote => 'Packages are for in-gym clients.';
-
-  @override
   String get noPackageYet => 'No package yet';
 
   @override

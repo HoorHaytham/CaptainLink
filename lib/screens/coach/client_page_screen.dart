@@ -128,6 +128,9 @@ class _ClientPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final wide = MediaQuery.sizeOf(context).width >= AdaptiveShell.wideFrom;
+    // Session packs are for in-gym clients only (SPEC §4): a remote
+    // client's page has no Session pack tab.
+    final packs = link.type == LinkType.inGym;
     final tabBar = TabBar(
       isScrollable: !wide,
       tabAlignment: wide ? TabAlignment.fill : TabAlignment.start,
@@ -136,13 +139,13 @@ class _ClientPage extends StatelessWidget {
         Tab(text: l10n.tabPlan),
         Tab(text: l10n.tabHistory),
         Tab(text: l10n.tabAssessments),
-        Tab(text: l10n.tabPackage),
+        if (packs) Tab(text: l10n.tabPackage),
       ],
     );
     // DefaultTabController links the TabBar (titles) with the
     // TabBarView (pages) so swiping and tapping stay in sync.
     return DefaultTabController(
-      length: 5,
+      length: packs ? 5 : 4,
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false, // SPEC §12: swipe back, no button
@@ -217,7 +220,7 @@ class _ClientPage extends StatelessWidget {
             _PlanTab(plan: plan, linkId: link.id),
             _HistoryTab(history: history, linkId: link.id),
             _AssessmentsTab(link: link),
-            _PackageTab(link: link),
+            if (packs) _PackageTab(link: link),
           ],
         ),
       ),
@@ -680,12 +683,6 @@ class _PackageTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    if (link.type == LinkType.remote) {
-      return EmptyState(
-        icon: Icons.wifi_tethering,
-        message: l10n.packageRemoteNote,
-      );
-    }
     final isPro = context.watch<SessionProvider>().user?.tier.isPaid ?? false;
     final total = link.packageTotal;
     final left = link.packageLeft;

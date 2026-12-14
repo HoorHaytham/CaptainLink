@@ -1040,12 +1040,6 @@ abstract class AppLocalizations {
   /// **'{n, plural, =1{1 set} other{{n} sets}}'**
   String setsCount(int n);
 
-  /// No description provided for @packageRemoteNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Packages are for in-gym clients.'**
-  String get packageRemoteNote;
-
   /// No description provided for @noPackageYet.
   ///
   /// In en, this message translates to:
