@@ -70,19 +70,16 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Form(
           key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(24),
+          child: CenteredForm(
             children: [
-              const SizedBox(height: 32),
               // Symbol + name side by side, in the logo's colours.
               const Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: BrandMark(),
               ),
-              const SizedBox(height: 12),
               const SizedBox(height: 8),
               Text(l10n.welcome, style: text.bodyLarge),
-              const SizedBox(height: 40),
+              const SizedBox(height: 28),
               TextFormField(
                 controller: _email,
                 decoration: InputDecoration(labelText: l10n.email),

@@ -812,5 +812,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "startProfilePhoto": "Add a profile photo"
 }

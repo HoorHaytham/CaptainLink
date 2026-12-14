@@ -1428,4 +1428,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String clientRemoved(String name) {
     return '$name was removed';
   }
+
+  @override
+  String get startProfilePhoto => 'Add a profile photo';
 }

@@ -150,6 +150,16 @@ class _CaptainLinkAppState extends State<CaptainLinkApp> {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
+      // Status bar icons for the whole app: dark on light screens, light
+      // in dark mode. Screens without an AppBar set none themselves, so
+      // without this the splash's white icons would stay on log-in.
+      // (The splash's own setting is deeper in the tree, so it wins.)
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: Theme.of(context).brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: child!,
+      ),
       theme: buildTheme(Brightness.light, arabic: arabic),
       darkTheme: buildTheme(Brightness.dark, arabic: arabic),
       themeMode: settings.themeMode,

@@ -108,6 +108,12 @@ class _ClientsViewState extends State<_ClientsView> {
       builder: (context, snap) => GettingStartedCard(
         uid: widget.me.uid,
         steps: [
+          // Not asked at sign-up any more: added from Profile.
+          StartStep(
+            l10n.startProfilePhoto,
+            done: widget.me.photoUrl != null,
+            onTap: () => context.go('/coach/profile'),
+          ),
           StartStep(l10n.startInvite, done: first != null, onTap: _onAdd),
           StartStep(
             l10n.startPlan,

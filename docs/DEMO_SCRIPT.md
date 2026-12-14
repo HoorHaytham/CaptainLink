@@ -29,9 +29,10 @@ Show: client list with weekly rings, filters, Profile → Subscription (tiers).
 1. Coach: **Add client** → In-gym → **Email** → type the new email.
    Say: "The invite only asks what's needed to start. The rest is set later on the client's page."
    (The other choice, **QR code**, shows a QR: "On real phones the client scans this; emulator cameras can't scan another screen.")
-2. Client: **New here? Create an account** → name, role **Client**, profile photo from **camera** → sign up.
-   Say: "Firebase Auth; the role is fixed at sign-up by the security rules; the photo goes to Supabase Storage."
-3. Client Home shows the invite → **Accept**. Home greets them with their photo: "Let's go, Mona!"
+2. Client: **New here? Create an account** → role **Client**, name, email, password → sign up. The intro pages show once → **Let's start**.
+   Say: "Firebase Auth; the role is fixed at sign-up by the security rules."
+3. Client Home: the **Getting started** card + the invite → **Accept**. Then Getting started → **Add a profile photo** → Profile → photo from the **camera**.
+   Say: "The photo goes to Supabase Storage; the checklist ticks itself from the real data." Home greets them with their photo: "Let's go, Mona!"
 4. Coach: the new client appears in the list **by themself** (StreamProvider), "4 of 15 clients".
    Say: "Accepting is one batch: create the link, close the invite, coach counter +1. The rules refuse it if the coach is full."
 

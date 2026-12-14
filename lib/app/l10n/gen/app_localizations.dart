@@ -2611,6 +2611,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} was removed'**
   String clientRemoved(String name);
+
+  /// No description provided for @startProfilePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a profile photo'**
+  String get startProfilePhoto;
 }
 
 class _AppLocalizationsDelegate

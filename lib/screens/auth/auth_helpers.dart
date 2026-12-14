@@ -91,3 +91,35 @@ class BusyButton extends StatelessWidget {
     );
   }
 }
+
+/// The log-in / sign-up layout: the form sits in the middle of the
+/// screen (no big empty area at the bottom) and still scrolls when the
+/// keyboard or a small phone leaves too little room. The trick:
+/// a scroll view whose content is AT LEAST as tall as the screen
+/// (ConstrainedBox minHeight), so the Column inside can centre itself.
+class CenteredForm extends StatelessWidget {
+  const CenteredForm({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: box.maxHeight - 32),
+        child: Center(
+          // Not wider than 480 dp on a tablet or in landscape.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

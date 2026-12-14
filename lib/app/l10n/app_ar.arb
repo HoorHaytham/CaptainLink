@@ -418,5 +418,6 @@
   "removeClient": "إزالة العميل",
   "removeClientTitle": "إزالة {name}؟",
   "removeClientBody": "سيُزال من قائمتك ويتحرّر مكان في اشتراكك. تبقى جلساته ومحادثته وتقييماته محفوظة، ويمكنك دعوته مجددًا لاحقًا.",
-  "clientRemoved": "تمت إزالة {name}"
+  "clientRemoved": "تمت إزالة {name}",
+  "startProfilePhoto": "أضف صورة شخصية"
 }

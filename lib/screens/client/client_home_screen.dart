@@ -52,7 +52,8 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   String? _chatLink;
   Stream<bool>? _wrote;
 
-  Widget _gettingStarted(String uid, List<Link>? links) {
+  Widget _gettingStarted(AppUser me, List<Link>? links) {
+    final uid = me.uid;
     if (links == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final first = links.firstOrNull;
@@ -76,6 +77,12 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
         builder: (context, wrote) => GettingStartedCard(
           uid: uid,
           steps: [
+            // Not asked at sign-up any more: added from Profile.
+            StartStep(
+              l10n.startProfilePhoto,
+              done: me.photoUrl != null,
+              onTap: () => context.go('/client/profile'),
+            ),
             StartStep(
               l10n.startJoin,
               done: first != null,
@@ -139,7 +146,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                 ],
               ),
               const SizedBox(height: 4),
-              _gettingStarted(me.uid, links),
+              _gettingStarted(me, links),
               for (final (i, l) in (links ?? const <Link>[]).indexed)
                 _LinkDashboard(key: ValueKey(l.id), link: l, first: i == 0),
               if (links == null || links.isEmpty) const SizedBox(height: 12),
