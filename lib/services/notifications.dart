@@ -137,6 +137,10 @@ class NotificationService {
       ?..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
+          // A SnackBar with an action stays until tapped by default
+          // (persist = action != null). A passing notice shouldn't.
+          persist: false,
+          duration: const Duration(seconds: 6),
           behavior: SnackBarBehavior.floating,
           margin: EdgeInsets.fromLTRB(
             16,
