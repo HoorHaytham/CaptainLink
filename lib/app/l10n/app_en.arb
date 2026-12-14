@@ -53,7 +53,6 @@
   "tierNoLimit": "No client limit",
   "tierFeaturesFree": "Plans, logging, chat, exercise library",
   "tierFeaturesPaid": "Everything in Free + AI summaries, assessments, session packages",
-  "tierPriceTbd": "Price to be decided",
   "tierCurrent": "Current plan",
   "tierSwitch": "Switch to {tier}",
   "@tierSwitch": {
@@ -883,5 +882,13 @@
   "tourPlanTitle": "Your plan",
   "tourPlanBody": "Your coach's plan, day by day, with how to do each exercise.",
   "tourProgressTitle": "Your progress",
-  "tourProgressBody": "Level ups, personal bests and private progress photos you choose to share."
+  "tourProgressBody": "Level ups, personal bests and private progress photos you choose to share.",
+  "tierPrice": "{price} EGP / month",
+  "@tierPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  }
 }

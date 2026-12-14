@@ -159,9 +159,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everything in Free + AI summaries, assessments, session packages';
 
   @override
-  String get tierPriceTbd => 'Price to be decided';
-
-  @override
   String get tierCurrent => 'Current plan';
 
   @override
@@ -1611,4 +1608,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourProgressBody =>
       'Level ups, personal bests and private progress photos you choose to share.';
+
+  @override
+  String tierPrice(String price) {
+    return '$price EGP / month';
+  }
 }

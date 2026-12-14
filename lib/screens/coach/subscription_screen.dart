@@ -117,7 +117,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               ),
                             ),
                             Text(
-                              t == Tier.free ? '0 EGP' : l10n.tierPriceTbd,
+                              l10n.tierPrice(egp(t.priceEgp)),
                               style: text.labelLarge,
                             ),
                           ],
@@ -249,3 +249,7 @@ class _KeepDialogState extends State<_KeepDialog> {
     );
   }
 }
+
+/// 1199 → "1,199" (thousands separator, digits as in the rest of the app).
+String egp(int n) =>
+    n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');

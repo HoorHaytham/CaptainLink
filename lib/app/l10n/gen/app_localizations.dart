@@ -380,12 +380,6 @@ abstract class AppLocalizations {
   /// **'Everything in Free + AI summaries, assessments, session packages'**
   String get tierFeaturesPaid;
 
-  /// No description provided for @tierPriceTbd.
-  ///
-  /// In en, this message translates to:
-  /// **'Price to be decided'**
-  String get tierPriceTbd;
-
   /// No description provided for @tierCurrent.
   ///
   /// In en, this message translates to:
@@ -2935,6 +2929,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Level ups, personal bests and private progress photos you choose to share.'**
   String get tourProgressBody;
+
+  /// No description provided for @tierPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} EGP / month'**
+  String tierPrice(String price);
 }
 
 class _AppLocalizationsDelegate

@@ -159,9 +159,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل ما في الباقة المجانية + ملخصات الذكاء الاصطناعي، والتقييمات، وباقات الحصص';
 
   @override
-  String get tierPriceTbd => 'لم يُحدَّد السعر بعد';
-
-  @override
   String get tierCurrent => 'باقتك الحالية';
 
   @override
@@ -1610,4 +1607,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tourProgressBody =>
       'الترقيات وأفضل أرقامك وصور التقدّم الخاصة التي تختار مشاركتها.';
+
+  @override
+  String tierPrice(String price) {
+    return '$price ج.م / شهريًا';
+  }
 }

@@ -72,9 +72,9 @@ Remote variant: client logs own workout; coach watches live.
 | Tier | Active clients | Adds | Price EGP/mo |
 |---|---|---|---|
 | Free | 3 | plans, logging, chat, library | 0 |
-| Pro | 15 | AI summaries, assessments, packages | TBD |
-| Studio | 40 | everything in Pro | TBD |
-| Unlimited | no limit | everything in Pro | TBD |
+| Pro | 15 | AI summaries, assessments, packages | 299 |
+| Studio | 40 | everything in Pro | 699 |
+| Unlimited | no limit | everything in Pro | 1,199 |
 Lapse rule: **paused, never cut off** — coach picks who stays active within Free limit; others keep plan + history read-only. Client limit enforced by a Firestore transaction (accepting a client + incrementing the coach's active count together). No real payments in the course version: tier is a field.
 
 ## 8. AI
@@ -106,9 +106,9 @@ SharedPreferences: theme, language, default rest time, cached exercise library. 
 Berry `#7A1042` (dark mode `#B8346F`), lime `#B5D043`, ink `#1B1118`, bg `#F6F5F4`, surfaces white with thin borders `#ECE8E6`, radius 16–20. Fonts: Syne (headings), Figtree (body), Cairo + IBM Plex Sans Arabic (Arabic). Floating dark bottom nav with lime active pill. No back buttons: swipe back from the left edge. Exercise GIF tiles. Subtle motion (cards rise in, rings fill). Follow the wireframes.
 
 ## 13. Open items
-- Prices for Pro/Studio/Unlimited.
+- ~~Prices for Pro/Studio/Unlimited~~ Decided Dec 14: 299 / 699 / 1,199 EGP a month, monthly only (about 20 EGP per client a month on Pro).
 - Exercise GIF source: open exercises dataset for the demo (GIFs © Gym visual, licensing to confirm); a licensed source for launch.
 - ~~Blaze plan~~ Decided Dec 3: **Firebase Spark** (Auth, Firestore, FCM delivery) + **Supabase free** (Storage, Edge Functions that send FCM pushes and call Gemini). No card. Brief §3C allows "any other storage backend"; Supabase trusts Firebase ID tokens (third-party auth).
 
 ## 14. Later list (not this version)
-AI plan draft · coach data export · in-app calls/live group sessions · full-screen rest timer · celebration animations · swipe gestures on sets/clients · licensed GIFs · real prices · trademark/app-store check.
+AI plan draft · coach data export · in-app calls/live group sessions · full-screen rest timer · celebration animations · swipe gestures on sets/clients · licensed GIFs · real payments (prices are set; paying is not) · trademark/app-store check.
