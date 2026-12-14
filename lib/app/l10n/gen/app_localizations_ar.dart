@@ -1615,4 +1615,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dayPlanComing => 'خطتك في الطريق';
+
+  @override
+  String get discardSession => 'تجاهُل';
+
+  @override
+  String get discardTitle => 'تجاهُل هذه الحصة؟';
+
+  @override
+  String get discardBody => 'ستُحذف ولن يُسجَّل اليوم. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get discardFailed => 'تعذّر التجاهل. تحقّق من الاتصال.';
 }

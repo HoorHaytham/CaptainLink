@@ -116,6 +116,11 @@ class WorkoutService {
     _push.notify(w.linkId, PushKind.finished, id: w.id);
   }
 
+  /// Discard an open session: it is deleted, so the day does not tick and
+  /// nothing shows in history. The rules allow it only for the logger and
+  /// only before Finish.
+  Future<void> discard(Workout w) => _col(w.linkId).doc(w.id).delete();
+
   /// Saves a workout and returns its id. `createdAt` comes from the
   /// server clock, so nobody can fake it to dodge the 24 h edit limit.
   Future<String> create(Workout w) async {

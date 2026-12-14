@@ -1616,4 +1616,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayPlanComing => 'Your plan is on its way';
+
+  @override
+  String get discardSession => 'Discard';
+
+  @override
+  String get discardTitle => 'Discard this session?';
+
+  @override
+  String get discardBody =>
+      'It is deleted and today is not recorded. This can\'t be undone.';
+
+  @override
+  String get discardFailed => 'Couldn\'t discard. Check your connection.';
 }

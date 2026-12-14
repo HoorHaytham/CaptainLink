@@ -50,6 +50,36 @@ class SessionCard extends StatelessWidget {
     }
   }
 
+  Future<void> _discard(BuildContext context, Workout w) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.discardTitle),
+        content: Text(l10n.discardBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.discardSession),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      await context.read<WorkoutService>().discard(w);
+    } catch (_) {
+      if (context.mounted) showSnack(context, l10n.discardFailed);
+    }
+  }
+
   /// Already trained today: confirm, then let them pick ANY day (not only
   /// the suggested one). A one-day plan has nothing to pick.
   Future<void> _startAnother(BuildContext context, Plan plan) async {
@@ -132,6 +162,10 @@ class SessionCard extends StatelessWidget {
             title: mine.dayName,
             subtitle: l10n.setsCount(mine.sets.length),
             actions: [
+              TextButton(
+                onPressed: () => _discard(context, mine),
+                child: Text(l10n.discardSession),
+              ),
               FilledButton(
                 onPressed: () => context.go('$base/${mine.id}'),
                 child: Text(l10n.resumeSession),

@@ -460,6 +460,17 @@ describe('workouts', () => {
     // After Finish, a change without "edited" is refused.
     await assertFails(updateDoc(doc(coach, ...path('live')), { sets: [] }));
   });
+  test('discard: the logger deletes an open session, never a finished one', async () => {
+    await seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData({ type: 'remote' }));
+      await setDoc(doc(db, ...path('open')), { ...w(CLIENT), createdAt: Timestamp.now() });
+      await setDoc(doc(db, ...path('done')), { ...w(CLIENT), createdAt: Timestamp.now(), finishedAt: Timestamp.now() });
+    });
+    // The coach watching can't throw away the client's session.
+    await assertFails(deleteDoc(doc(as(COACH), ...path('open'))));
+    await assertFails(deleteDoc(doc(as(CLIENT), ...path('done'))));
+    await assertSucceeds(deleteDoc(doc(as(CLIENT), ...path('open'))));
+  });
   test('strangers cannot read a link’s workouts', async () => {
     await seed(async (db) => {
       await setDoc(doc(db, 'links', LINK), linkData());

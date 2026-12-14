@@ -907,5 +907,9 @@
   "planComingBody": "It shows up here as soon as it's saved.",
   "tourNeedsTitle": "Needs you",
   "tourNeedsBody": "Clients who still need a plan or a session time show up here, with a button to fix it. The card disappears when nothing is left.",
-  "dayPlanComing": "Your plan is on its way"
+  "dayPlanComing": "Your plan is on its way",
+  "discardSession": "Discard",
+  "discardTitle": "Discard this session?",
+  "discardBody": "It is deleted and today is not recorded. This can't be undone.",
+  "discardFailed": "Couldn't discard. Check your connection."
 }

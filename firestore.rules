@@ -329,7 +329,12 @@ service cloud.firestore {
           && (resource.data.get('finishedAt', null) == null
               || request.resource.data.edited == true);
 
-        allow delete: if false;
+        // Discard: whoever started it may delete it while it is still
+        // open, so nothing is recorded. A finished workout is history and
+        // can never be deleted.
+        allow delete: if signedIn() && isMember()
+          && resource.data.loggedBy == me()
+          && resource.data.get('finishedAt', null) == null;
       }
     }
 

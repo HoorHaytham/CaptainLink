@@ -2929,6 +2929,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your plan is on its way'**
   String get dayPlanComing;
+
+  /// No description provided for @discardSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardSession;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this session?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is deleted and today is not recorded. This can\'t be undone.'**
+  String get discardBody;
+
+  /// No description provided for @discardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t discard. Check your connection.'**
+  String get discardFailed;
 }
 
 class _AppLocalizationsDelegate
