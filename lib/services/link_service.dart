@@ -55,6 +55,24 @@ class LinkService {
     return batch.commit();
   }
 
+  /// Coach removes a client: the link becomes 'ended' (final). Their
+  /// workouts, chat and assessments stay saved under the link; the client
+  /// can join again later with a new invite (the rules allow replacing
+  /// an ended link). An active client frees a seat (−1) in the same
+  /// batch, like a pause; a paused one already did.
+  Future<void> remove(Link link) {
+    final db = FirebaseFirestore.instance;
+    final batch = db.batch()
+      ..update(_links.doc(link.id), {'status': LinkStatus.ended.name});
+    if (link.status == LinkStatus.active) {
+      batch.update(db.collection('users').doc(link.coachId), {
+        'activeClientCount': FieldValue.increment(-1),
+        'countLink': link.id,
+      });
+    }
+    return batch.commit();
+  }
+
   /// Coach starts a new session package (in-gym, Pro). The client must
   /// confirm it, like a receipt both sides agree on.
   Future<void> setPackage(String linkId, int sessions) =>

@@ -26,6 +26,7 @@ import '../../widgets/invite_qr_dialog.dart';
 import '../../widgets/progress_ring.dart';
 import '../../widgets/states.dart';
 import '../../widgets/user_avatar.dart';
+import '../auth/auth_helpers.dart';
 import 'add_client_sheet.dart';
 
 enum _Filter { all, inGym, remote, behind }
@@ -344,6 +345,72 @@ class _ClientRowState extends State<_ClientRow> {
     );
   }
 
+  /// Long-press menu. Only "Remove client" for now.
+  Future<void> _actions() async {
+    final l10n = AppLocalizations.of(context);
+    final links = context.read<LinkService>();
+    final client = await context
+        .read<UserService>()
+        .watch(widget.link.clientId)
+        .first;
+    if (!mounted) return;
+    final name = client?.name ?? '';
+    final pick = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true, // above the floating nav bar
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(name, style: Theme.of(ctx).textTheme.titleMedium),
+            ),
+            ListTile(
+              leading: Icon(
+                Icons.person_remove_outlined,
+                color: Theme.of(ctx).colorScheme.error,
+              ),
+              title: Text(
+                l10n.removeClient,
+                style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+              ),
+              onTap: () => Navigator.pop(ctx, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (pick != true || !mounted) return;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.removeClientTitle(name)),
+        content: Text(l10n.removeClientBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.remove),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    try {
+      await links.remove(widget.link);
+      if (mounted) showSnack(context, l10n.clientRemoved(name));
+    } catch (_) {
+      if (mounted) showSnack(context, l10n.authErrGeneric);
+    }
+  }
+
   /// Active link and no FINISHED workout in the last 7 days.
   static bool _quiet(List<Workout> recent) {
     final last = recent.where((w) => w.isFinished).firstOrNull;
@@ -376,6 +443,8 @@ class _ClientRowState extends State<_ClientRow> {
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: () => context.go('$coachHome/${link.id}'),
+              // Long press: actions for this client (decided Dec 14).
+              onLongPress: _actions,
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Row(

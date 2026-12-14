@@ -1395,7 +1395,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Any language. Copied into plans when you add this exercise.';
 
   @override
-  String get splashQuote1 => 'Train with your Captain';
+  String get splashQuote1 => 'One more rep than last time.';
 
   @override
   String get splashQuote2 => 'Every set counts.';
@@ -1408,4 +1408,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashQuote5 => 'Small steps, every week.';
+
+  @override
+  String get accountNotLoading => 'Your account didn\'t load.';
+
+  @override
+  String get removeClient => 'Remove client';
+
+  @override
+  String removeClientTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get removeClientBody =>
+      'They leave your list and free a spot in your plan. Their sessions, chat and assessments stay saved, and you can invite them again later.';
+
+  @override
+  String clientRemoved(String name) {
+    return '$name was removed';
+  }
 }

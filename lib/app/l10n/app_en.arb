@@ -789,9 +789,28 @@
   "removePhoto": "Remove photo",
   "mySteps": "My steps (one per line)",
   "myStepsHelp": "Any language. Copied into plans when you add this exercise.",
-  "splashQuote1": "Train with your Captain",
+  "splashQuote1": "One more rep than last time.",
   "splashQuote2": "Every set counts.",
   "splashQuote3": "Stronger than last week.",
   "splashQuote4": "Show up. Your coach sees every rep.",
-  "splashQuote5": "Small steps, every week."
+  "splashQuote5": "Small steps, every week.",
+  "accountNotLoading": "Your account didn't load.",
+  "removeClient": "Remove client",
+  "removeClientTitle": "Remove {name}?",
+  "@removeClientTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeClientBody": "They leave your list and free a spot in your plan. Their sessions, chat and assessments stay saved, and you can invite them again later.",
+  "clientRemoved": "{name} was removed",
+  "@clientRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

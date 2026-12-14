@@ -1395,7 +1395,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myStepsHelp => 'بأي لغة. تُنسخ إلى الخطط عند إضافة هذا التمرين.';
 
   @override
-  String get splashQuote1 => 'تدرّب مع كابتنك';
+  String get splashQuote1 => 'تكرار واحد أكثر من المرة الماضية.';
 
   @override
   String get splashQuote2 => 'كل مجموعة تُحتسب.';
@@ -1408,4 +1408,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get splashQuote5 => 'خطوات صغيرة كل أسبوع.';
+
+  @override
+  String get accountNotLoading => 'تعذّر تحميل حسابك.';
+
+  @override
+  String get removeClient => 'إزالة العميل';
+
+  @override
+  String removeClientTitle(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String get removeClientBody =>
+      'سيُزال من قائمتك ويتحرّر مكان في اشتراكك. تبقى جلساته ومحادثته وتقييماته محفوظة، ويمكنك دعوته مجددًا لاحقًا.';
+
+  @override
+  String clientRemoved(String name) {
+    return 'تمت إزالة $name';
+  }
 }

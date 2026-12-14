@@ -2555,7 +2555,7 @@ abstract class AppLocalizations {
   /// No description provided for @splashQuote1.
   ///
   /// In en, this message translates to:
-  /// **'Train with your Captain'**
+  /// **'One more rep than last time.'**
   String get splashQuote1;
 
   /// No description provided for @splashQuote2.
@@ -2581,6 +2581,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Small steps, every week.'**
   String get splashQuote5;
+
+  /// No description provided for @accountNotLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account didn\'t load.'**
+  String get accountNotLoading;
+
+  /// No description provided for @removeClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove client'**
+  String get removeClient;
+
+  /// No description provided for @removeClientTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String removeClientTitle(String name);
+
+  /// No description provided for @removeClientBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They leave your list and free a spot in your plan. Their sessions, chat and assessments stay saved, and you can invite them again later.'**
+  String get removeClientBody;
+
+  /// No description provided for @clientRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was removed'**
+  String clientRemoved(String name);
 }
 
 class _AppLocalizationsDelegate

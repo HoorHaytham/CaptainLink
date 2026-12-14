@@ -89,13 +89,15 @@ service cloud.firestore {
                               request.resource.data.activeClientCount))
         ||
         // A client joining a coach adds exactly +1 to the coach's counter,
-        // in the same batch that creates their link (new link only).
+        // in the same batch that creates their link (new, or replacing
+        // an ended one).
         (myRole() == 'client'
           && changed().hasOnly(['activeClientCount'])
           && request.resource.data.activeClientCount
                == resource.data.get('activeClientCount', 0) + 1
-          && !exists(linkPath(uid + '_' + me()))
-          && existsAfter(linkPath(uid + '_' + me())))
+          && (!exists(linkPath(uid + '_' + me()))
+              || get(linkPath(uid + '_' + me())).data.status == 'ended')
+          && getAfter(linkPath(uid + '_' + me())).data.status == 'active')
       );
 
       allow delete: if false;
@@ -217,7 +219,9 @@ service cloud.firestore {
         && (resource.data.coachId == me() || resource.data.clientId == me());
 
       // Created only by the CLIENT accepting an invite (same batch).
-      allow create: if signedIn()
+      // The same checks let a removed client (link 'ended') join the
+      // same coach again: the old link is overwritten as a fresh one.
+      function joinOk() { return signedIn()
         && myRole() == 'client'
         && request.resource.data.clientId == me()
         && linkId == request.resource.data.coachId + '_' + me()
@@ -236,8 +240,13 @@ service cloud.firestore {
              < tierLimit(get(userPath(request.resource.data.coachId)).data.get('tier', 'free'))
         && coachCount(getAfter(userPath(request.resource.data.coachId)).data)
              == coachCount(get(userPath(request.resource.data.coachId)).data) + 1;
+      }
+      allow create: if joinOk();
 
       allow update: if signedIn() && (
+        // A removed client joins again (see joinOk).
+        (resource.data.status == 'ended' && joinOk())
+        ||
         // Coach: settings, schedule, package, status. Never who's in it.
         // A PAUSED link is read-only: only its status may change (to unpause).
         (resource.data.coachId == me()

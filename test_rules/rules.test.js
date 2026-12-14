@@ -235,6 +235,35 @@ describe('links', () => {
   });
 });
 
+describe('remove a client (link ended), then join again', () => {
+  beforeEach(() =>
+    seed(async (db) => {
+      await setDoc(doc(db, 'links', LINK), linkData());
+      await updateDoc(doc(db, 'users', COACH), { activeClientCount: 1 });
+      await setDoc(doc(db, 'invites', 'inv2'), openInvite());
+    }),
+  );
+  const endBatch = (db) => {
+    const b = writeBatch(db);
+    b.update(doc(db, 'links', LINK), { status: 'ended' });
+    b.update(doc(db, 'users', COACH), { activeClientCount: increment(-1), countLink: LINK });
+    return b.commit();
+  };
+  test('the coach ends the link and frees the seat in one batch', async () => {
+    await assertFails(updateDoc(doc(as(CLIENT), 'links', LINK), { status: 'ended' }));
+    await assertSucceeds(endBatch(as(COACH)));
+  });
+  test('a removed client can accept a new invite (the link starts fresh)', async () => {
+    await assertFails(acceptBatch(as(CLIENT), CLIENT, 'inv2')); // still active: no
+    await endBatch(as(COACH));
+    await assertSucceeds(acceptBatch(as(CLIENT), CLIENT, 'inv2'));
+  });
+  test('ended is final for the coach (no reopening without an invite)', async () => {
+    await endBatch(as(COACH));
+    await assertFails(pauseBatch(as(COACH), false));
+  });
+});
+
 describe('pause and resume (SPEC §7 "paused, never cut off")', () => {
   beforeEach(() =>
     seed(async (db) => {
