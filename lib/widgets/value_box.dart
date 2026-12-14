@@ -47,6 +47,8 @@ class ValueBox extends StatelessWidget {
                   value,
                   textDirection: TextDirection.ltr,
                   style: text.titleLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

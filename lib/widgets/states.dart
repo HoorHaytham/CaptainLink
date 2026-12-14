@@ -142,6 +142,8 @@ class _Message extends StatelessWidget {
                   title!,
                   style: text.titleMedium,
                   textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
               ],

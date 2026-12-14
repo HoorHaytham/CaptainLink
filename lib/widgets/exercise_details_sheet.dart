@@ -126,7 +126,12 @@ class _Details extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: text.titleSmall),
+                Text(
+                  title,
+                  style: text.titleSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 6,
@@ -265,7 +270,12 @@ class _HowToDoIt extends StatelessWidget {
         child: ExpansionTile(
           shape: const Border(),
           collapsedShape: const Border(),
-          title: Text(l10n.howToDoIt, style: text.titleMedium),
+          title: Text(
+            l10n.howToDoIt,
+            style: text.titleMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           subtitle: tags.isEmpty
               ? null
               : Text(tags, style: text.labelSmall?.copyWith(color: c.muted)),
@@ -279,7 +289,12 @@ class _HowToDoIt extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: 28,
-                      child: Text('${i + 1}.', style: text.titleSmall),
+                      child: Text(
+                        '${i + 1}.',
+                        style: text.titleSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     Expanded(
                       // Library steps are English even in an Arabic app:

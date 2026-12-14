@@ -71,7 +71,11 @@ class _ScanInviteScreenState extends State<ScanInviteScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false, // SPEC §12: swipe back
-        title: Text(l10n.scanCoachQr),
+        title: Text(
+          l10n.scanCoachQr,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
       body: Stack(
         children: [

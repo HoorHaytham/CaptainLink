@@ -123,6 +123,8 @@ class _AssessmentCard extends StatelessWidget {
                     child: Text(
                       shortDate(context, a.date),
                       style: text.titleMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   if (a.filePath != null)
@@ -228,7 +230,11 @@ class AssessmentDetailsScreen extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false, // swipe back (SPEC §12)
         titleSpacing: 20,
-        title: Text(shortDate(context, a.date)),
+        title: Text(
+          shortDate(context, a.date),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           if (onEdit != null)
             PopupMenuButton<bool>(
@@ -348,7 +354,12 @@ class _MetricTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: text.labelMedium?.copyWith(color: c.muted)),
-          Text(value, style: text.titleMedium),
+          Text(
+            value,
+            style: text.titleMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           if (ch != null && ch != 0)
             Text(
               '${ch > 0 ? '↑ +' : '↓ −'}${formatValue(ch.abs())} $unit '

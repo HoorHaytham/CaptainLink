@@ -109,10 +109,16 @@ class _WorkoutProgressState extends State<_WorkoutProgress> {
                     ListTile(
                       dense: true,
                       leading: const Icon(Icons.emoji_events_outlined),
-                      title: Text(name),
+                      title: Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       trailing: Text(
                         setSummary(context, set),
                         style: Theme.of(context).textTheme.titleSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                 ],
@@ -133,7 +139,12 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 4, bottom: 8),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.titleMedium,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
   );
 }
 
@@ -168,6 +179,8 @@ class _LevelUpCard extends StatelessWidget {
                   l10n.levelUpCount(events.length),
                   style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(color: onCard),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -215,7 +228,12 @@ class _TrendCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: Theme.of(context).textTheme.titleSmall),
+                  Text(
+                    name,
+                    style: Theme.of(context).textTheme.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   Text(
                     '${v(first)} → ${v(last)}',
                     style: TextStyle(color: up ? null : c.muted),
@@ -250,6 +268,8 @@ class _Assessments extends StatelessWidget {
       header: Text(
         AppLocalizations.of(context).tabAssessments,
         style: Theme.of(context).textTheme.titleMedium,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       ),
     ),
   );

@@ -85,12 +85,18 @@ class SessionCard extends StatelessWidget {
               title: Text(
                 l10n.pickDay,
                 style: Theme.of(ctx).textTheme.titleLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             for (final d in plan.days)
               ListTile(
                 leading: CircleAvatar(child: Text('${d.order}')),
-                title: Text(d.name),
+                title: Text(
+                  d.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 subtitle: Text(
                   d.exercises.map((e) => e.name).take(3).join(' · '),
                   maxLines: 1,
@@ -212,7 +218,7 @@ class SessionCard extends StatelessWidget {
           children: [
             ListTile(
               leading: Icon(icon),
-              title: Text(title),
+              title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(
                 subtitle,
                 maxLines: 1,

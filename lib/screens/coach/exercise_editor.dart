@@ -193,7 +193,12 @@ class _EditorState extends State<_Editor> {
 
     Widget title(String s) => Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 8),
-      child: Text(s, style: text.titleMedium),
+      child: Text(
+        s,
+        style: text.titleMedium,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
 
     // viewInsets.bottom = the keyboard's height: lifts the sheet above it.
@@ -423,7 +428,14 @@ class _BodyPartFieldState extends State<_BodyPartField> {
               shrinkWrap: true,
               children: [
                 for (final o in options)
-                  ListTile(title: Text(o), onTap: () => onSelected(o)),
+                  ListTile(
+                    title: Text(
+                      o,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onTap: () => onSelected(o),
+                  ),
               ],
             ),
           ),

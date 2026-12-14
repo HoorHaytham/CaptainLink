@@ -96,8 +96,16 @@ class _ChatRowState extends State<_ChatRow> {
             photoUrl: s.data?.photoUrl,
             radius: 22,
           ),
-          title: Text(s.data?.name ?? '…'),
-          subtitle: Text(linkTypeName(l10n, widget.link.type)),
+          title: Text(
+            s.data?.name ?? '…',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(
+            linkTypeName(l10n, widget.link.type),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           trailing: const Icon(Icons.chevron_right),
         ),
       ),

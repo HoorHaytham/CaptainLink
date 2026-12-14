@@ -220,7 +220,12 @@ class GettingStartedCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(l10n.gettingStarted, style: text.titleMedium),
+                  child: Text(
+                    l10n.gettingStarted,
+                    style: text.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 Text(
                   l10n.stepsDone(done, steps.length),
@@ -249,6 +254,8 @@ class GettingStartedCard extends StatelessWidget {
                           decoration: TextDecoration.lineThrough,
                         )
                       : null,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 trailing: s.done || s.onTap == null
                     ? null

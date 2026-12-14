@@ -264,6 +264,8 @@ class _OverviewTab extends StatelessWidget {
                     link.upcomingSession() == null
                         ? l10n.noSessionSet
                         : sessionTime(context, link.upcomingSession()!),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
@@ -287,7 +289,12 @@ class _OverviewTab extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(l10n.thisWeek, style: text.titleMedium),
+                                Text(
+                                  l10n.thisWeek,
+                                  style: text.titleMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                                 Text(
                                   l10n.weekTargetLine(
                                     link.weeklyTarget,
@@ -471,7 +478,12 @@ class _PlanTabState extends State<_PlanTab> {
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(day.name, style: text.titleMedium),
+                              child: Text(
+                                day.name,
+                                style: text.titleMedium,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                             IconButton(
                               tooltip: l10n.editDay,
@@ -558,9 +570,15 @@ class _HistoryTab extends StatelessWidget {
                 child: ListTile(
                   // Opens the session: view, or edit within 24 h.
                   onTap: () => context.go('$coachHome/$linkId/session/${w.id}'),
-                  title: Text(w.dayName),
+                  title: Text(
+                    w.dayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   subtitle: Text(
                     '${shortDate(context, w.date)} · ${l10n.setsCount(w.sets.length)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   trailing: !w.isFinished
                       ? Chip(label: Text(l10n.inProgress))
@@ -689,7 +707,12 @@ class _PackageTab extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: total == null || left == null
-                ? Text(l10n.noPackageYet, style: text.titleMedium)
+                ? Text(
+                    l10n.noPackageYet,
+                    style: text.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
                 : Row(
                     children: [
                       ProgressRing(done: left, target: total, size: 72),
@@ -701,6 +724,8 @@ class _PackageTab extends StatelessWidget {
                             Text(
                               l10n.packageLeft(left, total),
                               style: text.titleMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                             if (left == 0) ...[
                               const SizedBox(height: 4),

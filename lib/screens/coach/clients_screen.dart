@@ -273,6 +273,8 @@ class _PendingInvites extends StatelessWidget {
                   child: Text(
                     l10n.pendingInvites,
                     style: Theme.of(context).textTheme.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 for (final inv in list)
@@ -284,9 +286,13 @@ class _PendingInvites extends StatelessWidget {
                     // later and type the code. Tap = show QR + code again.
                     title: Text(
                       inv.email ?? l10n.codeLabel(Invite.showCode(inv.id)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     subtitle: Text(
                       l10n.waitingFor(linkTypeName(l10n, inv.type)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     onTap: inv.email == null
                         ? () => showInviteQr(context, inv.id)
@@ -370,7 +376,12 @@ class _ClientRowState extends State<_ClientRow> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text(name, style: Theme.of(ctx).textTheme.titleMedium),
+              title: Text(
+                name,
+                style: Theme.of(ctx).textTheme.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             ListTile(
               leading: Icon(
@@ -380,6 +391,8 @@ class _ClientRowState extends State<_ClientRow> {
               title: Text(
                 l10n.removeClient,
                 style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               onTap: () => Navigator.pop(ctx, true),
             ),
@@ -473,6 +486,8 @@ class _ClientRowState extends State<_ClientRow> {
                             builder: (context, s) => Text(
                               s.data?.name ?? '…',
                               style: Theme.of(context).textTheme.titleMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(height: 2),

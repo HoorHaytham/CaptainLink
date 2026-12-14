@@ -305,8 +305,16 @@ class _CoachCard extends StatelessWidget {
             photoUrl: s.data?.photoUrl,
             radius: 22,
           ),
-          title: Text(s.data?.name ?? '…'),
-          subtitle: Text('${l10n.myCoach} · ${linkTypeName(l10n, link.type)}'),
+          title: Text(
+            s.data?.name ?? '…',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(
+            '${l10n.myCoach} · ${linkTypeName(l10n, link.type)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
     );
@@ -331,6 +339,8 @@ class _NextSessionCard extends StatelessWidget {
           at == null
               ? l10n.noSessionSet
               : l10n.nextSession(sessionTime(context, at)),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );
@@ -385,6 +395,8 @@ class _PackageCard extends StatelessWidget {
                   Text(
                     l10n.packageTitle,
                     style: Theme.of(context).textTheme.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   Text(l10n.packageLeft(left, total)),
                 ],
@@ -425,6 +437,8 @@ class _TodayTiles extends StatelessWidget {
               Text(
                 '${l10n.todayWorkout} · ${day.name}',
                 style: text.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 8),
               SizedBox(
@@ -516,6 +530,8 @@ class _WeekCard extends StatelessWidget {
                   child: Text(
                     l10n.thisWeek,
                     style: Theme.of(context).textTheme.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 ProgressRing(
@@ -610,6 +626,8 @@ class _Recent extends StatelessWidget {
           child: Text(
             l10n.recentSessions,
             style: Theme.of(context).textTheme.titleMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
         for (final w in recent)
@@ -617,9 +635,15 @@ class _Recent extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               onTap: () => context.go('$clientHome/session/${link.id}/${w.id}'),
-              title: Text(w.dayName),
+              title: Text(
+                w.dayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               subtitle: Text(
                 '${shortDate(context, w.date)} · ${l10n.setsCount(w.sets.length)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               trailing: Icon(
                 w.sets.any((s) => s.levelUp)
@@ -655,14 +679,24 @@ class _Invites extends StatelessWidget {
               Text(
                 l10n.invitesForYou,
                 style: Theme.of(context).textTheme.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 8),
               for (final inv in list)
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.mail_outline),
-                    title: Text(l10n.inviteFrom(inv.coachName)),
-                    subtitle: Text(linkTypeName(l10n, inv.type)),
+                    title: Text(
+                      l10n.inviteFrom(inv.coachName),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      linkTypeName(l10n, inv.type),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     trailing: FilledButton(
                       onPressed: () => confirmAndJoin(context, inv),
                       child: Text(l10n.accept),

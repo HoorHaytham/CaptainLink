@@ -87,7 +87,12 @@ class _NumberSheetState extends State<_NumberSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.title, style: text.titleLarge),
+          Text(
+            widget.title,
+            style: text.titleLarge,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 16),
           for (final (i, f) in widget.fields.indexed) ...[
             if (widget.fields.length > 1) Text(f.label, style: text.labelLarge),

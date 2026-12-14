@@ -135,25 +135,42 @@ class _LinkSettingsState extends State<_LinkSettings> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.clientSettings, style: text.titleLarge),
+                Text(
+                  l10n.clientSettings,
+                  style: text.titleLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 8),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   enabled: editable,
-                  title: Text(l10n.weeklyTarget),
+                  title: Text(
+                    l10n.weeklyTarget,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   trailing: Text(
                     '${link.weeklyTarget}',
                     style: text.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   onTap: () => _target(link),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   enabled: editable,
-                  title: Text(l10n.weekStartsOn),
+                  title: Text(
+                    l10n.weekStartsOn,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   trailing: Text(
                     weekdayName(context, link.weekStart),
                     style: text.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   onTap: () => _weekStart(link),
                 ),

@@ -421,7 +421,12 @@ class _SavedListState extends State<_SavedList> {
                 if (all.any((w) => w.kind == kind)) ...[
                   Padding(
                     padding: const EdgeInsets.only(top: 8, bottom: 4),
-                    child: Text(title, style: text.titleMedium),
+                    child: Text(
+                      title,
+                      style: text.titleMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   for (final w in all.where((w) => w.kind == kind))
                     Card(
@@ -430,8 +435,16 @@ class _SavedListState extends State<_SavedList> {
                       child: ExpansionTile(
                         shape: const Border(),
                         collapsedShape: const Border(),
-                        title: Text(w.name),
-                        subtitle: Text(l10n.exercisesCount(w.exercises.length)),
+                        title: Text(
+                          w.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          l10n.exercisesCount(w.exercises.length),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         trailing: PopupMenuButton<String>(
                           onSelected: (a) => _menu(a, w),
                           itemBuilder: (_) => [

@@ -31,7 +31,11 @@ class ChatMediaScreen extends StatelessWidget {
         appBar: AppBar(
           automaticallyImplyLeading: false, // swipe back (SPEC §12)
           titleSpacing: 20,
-          title: Text(l10n.chatMedia),
+          title: Text(
+            l10n.chatMedia,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           bottom: TabBar(
             tabs: [
               Tab(text: l10n.mediaPhotos),

@@ -111,7 +111,12 @@ class _AddClientSheetState extends State<_AddClientSheet> {
               Text(l10n.addClient, style: text.headlineSmall),
               const SizedBox(height: 20),
 
-              Text(l10n.clientType, style: text.titleMedium),
+              Text(
+                l10n.clientType,
+                style: text.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 8),
               SegmentedButton<LinkType>(
                 segments: [
@@ -138,7 +143,12 @@ class _AddClientSheetState extends State<_AddClientSheet> {
               ),
               const SizedBox(height: 20),
 
-              Text(l10n.inviteHow, style: text.titleMedium),
+              Text(
+                l10n.inviteHow,
+                style: text.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 8),
               SegmentedButton<_Method>(
                 segments: [

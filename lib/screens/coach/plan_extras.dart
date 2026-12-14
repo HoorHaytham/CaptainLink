@@ -98,11 +98,17 @@ Future<void> addNewDay(BuildContext context) async {
             child: Text(
               l10n.newDayTitle,
               style: Theme.of(ctx).textTheme.titleLarge,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           ListTile(
             leading: const Icon(Icons.add),
-            title: Text(l10n.blankDay),
+            title: Text(
+              l10n.blankDay,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             onTap: () => Navigator.pop(ctx, 'blank'),
           ),
           const Divider(),
@@ -111,13 +117,19 @@ Future<void> addNewDay(BuildContext context) async {
             child: Text(
               l10n.fromMyWorkouts,
               style: Theme.of(ctx).textTheme.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           for (final w in days)
             ListTile(
               leading: const Icon(Icons.bookmark_outline),
-              title: Text(w.name),
-              subtitle: Text(l10n.exercisesCount(w.exercises.length)),
+              title: Text(w.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text(
+                l10n.exercisesCount(w.exercises.length),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               onTap: () => Navigator.pop(ctx, w),
             ),
           const SizedBox(height: 12),
@@ -185,8 +197,16 @@ class StretchSection extends StatelessWidget {
                   for (final w in sets)
                     ListTile(
                       leading: const Icon(Icons.bookmark_outline),
-                      title: Text(w.name),
-                      subtitle: Text(l10n.exercisesCount(w.exercises.length)),
+                      title: Text(
+                        w.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        l10n.exercisesCount(w.exercises.length),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       onTap: () => Navigator.pop(ctx, w),
                     ),
                 ],
@@ -226,6 +246,8 @@ class StretchSection extends StatelessWidget {
                   child: Text(
                     warm ? l10n.warmupTitle : l10n.cooldownTitle,
                     style: text.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 PopupMenuButton<String>(

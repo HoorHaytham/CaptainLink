@@ -74,7 +74,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final me = context.watch<SessionProvider>().user;
     if (me == null) return const Scaffold();
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.subscription)),
+      appBar: AppBar(
+        title: Text(
+          l10n.subscription,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       body: StreamBuilder<List<Link>>(
         stream: _links,
         builder: (context, snap) {
@@ -122,6 +128,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               ? l10n.tierNoLimit
                               : l10n.tierClients(t.maxClients!),
                           style: text.titleMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         Text(
                           t.isPaid
@@ -201,8 +209,16 @@ class _KeepDialogState extends State<_KeepDialog> {
                       builder: (context, snap) => CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
                         value: _keep.contains(l.id),
-                        title: Text(snap.data?.name ?? '…'),
-                        subtitle: Text(linkTypeName(l10n, l.type)),
+                        title: Text(
+                          snap.data?.name ?? '…',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          linkTypeName(l10n, l.type),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         // Can't tick more than the plan allows.
                         onChanged:
                             _keep.contains(l.id) || _keep.length < widget.max

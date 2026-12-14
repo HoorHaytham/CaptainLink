@@ -82,7 +82,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              Text(l10n.iAmA, style: text.titleMedium),
+              Text(
+                l10n.iAmA,
+                style: text.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 8),
               SegmentedButton<UserRole>(
                 segments: [

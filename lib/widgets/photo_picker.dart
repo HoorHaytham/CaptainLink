@@ -23,12 +23,20 @@ Future<Uint8List?> pickProfilePhoto(
         children: [
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
-            title: Text(l10n.camera),
+            title: Text(
+              l10n.camera,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: Text(l10n.gallery),
+            title: Text(
+              l10n.gallery,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
         ],
@@ -67,12 +75,20 @@ Future<({Uint8List bytes, String type})?> pickExerciseVideo(
         children: [
           ListTile(
             leading: const Icon(Icons.videocam_outlined),
-            title: Text(l10n.recordVideo),
+            title: Text(
+              l10n.recordVideo,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             onTap: () => Navigator.pop(ctx, ImageSource.camera),
           ),
           ListTile(
             leading: const Icon(Icons.video_library_outlined),
-            title: Text(l10n.gallery),
+            title: Text(
+              l10n.gallery,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             onTap: () => Navigator.pop(ctx, ImageSource.gallery),
           ),
         ],

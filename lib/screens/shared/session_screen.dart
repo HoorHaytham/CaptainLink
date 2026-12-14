@@ -548,7 +548,12 @@ class _LivePanel extends StatelessWidget {
                 l10n.upNextTitle,
                 style: text.labelMedium?.copyWith(color: c.muted),
               ),
-              Text(next, style: text.titleLarge),
+              Text(
+                next,
+                style: text.titleLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               Text(
                 [
                   l10n.setXofY(live.nextSet ?? 1, live.nextOf ?? 1),
@@ -615,6 +620,8 @@ class _RestCountdownState extends State<_RestCountdown> {
             '${l10n.restingNow} $mmss',
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(color: scheme.onInverseSurface),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -647,7 +654,12 @@ class _PastSession extends StatelessWidget {
     Widget stat(String label, String value) => Expanded(
       child: Column(
         children: [
-          Text(value, style: text.titleLarge),
+          Text(
+            value,
+            style: text.titleLarge,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           Text(label, style: text.labelSmall?.copyWith(color: c.muted)),
         ],
       ),
@@ -688,7 +700,12 @@ class _PastSession extends StatelessWidget {
             margin: const EdgeInsets.only(top: 12),
             child: ListTile(
               leading: const Icon(Icons.sticky_note_2_outlined),
-              title: Text(l10n.coachNote, style: text.labelMedium),
+              title: Text(
+                l10n.coachNote,
+                style: text.labelMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               subtitle: Text(w.notes, style: text.bodyLarge),
             ),
           ),
@@ -758,7 +775,12 @@ class _PastSession extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: text.titleSmall),
+                Text(
+                  name,
+                  style: text.titleSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 Text(
                   '${l10n.setsCount(sets.length)} · '
                   '${l10n.bestSetLabel(bestText)}',
@@ -813,11 +835,20 @@ class _FinishedDialog extends StatelessWidget {
         backgroundColor: c.progress,
         child: Icon(Icons.check, size: 32, color: c.onProgress),
       ),
-      title: Text(l10n.sessionDoneTitle),
+      title: Text(
+        l10n.sessionDoneTitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(w.dayName, style: text.titleMedium),
+          Text(
+            w.dayName,
+            style: text.titleMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 4),
           Text(
             [
@@ -955,7 +986,12 @@ class _ExerciseLog extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(exercise.name, style: text.titleMedium),
+            Text(
+              exercise.name,
+              style: text.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             Text(
               [
                 setsTimesTarget(context, exercise),
@@ -1019,7 +1055,12 @@ class _ExerciseLog extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${i + 1}', style: text.titleMedium),
+              Text(
+                '${i + 1}',
+                style: text.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               Text(
                 prev == null
                     ? l10n.newSet
@@ -1103,7 +1144,12 @@ class _ExerciseWatch extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(name, style: text.titleMedium),
+            Text(
+              name,
+              style: text.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             for (final (i, s) in sets.indexed)
               _RiseIn(
                 key: ValueKey('$name#$i'),
@@ -1123,6 +1169,8 @@ class _ExerciseWatch extends StatelessWidget {
                           seconds: s.seconds,
                         ),
                         style: text.titleMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const Spacer(),
                       if (s.levelUp) _LevelUpChip(label: l10n.levelUp),
@@ -1286,6 +1334,8 @@ class _RestBar extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: Theme.of(context).colorScheme.onInverseSurface,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             const Spacer(),
             // Light text on the dark bar (berry would be unreadable).

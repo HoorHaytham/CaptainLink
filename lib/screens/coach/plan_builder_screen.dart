@@ -142,7 +142,11 @@ class _BuilderState extends State<_Builder> {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false, // swipe back (SPEC §12)
-          title: Text(ed.version == 0 ? l10n.newPlan : l10n.tabPlan),
+          title: Text(
+            ed.version == 0 ? l10n.newPlan : l10n.tabPlan,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           actions: [
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
@@ -738,7 +742,12 @@ class _TargetSheetState extends State<_TargetSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(_e.name, style: text.titleLarge),
+          Text(
+            _e.name,
+            style: text.titleLarge,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 16),
           SegmentedButton<ExerciseType>(
             segments: [
@@ -847,7 +856,12 @@ class _DetailsEditorState extends State<_DetailsEditor> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.e.name, style: text.titleLarge),
+              Text(
+                widget.e.name,
+                style: text.titleLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _youtube,
@@ -874,10 +888,19 @@ class _DetailsEditorState extends State<_DetailsEditor> {
               ),
               // "How to do it" for this client (#34): the coach's own
               // steps (any language) and whether the client sees them.
-              Text(l10n.howToDoIt, style: text.titleMedium),
+              Text(
+                l10n.howToDoIt,
+                style: text.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(l10n.stepsShow),
+                title: Text(
+                  l10n.stepsShow,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 value: _showSteps,
                 onChanged: (v) => setState(() => _showSteps = v),
               ),
