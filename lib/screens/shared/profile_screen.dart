@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
+import '../../widgets/tour.dart';
 import '../../models/app_user.dart';
 import '../../models/user_role.dart';
 import '../../providers/session_provider.dart';
@@ -116,54 +117,70 @@ class ProfileScreen extends StatelessWidget {
             ],
             Text(l10n.settings, style: text.headlineMedium),
             const SizedBox(height: 24),
-            Text(
-              l10n.theme,
-              style: text.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<ThemeMode>(
-              segments: [
-                ButtonSegment(
-                  value: ThemeMode.system,
-                  label: Text(l10n.themeSystem),
+            Column(
+              key: TourKeys.profileSettings,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.theme,
+                  style: text.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                ButtonSegment(
-                  value: ThemeMode.light,
-                  label: Text(l10n.themeLight),
+                const SizedBox(height: 8),
+                SegmentedButton<ThemeMode>(
+                  segments: [
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      label: Text(l10n.themeSystem),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      label: Text(l10n.themeLight),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      label: Text(l10n.themeDark),
+                    ),
+                  ],
+                  selected: {settings.themeMode},
+                  onSelectionChanged: (s) => settings.setThemeMode(s.first),
                 ),
-                ButtonSegment(
-                  value: ThemeMode.dark,
-                  label: Text(l10n.themeDark),
+                const SizedBox(height: 24),
+                Text(
+                  l10n.language,
+                  style: text.titleMedium,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 8),
+                SegmentedButton<String>(
+                  // Language names stay in their own language on purpose.
+                  segments: const [
+                    ButtonSegment(value: 'en', label: Text('English')),
+                    ButtonSegment(value: 'ar', label: Text('العربية')),
+                  ],
+                  selected: {current},
+                  onSelectionChanged: (s) {
+                    settings.setLocale(Locale(s.first));
+                    // Pushes are written by the server in this language.
+                    if (user != null) {
+                      context.read<UserService>().updateLang(user.uid, s.first);
+                    }
+                  },
                 ),
               ],
-              selected: {settings.themeMode},
-              onSelectionChanged: (s) => settings.setThemeMode(s.first),
             ),
             const SizedBox(height: 24),
-            Text(
-              l10n.language,
-              style: text.titleMedium,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 8),
-            SegmentedButton<String>(
-              // Language names stay in their own language on purpose.
-              segments: const [
-                ButtonSegment(value: 'en', label: Text('English')),
-                ButtonSegment(value: 'ar', label: Text('العربية')),
-              ],
-              selected: {current},
-              onSelectionChanged: (s) {
-                settings.setLocale(Locale(s.first));
-                // Pushes are written by the server in this language.
-                if (user != null) {
-                  context.read<UserService>().updateLang(user.uid, s.first);
-                }
-              },
-            ),
+            // The guided tour again (decided Dec 14).
+            if (user != null)
+              OutlinedButton.icon(
+                key: TourKeys.profileTour,
+                onPressed: () =>
+                    startTour(context, coach: user.role == UserRole.coach),
+                icon: const Icon(Icons.tour_outlined),
+                label: Text(l10n.takeTour),
+              ),
             const SizedBox(height: 32),
             // kDebugMode is false in release builds, so this button is
             // removed from the real app completely.

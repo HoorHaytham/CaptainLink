@@ -1496,4 +1496,124 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cantOpenLink => 'تعذّر فتح الرابط.';
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get tourDone => 'فهمت';
+
+  @override
+  String tourCount(int n, int total) {
+    return '$n من $total';
+  }
+
+  @override
+  String get takeTour => 'جولة في التطبيق';
+
+  @override
+  String get tourInviteTitle => 'ادعُ عملاءك';
+
+  @override
+  String get tourInviteBody =>
+      'اعرض رمز QR في الصالة، أو شارك رمزًا قصيرًا، أو ادعُ بالبريد. لا حاجة لأرقام الهواتف.';
+
+  @override
+  String get tourChecklistTitle => 'خطواتك الأولى';
+
+  @override
+  String get tourChecklistBody =>
+      'تُعلَّم هذه القائمة تلقائيًا كلما تقدّمت. أغلقها بـ ✕ عندما تنتهي.';
+
+  @override
+  String get tourFiltersTitle => 'اعثر على عملائك بسرعة';
+
+  @override
+  String get tourFiltersBody =>
+      'صفِّ عملاء الصالة أو عن بُعد، أو اعرف من تأخّر هذا الأسبوع وذكّره.';
+
+  @override
+  String get tourClientPageTitle => 'صفحة كل عميل';
+
+  @override
+  String get tourClientPageBody =>
+      'اضغط على عميل لتبني خطته، وتبدأ جلسة مباشرة، وتحدد الجلسة القادمة، وتتابع التقييمات والباقات.';
+
+  @override
+  String get tourSearchTitle => 'أكثر من 1300 تمرين';
+
+  @override
+  String get tourSearchBody =>
+      'ابحث بالاسم أو صفِّ حسب جزء الجسم. تمارينك الخاصة تظهر أولًا.';
+
+  @override
+  String get tourExerciseTitle => 'اجعله خاصًا بك';
+
+  @override
+  String get tourExerciseBody =>
+      'اضغط على تمرين لترى حركته. القلم يتيح لك إضافة صورتك وفيديو ووصف وخطواتك الخاصة.';
+
+  @override
+  String get tourNewExerciseTitle => 'تمارينك الخاصة';
+
+  @override
+  String get tourNewExerciseBody =>
+      'تمرين غير موجود؟ أضفه باسم بأي لغة مع صورة وفيديو.';
+
+  @override
+  String get tourSavedTitle => 'التمارين المحفوظة';
+
+  @override
+  String get tourSavedBody =>
+      'احفظ يومًا أو إحماءً مرة واحدة واستخدمه لأي عميل.';
+
+  @override
+  String get tourChatTitle => 'المحادثة';
+
+  @override
+  String get tourChatBodyCoach =>
+      'راسل كل عميل: صور ورسائل صوتية ومواعيد جلسات وأيام تمرين.';
+
+  @override
+  String get tourChatBodyClient =>
+      'راسل مدربك، وأرسل رسائل صوتية، وأكّد مواعيد الجلسات.';
+
+  @override
+  String get tourSettingsTitle => 'على طريقتك';
+
+  @override
+  String get tourSettingsBody =>
+      'بدّل بين العربية والإنجليزية، والوضع الفاتح والداكن.';
+
+  @override
+  String get tourAgainTitle => 'شاهدها مرة أخرى';
+
+  @override
+  String get tourAgainBody => 'يمكنك أخذ هذه الجولة في أي وقت من هنا.';
+
+  @override
+  String get tourHomeTitle => 'صفحتك الرئيسية';
+
+  @override
+  String get tourHomeBody => 'تمرين اليوم وموعد جلستك وهدف أسبوعك كلها هنا.';
+
+  @override
+  String get tourJoinTitle => 'انضم إلى مدربك';
+
+  @override
+  String get tourJoinBody =>
+      'امسح رمز QR الخاص بمدربك، أو اكتب الرمز القصير الذي أعطاك إياه.';
+
+  @override
+  String get tourPlanTitle => 'خطتك';
+
+  @override
+  String get tourPlanBody => 'خطة مدربك يومًا بيوم، مع طريقة أداء كل تمرين.';
+
+  @override
+  String get tourProgressTitle => 'تقدّمك';
+
+  @override
+  String get tourProgressBody =>
+      'الترقيات وأفضل أرقامك وصور التقدّم الخاصة التي تختار مشاركتها.';
 }

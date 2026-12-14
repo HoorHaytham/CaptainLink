@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
+import '../../widgets/tour.dart';
 import '../../app/theme.dart';
 import '../../models/coach_edit.dart';
 import '../../models/exercise.dart';
@@ -91,6 +92,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           : Padding(
               padding: EdgeInsets.only(bottom: AdaptiveShell.barSpace(context)),
               child: FloatingActionButton.extended(
+                key: TourKeys.libraryNew,
                 onPressed: () => _addCustom(me.uid),
                 icon: const Icon(Icons.add),
                 label: Text(l10n.newExercise),
@@ -114,6 +116,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   // Picking for a plan = single exercises only: no tabs.
                   if (widget.onPick == null)
                     SegmentedButton<_Source>(
+                      key: TourKeys.librarySaved,
                       segments: [
                         ButtonSegment(
                           value: _Source.library,
@@ -135,6 +138,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   if (_source == _Source.library) ...[
                     const SizedBox(height: 12),
                     TextField(
+                      key: TourKeys.librarySearch,
                       controller: _search,
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
@@ -308,6 +312,8 @@ class _LibraryGrid extends StatelessWidget {
             gridDelegate: _gridShape,
             itemCount: items.length,
             itemBuilder: (context, i) => ExerciseTile(
+              // The first tile is the tour's example exercise.
+              key: i == 0 && onPick == null ? TourKeys.libraryGrid : null,
               exercise: items[i],
               onTap: () => showExerciseDetails(
                 context,

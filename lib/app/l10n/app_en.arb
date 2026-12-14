@@ -840,5 +840,50 @@
   "watchVideo": "Watch video",
   "openVideoLink": "Watch on YouTube",
   "openLink": "Open video link",
-  "cantOpenLink": "Couldn't open the link."
+  "cantOpenLink": "Couldn't open the link.",
+  "next": "Next",
+  "tourDone": "Got it",
+  "tourCount": "{n} of {total}",
+  "@tourCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "takeTour": "Take the tour",
+  "tourInviteTitle": "Invite your clients",
+  "tourInviteBody": "Show a QR code in the gym, share a short code, or invite by email. No phone numbers needed.",
+  "tourChecklistTitle": "Your first steps",
+  "tourChecklistBody": "This checklist ticks itself as you go. Close it with ✕ when you're done.",
+  "tourFiltersTitle": "Find clients fast",
+  "tourFiltersBody": "Filter in-gym or remote clients, or see who is behind this week and nudge them.",
+  "tourClientPageTitle": "Each client's page",
+  "tourClientPageBody": "Tap a client to build their plan, start a live session, set the next session, and keep assessments and packages.",
+  "tourSearchTitle": "1,300+ exercises",
+  "tourSearchBody": "Search by name or filter by body part. Your own exercises show first.",
+  "tourExerciseTitle": "Make it yours",
+  "tourExerciseBody": "Tap an exercise to see it move. The pencil lets you add your photo, a video, a description and your own steps.",
+  "tourNewExerciseTitle": "Your own exercises",
+  "tourNewExerciseBody": "Missing a move? Add it with a name in any language, a photo and a video.",
+  "tourSavedTitle": "Saved workouts",
+  "tourSavedBody": "Save a day or a warm-up once and reuse it for any client.",
+  "tourChatTitle": "Chat",
+  "tourChatBodyCoach": "Message each client: photos, voice notes, session times and workout days.",
+  "tourChatBodyClient": "Message your coach, send voice notes and confirm session times.",
+  "tourSettingsTitle": "Your way",
+  "tourSettingsBody": "Switch between Arabic and English, light and dark.",
+  "tourAgainTitle": "See this again",
+  "tourAgainBody": "You can take this tour any time from here.",
+  "tourHomeTitle": "Your home",
+  "tourHomeBody": "Today's workout, your session time and your week's goal all live here.",
+  "tourJoinTitle": "Join your coach",
+  "tourJoinBody": "Scan your coach's QR code, or type the short code they gave you.",
+  "tourPlanTitle": "Your plan",
+  "tourPlanBody": "Your coach's plan, day by day, with how to do each exercise.",
+  "tourProgressTitle": "Your progress",
+  "tourProgressBody": "Level ups, personal bests and private progress photos you choose to share."
 }

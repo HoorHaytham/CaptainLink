@@ -2737,6 +2737,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t open the link.'**
   String get cantOpenLink;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @tourDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get tourDone;
+
+  /// No description provided for @tourCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String tourCount(int n, int total);
+
+  /// No description provided for @takeTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the tour'**
+  String get takeTour;
+
+  /// No description provided for @tourInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your clients'**
+  String get tourInviteTitle;
+
+  /// No description provided for @tourInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a QR code in the gym, share a short code, or invite by email. No phone numbers needed.'**
+  String get tourInviteBody;
+
+  /// No description provided for @tourChecklistTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first steps'**
+  String get tourChecklistTitle;
+
+  /// No description provided for @tourChecklistBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This checklist ticks itself as you go. Close it with ✕ when you\'re done.'**
+  String get tourChecklistBody;
+
+  /// No description provided for @tourFiltersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find clients fast'**
+  String get tourFiltersTitle;
+
+  /// No description provided for @tourFiltersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter in-gym or remote clients, or see who is behind this week and nudge them.'**
+  String get tourFiltersBody;
+
+  /// No description provided for @tourClientPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Each client\'s page'**
+  String get tourClientPageTitle;
+
+  /// No description provided for @tourClientPageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a client to build their plan, start a live session, set the next session, and keep assessments and packages.'**
+  String get tourClientPageBody;
+
+  /// No description provided for @tourSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1,300+ exercises'**
+  String get tourSearchTitle;
+
+  /// No description provided for @tourSearchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or filter by body part. Your own exercises show first.'**
+  String get tourSearchBody;
+
+  /// No description provided for @tourExerciseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get tourExerciseTitle;
+
+  /// No description provided for @tourExerciseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an exercise to see it move. The pencil lets you add your photo, a video, a description and your own steps.'**
+  String get tourExerciseBody;
+
+  /// No description provided for @tourNewExerciseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own exercises'**
+  String get tourNewExerciseTitle;
+
+  /// No description provided for @tourNewExerciseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing a move? Add it with a name in any language, a photo and a video.'**
+  String get tourNewExerciseBody;
+
+  /// No description provided for @tourSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved workouts'**
+  String get tourSavedTitle;
+
+  /// No description provided for @tourSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a day or a warm-up once and reuse it for any client.'**
+  String get tourSavedBody;
+
+  /// No description provided for @tourChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get tourChatTitle;
+
+  /// No description provided for @tourChatBodyCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Message each client: photos, voice notes, session times and workout days.'**
+  String get tourChatBodyCoach;
+
+  /// No description provided for @tourChatBodyClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Message your coach, send voice notes and confirm session times.'**
+  String get tourChatBodyClient;
+
+  /// No description provided for @tourSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your way'**
+  String get tourSettingsTitle;
+
+  /// No description provided for @tourSettingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between Arabic and English, light and dark.'**
+  String get tourSettingsBody;
+
+  /// No description provided for @tourAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See this again'**
+  String get tourAgainTitle;
+
+  /// No description provided for @tourAgainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can take this tour any time from here.'**
+  String get tourAgainBody;
+
+  /// No description provided for @tourHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your home'**
+  String get tourHomeTitle;
+
+  /// No description provided for @tourHomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s workout, your session time and your week\'s goal all live here.'**
+  String get tourHomeBody;
+
+  /// No description provided for @tourJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join your coach'**
+  String get tourJoinTitle;
+
+  /// No description provided for @tourJoinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your coach\'s QR code, or type the short code they gave you.'**
+  String get tourJoinBody;
+
+  /// No description provided for @tourPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan'**
+  String get tourPlanTitle;
+
+  /// No description provided for @tourPlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coach\'s plan, day by day, with how to do each exercise.'**
+  String get tourPlanBody;
+
+  /// No description provided for @tourProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get tourProgressTitle;
+
+  /// No description provided for @tourProgressBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Level ups, personal bests and private progress photos you choose to share.'**
+  String get tourProgressBody;
 }
 
 class _AppLocalizationsDelegate

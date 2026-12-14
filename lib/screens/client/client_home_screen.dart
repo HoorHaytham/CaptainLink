@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../widgets/first_run.dart';
 
+import '../../widgets/tour.dart';
 import '../../app/l10n/gen/app_localizations.dart';
 import '../../app/redirect.dart';
 import '../../app/theme.dart';
@@ -126,6 +127,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
               // then a name that feels personal. The line under it
               // depends on the day; it comes from the first link below.
               Row(
+                key: TourKeys.homeGreeting,
                 children: [
                   InkWell(
                     customBorder: const CircleBorder(),
@@ -146,22 +148,30 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                 ],
               ),
               const SizedBox(height: 4),
-              _gettingStarted(me, links),
+              KeyedSubtree(
+                key: TourKeys.homeStart,
+                child: _gettingStarted(me, links),
+              ),
               for (final (i, l) in (links ?? const <Link>[]).indexed)
                 _LinkDashboard(key: ValueKey(l.id), link: l, first: i == 0),
               if (links == null || links.isEmpty) const SizedBox(height: 12),
               _Invites(invites: _invites),
               if (links != null && links.isEmpty)
-                OutlinedButton.icon(
-                  onPressed: () => context.go('/client/home/scan'),
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: Text(l10n.scanCoachQr),
-                ),
-              if (links != null && links.isEmpty)
-                TextButton.icon(
-                  onPressed: () => joinWithCode(context),
-                  icon: const Icon(Icons.keyboard_outlined),
-                  label: Text(l10n.haveCode),
+                Column(
+                  key: TourKeys.homeJoin,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () => context.go('/client/home/scan'),
+                      icon: const Icon(Icons.qr_code_scanner),
+                      label: Text(l10n.scanCoachQr),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => joinWithCode(context),
+                      icon: const Icon(Icons.keyboard_outlined),
+                      label: Text(l10n.haveCode),
+                    ),
+                  ],
                 ),
             ],
           ),

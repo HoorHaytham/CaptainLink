@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/l10n/gen/app_localizations.dart';
+import '../../widgets/tour.dart';
 import '../../app/redirect.dart';
 import '../../app/theme.dart';
 import '../../models/app_user.dart';
@@ -185,10 +186,13 @@ class _ClientsViewState extends State<_ClientsView> {
     return Scaffold(
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: AdaptiveShell.barSpace(context)),
-        child: FloatingActionButton.extended(
-          onPressed: _onAdd,
-          icon: const Icon(Icons.person_add_alt_1),
-          label: Text(l10n.addClient),
+        child: KeyedSubtree(
+          key: TourKeys.clientsAdd,
+          child: FloatingActionButton.extended(
+            onPressed: _onAdd,
+            icon: const Icon(Icons.person_add_alt_1),
+            label: Text(l10n.addClient),
+          ),
         ),
       ),
       body: SafeArea(
@@ -199,8 +203,12 @@ class _ClientsViewState extends State<_ClientsView> {
             const SizedBox(height: 4),
             Text(count, style: text.bodyMedium),
             const SizedBox(height: 16),
-            _gettingStarted(links),
+            KeyedSubtree(
+              key: TourKeys.clientsStart,
+              child: _gettingStarted(links),
+            ),
             Wrap(
+              key: TourKeys.clientsFilters,
               spacing: 8,
               children: [
                 for (final f in _Filter.values)

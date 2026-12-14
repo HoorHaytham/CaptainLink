@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../app/l10n/gen/app_localizations.dart';
 import '../app/theme.dart';
 import '../providers/settings_provider.dart';
+import 'tour.dart';
 
 /// Shows the intro pages once per account, the first time a home screen
 /// opens. Called from initState, so it waits for the first frame: a route
@@ -23,12 +24,18 @@ void showIntroOnce(
     if (!context.mounted) return;
     // rootNavigator: cover the bottom bar too. fullscreenDialog: slides up
     // like a sheet, and swipe-back from the edge doesn't skip it by mistake.
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => IntroScreen(name: name, coach: coach),
-      ),
-    );
+    Navigator.of(context, rootNavigator: true)
+        .push(
+          MaterialPageRoute<void>(
+            fullscreenDialog: true,
+            builder: (_) => IntroScreen(name: name, coach: coach),
+          ),
+        )
+        // Then the guided tour over the real screens (decided Dec 14).
+        // Once, like the intro; Profile → "Take the tour" replays it.
+        .then((_) {
+          if (context.mounted) startTour(context, coach: coach);
+        });
   });
 }
 

@@ -1495,4 +1495,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cantOpenLink => 'Couldn\'t open the link.';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get tourDone => 'Got it';
+
+  @override
+  String tourCount(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get takeTour => 'Take the tour';
+
+  @override
+  String get tourInviteTitle => 'Invite your clients';
+
+  @override
+  String get tourInviteBody =>
+      'Show a QR code in the gym, share a short code, or invite by email. No phone numbers needed.';
+
+  @override
+  String get tourChecklistTitle => 'Your first steps';
+
+  @override
+  String get tourChecklistBody =>
+      'This checklist ticks itself as you go. Close it with ✕ when you\'re done.';
+
+  @override
+  String get tourFiltersTitle => 'Find clients fast';
+
+  @override
+  String get tourFiltersBody =>
+      'Filter in-gym or remote clients, or see who is behind this week and nudge them.';
+
+  @override
+  String get tourClientPageTitle => 'Each client\'s page';
+
+  @override
+  String get tourClientPageBody =>
+      'Tap a client to build their plan, start a live session, set the next session, and keep assessments and packages.';
+
+  @override
+  String get tourSearchTitle => '1,300+ exercises';
+
+  @override
+  String get tourSearchBody =>
+      'Search by name or filter by body part. Your own exercises show first.';
+
+  @override
+  String get tourExerciseTitle => 'Make it yours';
+
+  @override
+  String get tourExerciseBody =>
+      'Tap an exercise to see it move. The pencil lets you add your photo, a video, a description and your own steps.';
+
+  @override
+  String get tourNewExerciseTitle => 'Your own exercises';
+
+  @override
+  String get tourNewExerciseBody =>
+      'Missing a move? Add it with a name in any language, a photo and a video.';
+
+  @override
+  String get tourSavedTitle => 'Saved workouts';
+
+  @override
+  String get tourSavedBody =>
+      'Save a day or a warm-up once and reuse it for any client.';
+
+  @override
+  String get tourChatTitle => 'Chat';
+
+  @override
+  String get tourChatBodyCoach =>
+      'Message each client: photos, voice notes, session times and workout days.';
+
+  @override
+  String get tourChatBodyClient =>
+      'Message your coach, send voice notes and confirm session times.';
+
+  @override
+  String get tourSettingsTitle => 'Your way';
+
+  @override
+  String get tourSettingsBody =>
+      'Switch between Arabic and English, light and dark.';
+
+  @override
+  String get tourAgainTitle => 'See this again';
+
+  @override
+  String get tourAgainBody => 'You can take this tour any time from here.';
+
+  @override
+  String get tourHomeTitle => 'Your home';
+
+  @override
+  String get tourHomeBody =>
+      'Today\'s workout, your session time and your week\'s goal all live here.';
+
+  @override
+  String get tourJoinTitle => 'Join your coach';
+
+  @override
+  String get tourJoinBody =>
+      'Scan your coach\'s QR code, or type the short code they gave you.';
+
+  @override
+  String get tourPlanTitle => 'Your plan';
+
+  @override
+  String get tourPlanBody =>
+      'Your coach\'s plan, day by day, with how to do each exercise.';
+
+  @override
+  String get tourProgressTitle => 'Your progress';
+
+  @override
+  String get tourProgressBody =>
+      'Level ups, personal bests and private progress photos you choose to share.';
 }
