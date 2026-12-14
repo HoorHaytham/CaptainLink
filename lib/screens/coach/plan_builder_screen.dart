@@ -523,7 +523,7 @@ class _ExerciseCard extends StatelessWidget {
                     children: [
                       Text(
                         e.name,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.titleMedium,
                       ),

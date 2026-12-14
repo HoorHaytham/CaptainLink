@@ -116,13 +116,13 @@ class ExerciseTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(child: ExerciseGif(exercise, animate: false)),
-                    _label(text, c, sub, 2),
+                    _label(text, c, sub, 1),
                   ],
                 )
               : Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [_label(text, c, sub, 5, big: true)],
+                  children: [_label(text, c, sub, 1, big: true)],
                 ),
         ),
       ),

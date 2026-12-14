@@ -184,7 +184,13 @@ class _Details extends StatelessWidget {
                 )
               : const SizedBox.shrink(),
         ),
-        Text(e.name, style: text.headlineSmall),
+        // One line: a long name shrinks a little instead of wrapping
+        // (the sheet's heading, so it stays readable in full).
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(e.name, style: text.headlineSmall, maxLines: 1),
+        ),
         if (onPick != null) ...[
           const SizedBox(height: 12),
           FilledButton.icon(
