@@ -59,7 +59,7 @@ function instructions(lang: Lang, focusFor: "thisWeek" | "nextWeek") {
     "sessions: sessionsDone vs weeklyTarget, and how many days are left.",
     "wins: level ups and personal bests, one per item. If there are none, give ONE concrete win that is true in the facts (e.g. sessions done, a day trained, consistency). Never leave wins empty when sessionsDone > 0.",
     "stalled: the stalled exercises, one per item, with a short tip (empty if none).",
-    "missed: one line about missed sessions if sessionsDone is behind the pace for daysPassed, else an empty string.",
+    "missed: if behindPace > 0, one line saying the client is behindPace session(s) behind for this point of the week; if behindPace is 0, an empty string. Never judge the pace yourself.",
     focusFor === "thisWeek"
       ? "focus: ONE concrete focus for the rest of THIS week (days are still left)."
       : "focus: ONE concrete focus for NEXT week (this week is over or almost over).",

@@ -92,9 +92,18 @@ export function facts(all: Workout[], weekStartMs: number, now: number, link: Do
     ) stalled.push(`${ex}: ${show(last[2])} for 3 sessions`);
   }
 
+  // Pace, counted here so the model never judges it: by today the
+  // client "should" have done target × daysPassed / 7 sessions
+  // (rounded down, so day 1 of a 3-a-week plan expects 0).
+  const expectedByNow = Math.floor(
+    (link.weeklyTarget * daysPassed) / 7,
+  );
+  const behindPace = Math.max(0, expectedByNow - week.length);
+
   return {
     weeklyTarget: link.weeklyTarget,
     sessionsDone: week.length,
+    behindPace, // 0 = on track; otherwise sessions short for today
     daysPassed,
     daysLeft: 7 - daysPassed,
     trainedDays, // day numbers 1..7 of this week

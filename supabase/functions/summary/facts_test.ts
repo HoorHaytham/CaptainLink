@@ -51,3 +51,22 @@ Deno.test("stalled = same top set 3 sessions in a row, no level up", () => {
   assertEquals(f.stalled, ["Bench Press: 60 kg × 8 for 3 sessions"]);
   assertEquals(f.personalBests, []);
 });
+
+Deno.test("pace is counted, not guessed by the model", () => {
+  // Ahmed: 2 a week, 1 done on day 3 of 7 → expected 0 → on track.
+  const onTrack = facts([done(2, bench(40, 12))], start, start + 2 * DAY, {
+    weeklyTarget: 2,
+  });
+  assertEquals(onTrack.behindPace, 0);
+  // 3 a week, none done by day 5 → expected floor(15 / 7) = 2 → 2 behind.
+  const late = facts([], start, start + 4 * DAY, { weeklyTarget: 3 });
+  assertEquals(late.behindPace, 2);
+  // Ahead of pace never goes negative.
+  const ahead = facts(
+    [done(0, bench(40, 8)), done(1, bench(40, 8))],
+    start,
+    start + DAY,
+    { weeklyTarget: 3 },
+  );
+  assertEquals(ahead.behindPace, 0);
+});
