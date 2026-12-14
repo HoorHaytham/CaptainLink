@@ -4,7 +4,7 @@ GUC CSEN1114 Mobile Application Development, Winter 2026 · Hoor Haytham (solo) 
 
 ## 1. The app
 
-Personal trainers in Egypt ("Captains") track clients in paper notebooks or spreadsheets sent over WhatsApp. CaptainLink connects a coach with their clients. The coach invites a client, builds a plan, and logs sessions; the client sees each set appear live, their weekly goal, level ups and progress. Coaches pay a monthly tier (Free 3 clients, Pro 15, Studio 40, Unlimited); clients are free. A coach who stops paying is never cut off: extra clients are paused (read-only), not deleted.
+Personal trainers in Egypt ("Captains") track clients in paper notebooks or spreadsheets sent over WhatsApp. CaptainLink connects a coach with their clients. The coach invites a client, builds a plan, and logs sessions; the client sees each set appear live, their weekly goal, level ups and progress. Coaches pay a monthly tier: Free (3 clients), Pro 299 EGP (15 clients, adds AI summaries, assessments and packages), Studio 699 (40), Unlimited 1,199. Clients are free. Pro works out at about 20 EGP per client a month, less than one session. A coach who stops paying is never cut off: extra clients are paused (read-only), not deleted.
 
 Two roles, chosen at sign-up: **Coach** and **Client**. A coach–client **link** is either *in-gym* (the coach logs coached sessions; the client never sees the full plan, so they can't take it and stop renewing) or *remote* (the client follows the plan and logs their own workouts).
 
@@ -28,7 +28,8 @@ Two roles, chosen at sign-up: **Coach** and **Client**. A coach–client **link*
 - **State (Provider).** A `MultiProvider` at the root provides the services and three ChangeNotifiers: `SessionProvider` (auth user + their `users/{uid}` doc, live), `SettingsProvider` (theme, language, saved in SharedPreferences) and `LibraryProvider` (exercise list with cache).
 - **Live data (StreamProvider).** The coach's client list is a `StreamProvider` over `links where coachId == me`, so a client accepting an invite on their phone makes a new row appear. The live session is a `StreamProvider<Workout?>` over one workout document: every ticked set on one phone redraws the other phone. Errors are wrapped in `AsyncSnapshot` (`catchError`) so a failed stream shows an error with Retry instead of throwing.
 - **Navigation.** go_router with one `redirect` guard: signed out → login; a coach can't open client pages and the other way round (unit tested). `StatefulShellRoute` keeps each bottom tab's history. Routes carry parameters (`/coach/clients/:linkId/session/:workoutId`), and push notifications open a route.
-- **Responsive.** A `LayoutBuilder` breakpoint (600 dp): bottom bar on a phone, the same bar on the side in landscape or on a tablet, content capped at 840 dp. Both layouts keep one widget tree, so rotating never resets a screen. Arabic flips every layout right-to-left.
+- **Responsive.** A `LayoutBuilder` check: the bar moves to the side only when the screen is at least 600 dp wide **and** sideways (`AdaptiveShell.sideBar`); a tablet held upright keeps the bottom bar, like a big phone. Content is capped at 840 dp, and on wide screens the client page's tabs spread across the full width instead of scrolling. Both layouts keep one widget tree, so rotating never resets a screen. Arabic flips every layout right-to-left.
+- **Guided tour.** After the first-run intro, a spotlight tour walks the user through the real screens (coach: clients, filters, library; client: home, joining a coach). Each stop is a `GlobalKey` on the real widget: the tour switches tab with go_router, waits until that tab is really on screen (`TickerMode`), measures the widget, and paints a dim layer with a hole over it in the root `Overlay`. Stops whose widget isn't on screen (e.g. no "Start session" yet) are skipped. A `tour_seen_<uid>` flag in SharedPreferences means it runs once; Profile offers "Take the tour" only until then.
 
 ## 3. Data model (Firestore)
 
@@ -43,14 +44,15 @@ Two roles, chosen at sign-up: **Coach** and **Client**. A coach–client **link*
 | `chats/{linkId}/messages/{id}` | senderId, type (text, image, voice, sessionTime, workoutDay, photo), payload | A photo card is only written by the client, for their own photo |
 | `photos/{id}` | clientId, coachId, path, sharedWithCoach | Private unless shared |
 | `summaries/{linkId}_{week}` | AI text | Written only by the server |
-| `library/{coachId}/exercises/{id}` | custom exercises | Private to the coach |
+| `library/{coachId}/exercises/{id}` | custom exercises: name, body part (from the list or typed) | Private to the coach |
+| `library/{coachId}/edits/{exerciseId}` | the coach's changes to any exercise: name, photo, steps, note, video link, uploaded clip | The public library never changes; the coach's version wins on their screens and in their clients' plans |
 | `library/{coachId}/workouts/{id}` | saved days and stretch sets: name, kind (day, warmup, cooldown), exercises | Private to the coach; plans get a copy |
 
-Files live in private Supabase buckets (`avatars`, `progress`, `chat`, `assessments`), opened through 1-hour signed URLs. Folder names carry the uid or link id, so the storage policies can check access from the path.
+Files live in private Supabase buckets (`avatars`, `progress`, `chat`, `assessments`, `videos` for coach clips up to 1 min / 50 MB), opened through 1-hour signed URLs. Folder names carry the uid or link id, so the storage policies can check access from the path.
 
 ## 4. Security
 
-All checks run on the server, so an edited app can't skip them. **49 rules tests** run against the local emulator.
+All checks run on the server, so an edited app can't skip them. **56 rules tests** run against the local emulator.
 - Only the two people in a link can read it, its workouts, chat and assessments. In-gym clients can't read `plans`.
 - A workout is written only by its logger, editable for 24 h; after Finish, edits are marked "Edited".
 - A **paused** link is read-only everywhere (sessions, chat, plan, assessments).
@@ -62,7 +64,7 @@ All checks run on the server, so an edited app can't skip them. **49 rules tests
 
 - **ExerciseDB (REST, `http`).** Paged list + search of exercises with GIFs. The list is cached in SharedPreferences: the app shows the cache first, then updates; without signal it keeps the cache and says so. A request counter stops a slow old answer from overwriting a newer search.
 - **Supabase Edge Function `push` → FCM HTTP v1.** The Spark plan has no Cloud Functions, so the app calls this function right after a write, with only `{linkId, kind, id}`. The function verifies the caller's Firebase ID token, re-reads the real document, checks that the caller is a member, the link is active and the event is new (server timestamps), then sends the push in the receiver's language. Taps open the related screen (app open, in background, or closed). Pushes: chat message, session-time card and confirmation, workout finished, photo shared, nudge, AI summary ready.
-- **Supabase Storage.** Avatars, progress photos, chat images and voice notes, assessment reports.
+- **Supabase Storage.** Avatars, progress photos, chat images and voice notes, assessment reports, coach exercise videos.
 
 ## 6. AI: weekly client summary (Pro)
 
@@ -76,7 +78,7 @@ Why this design: the model never does maths and can't invent numbers; the key st
 
 ## 7. Device features and local storage
 
-Camera/gallery (`image_picker`) for profile and progress photos; **QR** code invite (`qr_flutter`) and scan (`mobile_scanner`); **microphone** voice notes (`record`, `audioplayers`); **file picker** for assessment PDFs; **vibration** when the rest timer ends. SharedPreferences stores theme, language and the cached exercise library. Firestore's offline cache lets a coach keep logging sets without signal.
+Camera/gallery (`image_picker`) for profile, progress and exercise photos, and exercise clips (max 1 minute, checked again for 50 MB); **QR** code invite (`qr_flutter`) and scan (`mobile_scanner`); **microphone** voice notes (`record`, `audioplayers`); **file picker** for assessment PDFs; **vibration** when the rest timer ends. SharedPreferences stores theme, language and the cached exercise library. Firestore's offline cache lets a coach keep logging sets without signal.
 
 ## 8. Key decisions
 
@@ -94,14 +96,18 @@ Camera/gallery (`image_picker`) for profile and progress photos; **QR** code inv
 | Saved workouts are copied, not linked | Editing one client's day never changes the saved one or other clients' plans, and clients never need to read the coach's library. |
 | Arabic in Modern Standard Arabic; exercise and machine names stay English | Fusha reads correctly for every Arab client; gyms label machines in English, so that's what clients look for. Body parts, muscles and units are translated with a fixed map. |
 | Coach's own "How to do it" steps per exercise | The library's steps are English only; a coach writes Arabic cues once per plan and can hide them. |
+| Exercise edits stored apart from the library (`edits/{exerciseId}`) | A coach can rename an exercise, add a photo, steps or a video for their clients without touching the shared library or other coaches. Picture order: coach photo, else GIF, else YouTube thumbnail. |
+| Chat Media shows pictures only | Voice notes make sense in the conversation they belong to; a grid of play buttons told the coach nothing. The view reuses the chat's stream (`shareLatest` replays the last value), so it opens instantly and an empty chat says so instead of loading forever. |
+| Side bar only when sideways | An upright tablet is tall and narrow enough for a bottom bar; a side bar there wasted width and squeezed the client tabs. |
+| Release build with a `DEMO_TOOLS` flag | Debug builds are slow on emulators. The compile-time flag keeps the demo helpers (load demo data, test push) in the demo build and removes them from a real-phone build. |
 
 ## 9. Testing
 
-- **85 Dart tests** (`flutter test`): session rules (level up, suggested day, last time, 24 h lock, live "up next", best set and volume), the inline number cell, saved-day copies and warm-up/cool-down round trips, week maths, progress, redirect guards, plan editor, assessment comparison and number parsing, and widget tests for loading/empty/error states, Arabic RTL, dark mode, the responsive shell (rotation keeps state; no overflow at 320 dp with 130 % text).
-- **49 security-rules tests** (Firestore emulator), allowed and denied cases.
+- **96 Dart tests** (`flutter test`): session rules (level up, suggested day, last time, 24 h lock, live "up next", best set and volume), the inline number cell, saved-day copies and warm-up/cool-down round trips, week maths, progress, redirect guards, plan editor, assessment comparison and number parsing, tier prices, and widget tests for loading/empty/error states, Arabic RTL, dark mode, the responsive shell (rotation keeps state; bottom bar upright and side bar sideways on a tablet; no overflow at 320 dp with 130 % text).
+- **56 security-rules tests** (Firestore emulator), allowed and denied cases.
 - **Deno tests** for the AI fact counting.
 - Manual two-account runs on Android emulators for every step (live session, chat, push, invites).
 
 ## 10. Limits and next steps
 
-No real payments (the tier is a field). The exercise GIFs come from an open dataset whose licence must be confirmed before launch. Later: AI plan draft from a prompt, data export for coaches, iOS build.
+No real payments: prices are set, paying is not (the tier is a field). The exercise GIFs come from an open dataset whose licence must be confirmed before launch. Later: AI plan draft from a prompt, data export for coaches, an iOS build (needs a Mac and an Apple developer account for push).
