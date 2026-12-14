@@ -10,7 +10,9 @@ import '../../providers/plan_editor.dart';
 import '../../providers/session_provider.dart';
 import '../../services/saved_workout_service.dart';
 import '../../widgets/format.dart';
+import '../../widgets/number_sheet.dart';
 import '../../widgets/text_prompt.dart';
+import '../../widgets/value_box.dart';
 import '../auth/auth_helpers.dart';
 import 'library_screen.dart';
 import 'plan_builder_screen.dart';
@@ -256,26 +258,10 @@ class StretchSection extends StatelessWidget {
                 ),
               ),
             for (final (i, e) in list.indexed)
-              Row(
-                children: [
-                  const SizedBox(width: 32),
-                  Expanded(child: Text(e.name, style: text.bodyLarge)),
-                  // Tap the time to change it (same sheet as exercises).
-                  TextButton(
-                    onPressed: () async {
-                      final updated = await showTargetSheet(context, e);
-                      if (updated == null) return;
-                      ed.setSection(kind, [...list]..[i] = updated);
-                    },
-                    child: Text(setsTimesTarget(context, e)),
-                  ),
-                  IconButton(
-                    tooltip: l10n.remove,
-                    icon: const Icon(Icons.close, size: 20),
-                    onPressed: () =>
-                        ed.setSection(kind, [...list]..removeAt(i)),
-                  ),
-                ],
+              _StretchRow(
+                e: e,
+                onChanged: (u) => ed.setSection(kind, [...list]..[i] = u),
+                onRemove: () => ed.setSection(kind, [...list]..removeAt(i)),
               ),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -287,6 +273,71 @@ class StretchSection extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// One stretch: its name, then the same big tappable values as an
+/// exercise card: how many rounds, and how many reps or seconds.
+class _StretchRow extends StatelessWidget {
+  const _StretchRow({
+    required this.e,
+    required this.onChanged,
+    required this.onRemove,
+  });
+
+  final PlanExercise e;
+  final ValueChanged<PlanExercise> onChanged;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 32, bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(e.name, style: text.bodyLarge)),
+              IconButton(
+                tooltip: l10n.remove,
+                icon: const Icon(Icons.close, size: 20),
+                onPressed: onRemove,
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 4),
+            child: Row(
+              children: [
+                ValueBox(
+                  label: l10n.sets,
+                  value: '${e.sets}',
+                  onTap: () async {
+                    final v = await showNumberSheet(
+                      context,
+                      title: l10n.sets,
+                      fields: [NumField(l10n.sets, e.sets, min: 1, max: 10)],
+                    );
+                    if (v != null) onChanged(e.copyWith(sets: v[0].toInt()));
+                  },
+                ),
+                ValueBox(
+                  label: e.type == ExerciseType.time ? l10n.time : l10n.reps,
+                  value: targetText(context, e),
+                  onTap: () async {
+                    final u = await showTargetSheet(context, e, stretch: true);
+                    if (u != null) onChanged(u);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -648,20 +648,27 @@ class _ExerciseCard extends StatelessWidget {
 /// The reps value of a plan exercise (rehearsal #9): pick how it's
 /// measured, Range / Fixed / Time, and set the numbers in one place.
 /// Returns the changed exercise, or null if dismissed.
-Future<PlanExercise?> showTargetSheet(BuildContext context, PlanExercise e) {
+/// [stretch]: a warm-up/cool-down item, so only Fixed or Time (a range
+/// only exists for level ups, and stretches are never logged).
+Future<PlanExercise?> showTargetSheet(
+  BuildContext context,
+  PlanExercise e, {
+  bool stretch = false,
+}) {
   return showModalBottomSheet<PlanExercise>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => _TargetSheet(e),
+    builder: (_) => _TargetSheet(e, stretch: stretch),
   );
 }
 
 class _TargetSheet extends StatefulWidget {
-  const _TargetSheet(this.e);
+  const _TargetSheet(this.e, {this.stretch = false});
 
   final PlanExercise e;
+  final bool stretch;
 
   @override
   State<_TargetSheet> createState() => _TargetSheetState();
@@ -741,10 +748,11 @@ class _TargetSheetState extends State<_TargetSheet> {
           const SizedBox(height: 16),
           SegmentedButton<ExerciseType>(
             segments: [
-              ButtonSegment(
-                value: ExerciseType.repRange,
-                label: Text(l10n.repRangeShort),
-              ),
+              if (!widget.stretch)
+                ButtonSegment(
+                  value: ExerciseType.repRange,
+                  label: Text(l10n.repRangeShort),
+                ),
               ButtonSegment(
                 value: ExerciseType.fixedReps,
                 label: Text(l10n.fixedShort),
@@ -758,13 +766,15 @@ class _TargetSheetState extends State<_TargetSheet> {
             onSelectionChanged: (s) =>
                 setState(() => _e = _e.withType(s.first)),
           ),
-          const SizedBox(height: 6),
-          Text(
-            _e.type == ExerciseType.repRange
-                ? l10n.repRangeHint
-                : l10n.bestsHint,
-            style: text.bodySmall,
-          ),
+          if (!widget.stretch) ...[
+            const SizedBox(height: 6),
+            Text(
+              _e.type == ExerciseType.repRange
+                  ? l10n.repRangeHint
+                  : l10n.bestsHint,
+              style: text.bodySmall,
+            ),
+          ],
           const SizedBox(height: 16),
           Row(children: fields),
           const SizedBox(height: 20),
