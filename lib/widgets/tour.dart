@@ -41,10 +41,15 @@ class TourStep {
     required this.title,
     required this.body,
     this.target,
+    this.optional = false,
   });
 
   final String path;
   final GlobalKey? target;
+
+  /// Only shown when its target is there (e.g. the checklist after it
+  /// was closed, or "Join your coach" once the client has one).
+  final bool optional;
   final String title;
   final String body;
 }
@@ -59,6 +64,7 @@ List<TourStep> coachTour(AppLocalizations l) => [
   TourStep(
     path: '/coach/clients',
     target: TourKeys.clientsStart,
+    optional: true,
     title: l.tourChecklistTitle,
     body: l.tourChecklistBody,
   ),
@@ -126,12 +132,14 @@ List<TourStep> clientTour(AppLocalizations l) => [
   TourStep(
     path: '/client/home',
     target: TourKeys.homeStart,
+    optional: true,
     title: l.tourChecklistTitle,
     body: l.tourChecklistBody,
   ),
   TourStep(
     path: '/client/home',
     target: TourKeys.homeJoin,
+    optional: true,
     title: l.tourJoinTitle,
     body: l.tourJoinBody,
   ),
@@ -164,7 +172,12 @@ List<TourStep> clientTour(AppLocalizations l) => [
 /// nav bar and sheets). Ends on Skip or Done, back on the first tab.
 void startTour(BuildContext context, {required bool coach}) {
   final l = AppLocalizations.of(context);
-  final steps = coach ? coachTour(l) : clientTour(l);
+  // Drop optional stops whose target isn't on its page right now. These
+  // all sit on the first tab, which is always built (other tabs keep
+  // their widgets laid out offstage), so their size can be read here.
+  final steps = (coach ? coachTour(l) : clientTour(l))
+      .where((s) => !s.optional || _hasSize(s.target!))
+      .toList();
   final router = GoRouter.of(context);
   final overlay = Overlay.of(context, rootOverlay: true);
   late final OverlayEntry entry;
@@ -179,6 +192,11 @@ void startTour(BuildContext context, {required bool coach}) {
     ),
   );
   overlay.insert(entry);
+}
+
+bool _hasSize(GlobalKey key) {
+  final box = key.currentContext?.findRenderObject();
+  return box is RenderBox && box.hasSize && !box.size.isEmpty;
 }
 
 class _Tour extends StatefulWidget {
