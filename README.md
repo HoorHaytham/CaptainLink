@@ -7,7 +7,7 @@ The coach builds plans and logs sessions; the client sees the plan, every logged
 - **Client:** today's workout, live session view, progress (level ups, personal bests, trends), private progress photos, chat.
 - **Both:** a one-time guided tour of the real screens, chat Media view (pictures), Arabic RTL + English, light + dark, phone and tablet layouts (side bar only when the screen is sideways).
 - **Tiers** (coaches pay, clients free): Free 3 clients · Pro 299 EGP/month, 15 clients · Studio 699, 40 · Unlimited 1,199. No real payments: the tier is a field.
-- Spec: [docs/SPEC.md](docs/SPEC.md) · Technical report: [docs/REPORT.md](docs/REPORT.md) · Demo script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) · Pitch deck: [docs/pitch/CaptainLink_pitch.pptx](docs/pitch/CaptainLink_pitch.pptx) · Screenshots: [docs/screenshots](docs/screenshots)
+- Spec: [docs/SPEC.md](docs/SPEC.md) · Technical report: [docs/REPORT.md](docs/REPORT.md) · Demo script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) · Remote client walkthrough: [docs/REMOTE_WALKTHROUGH.md](docs/REMOTE_WALKTHROUGH.md) · Pitch deck: [docs/pitch/CaptainLink_pitch.pptx](docs/pitch/CaptainLink_pitch.pptx) · Screenshots: [docs/screenshots](docs/screenshots)
 
 ## Tech stack
 
