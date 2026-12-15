@@ -33,6 +33,11 @@ class PrefsService {
 
   // First-run help, saved per account (two people may share one phone):
   // the intro pages were seen, and the "Getting started" card was closed.
+  // Research tab: the last list from PubMed, shown at once (and offline)
+  // while the new one loads.
+  String? get cachedResearch => _prefs.getString('research');
+  Future<void> saveResearch(String json) => _prefs.setString('research', json);
+
   bool introSeen(String uid) => _prefs.getBool('intro_seen_$uid') ?? false;
   Future<void> setIntroSeen(String uid) =>
       _prefs.setBool('intro_seen_$uid', true);

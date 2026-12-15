@@ -11,6 +11,7 @@ import '../screens/client/client_home_screen.dart';
 import '../screens/client/client_plan_screen.dart';
 import '../screens/client/client_progress_screen.dart';
 import '../screens/client/scan_invite_screen.dart';
+import '../screens/coach/research_screen.dart';
 import '../screens/coach/chats_screen.dart';
 import '../screens/coach/client_page_screen.dart';
 import '../screens/coach/clients_screen.dart';
@@ -63,7 +64,7 @@ GoRouter createRouter(SessionProvider session, {SplashGate? gate}) {
       ),
       GoRoute(path: signUpPath, builder: (_, _) => const SignUpScreen()),
 
-      // Coach: Clients · Library · Chat · Profile
+      // Coach: Clients · Library · Chat · Research · Profile
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, shell) => _fade(
           state,
@@ -73,6 +74,7 @@ GoRouter createRouter(SessionProvider session, {SplashGate? gate}) {
               NavItem(Icons.groups_outlined, l10n.tabClients),
               NavItem(Icons.fitness_center, l10n.tabLibrary),
               NavItem(Icons.chat_bubble_outline, l10n.tabChat),
+              NavItem(Icons.science_outlined, l10n.tabResearch),
               _profileItem(context, l10n),
             ],
           ),
@@ -145,6 +147,15 @@ GoRouter createRouter(SessionProvider session, {SplashGate? gate}) {
                         ChatScreen(linkId: state.pathParameters['linkId']!),
                   ),
                 ],
+              ),
+            ],
+          ),
+          // Research tab (decided Dec 15): newest papers from PubMed.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/coach/research',
+                builder: (_, _) => const ResearchScreen(),
               ),
             ],
           ),

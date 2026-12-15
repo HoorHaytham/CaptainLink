@@ -940,5 +940,10 @@
     }
   },
   "nudgeCardNoWorkout": "No workout yet. Everything OK? Reply here.",
-  "nudgeSentChat": "Check-in sent to the chat"
+  "nudgeSentChat": "Check-in sent to the chat",
+  "tabResearch": "Research",
+  "researchTitle": "New research",
+  "researchSubtitle": "The latest exercise and health studies from PubMed. Tap one to read it.",
+  "researchLoadFailed": "Couldn't load the studies. Check your connection.",
+  "researchEmpty": "No studies found right now."
 }

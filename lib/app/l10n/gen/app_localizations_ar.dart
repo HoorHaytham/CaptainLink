@@ -1679,4 +1679,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nudgeSentChat => 'أُرسل الاطمئنان إلى المحادثة';
+
+  @override
+  String get tabResearch => 'أبحاث';
+
+  @override
+  String get researchTitle => 'أحدث الأبحاث';
+
+  @override
+  String get researchSubtitle =>
+      'أحدث دراسات التمرين والصحة من PubMed. اضغط على أي دراسة لقراءتها.';
+
+  @override
+  String get researchLoadFailed => 'تعذّر تحميل الدراسات. تحقّق من الاتصال.';
+
+  @override
+  String get researchEmpty => 'لا توجد دراسات الآن.';
 }

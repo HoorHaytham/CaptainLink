@@ -1680,4 +1680,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nudgeSentChat => 'Check-in sent to the chat';
+
+  @override
+  String get tabResearch => 'Research';
+
+  @override
+  String get researchTitle => 'New research';
+
+  @override
+  String get researchSubtitle =>
+      'The latest exercise and health studies from PubMed. Tap one to read it.';
+
+  @override
+  String get researchLoadFailed =>
+      'Couldn\'t load the studies. Check your connection.';
+
+  @override
+  String get researchEmpty => 'No studies found right now.';
 }

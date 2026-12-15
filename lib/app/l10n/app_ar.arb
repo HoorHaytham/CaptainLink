@@ -490,5 +490,10 @@
   "nudgeCardTitle": "اطمئنان 👋",
   "nudgeCardBody": "لا تمرين منذ {days} يومًا. هل كل شيء على ما يرام؟ رُدّ هنا.",
   "nudgeCardNoWorkout": "لا تمرين بعد. هل كل شيء على ما يرام؟ رُدّ هنا.",
-  "nudgeSentChat": "أُرسل الاطمئنان إلى المحادثة"
+  "nudgeSentChat": "أُرسل الاطمئنان إلى المحادثة",
+  "tabResearch": "أبحاث",
+  "researchTitle": "أحدث الأبحاث",
+  "researchSubtitle": "أحدث دراسات التمرين والصحة من PubMed. اضغط على أي دراسة لقراءتها.",
+  "researchLoadFailed": "تعذّر تحميل الدراسات. تحقّق من الاتصال.",
+  "researchEmpty": "لا توجد دراسات الآن."
 }

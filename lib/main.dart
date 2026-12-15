@@ -14,6 +14,7 @@ import 'app/splash_gate.dart';
 import 'app/supabase_config.dart';
 import 'app/theme.dart';
 import 'firebase_options.dart';
+import 'providers/research_provider.dart';
 import 'providers/library_provider.dart';
 import 'providers/session_provider.dart';
 import 'providers/settings_provider.dart';
@@ -31,6 +32,7 @@ import 'services/photo_service.dart';
 import 'services/plan_service.dart';
 import 'services/truncation_probe.dart';
 import 'services/prefs_service.dart';
+import 'services/research_api.dart';
 import 'services/push_service.dart';
 import 'services/storage_service.dart';
 import 'services/assessment_service.dart';
@@ -98,6 +100,10 @@ Future<void> main() async {
         // then kept, so switching tabs doesn't refetch.
         ChangeNotifierProvider(
           create: (_) => LibraryProvider(ExerciseApi(), prefs),
+        ),
+        // Lazy too: PubMed is only asked when the Research tab opens.
+        ChangeNotifierProvider(
+          create: (_) => ResearchProvider(ResearchApi(), prefs),
         ),
         Provider.value(value: DemoSeed(invites, links, plans, workouts)),
         ChangeNotifierProvider(

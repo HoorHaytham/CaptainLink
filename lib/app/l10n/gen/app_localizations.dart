@@ -3043,6 +3043,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check-in sent to the chat'**
   String get nudgeSentChat;
+
+  /// No description provided for @tabResearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Research'**
+  String get tabResearch;
+
+  /// No description provided for @researchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New research'**
+  String get researchTitle;
+
+  /// No description provided for @researchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest exercise and health studies from PubMed. Tap one to read it.'**
+  String get researchSubtitle;
+
+  /// No description provided for @researchLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the studies. Check your connection.'**
+  String get researchLoadFailed;
+
+  /// No description provided for @researchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No studies found right now.'**
+  String get researchEmpty;
 }
 
 class _AppLocalizationsDelegate
