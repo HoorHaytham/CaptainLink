@@ -228,6 +228,45 @@ class _LibraryGrid extends StatelessWidget {
   final String coachId;
   final void Function(Exercise)? onPick;
 
+  /// The exercise sheet. Its pencil opens the editor; after Save the
+  /// sheet opens again with the saved changes (not back to the grid).
+  /// Close the editor without saving = back to the grid as before.
+  void _open(
+    BuildContext context,
+    Exercise e,
+    Map<String, Exercise> raw,
+    Map<String, CoachEdit> edits,
+    CustomExerciseService service,
+  ) {
+    showExerciseDetails(
+      context,
+      e,
+      // Own exercises can be deleted, but not while picking.
+      onDelete: e.custom && onPick == null
+          ? () => service.delete(coachId, e.id)
+          : null,
+      onPick: onPick,
+      onEdit: (x) async {
+        final saved = await showExerciseEditor(
+          context,
+          coachId: coachId,
+          exercise: raw[x.id] ?? x,
+          edit: edits[x.id],
+        );
+        if (saved == null || !context.mounted) return;
+        // Editing again must start from what was just saved: my latest
+        // edit, and for my own exercise its new name/body part/note.
+        final latest = await context
+            .read<CoachEditService>()
+            .watch(coachId)
+            .first;
+        if (!context.mounted) return;
+        final base = saved.custom ? saved : raw[x.id] ?? x;
+        _open(context, saved, {...raw, x.id: base}, latest, service);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) => StreamBuilder<List<Exercise>>(
     stream: mine,
@@ -315,21 +354,7 @@ class _LibraryGrid extends StatelessWidget {
               // The first tile is the tour's example exercise.
               key: i == 0 && onPick == null ? TourKeys.libraryGrid : null,
               exercise: items[i],
-              onTap: () => showExerciseDetails(
-                context,
-                items[i],
-                // Own exercises can be deleted, but not while picking.
-                onDelete: items[i].custom && onPick == null
-                    ? () => service.delete(coachId, items[i].id)
-                    : null,
-                onPick: onPick,
-                onEdit: (e) => showExerciseEditor(
-                  context,
-                  coachId: coachId,
-                  exercise: raw[e.id] ?? e,
-                  edit: edits[e.id],
-                ),
-              ),
+              onTap: () => _open(context, items[i], raw, edits, service),
             ),
           ),
         ),

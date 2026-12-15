@@ -25,12 +25,15 @@ import '../auth/auth_helpers.dart';
 ///
 /// [exercise] is the item WITHOUT my edit and [edit] is my edit (if
 /// any), so we can tell "renamed" from "the library's own name".
-Future<void> showExerciseEditor(
+///
+/// Returns the exercise as saved (with my edit on top), or null when
+/// the coach closed the editor without saving.
+Future<Exercise?> showExerciseEditor(
   BuildContext context, {
   required String coachId,
   Exercise? exercise,
   CoachEdit? edit,
-}) => showModalBottomSheet<void>(
+}) => showModalBottomSheet<Exercise>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
@@ -174,7 +177,20 @@ class _EditorState extends State<_Editor> {
         videoType: _newVideo?.type ?? 'video/mp4',
         removeVideo: _removeVideo,
       );
-      nav.pop();
+      // Read my edit back (it holds the uploaded photo/video links) and
+      // hand the finished exercise to whoever opened the editor, so the
+      // Library can show it again instead of dropping back to the grid.
+      final saved = (await edits.watch(widget.coachId).first)[id];
+      final base = _own
+          ? Exercise(
+              id: id,
+              name: name,
+              bodyParts: [?_bodyPartValue()],
+              note: _note.text.trim(),
+              custom: true,
+            )
+          : _e!;
+      nav.pop(base.withEdit(saved));
     } catch (_) {
       if (mounted) showSnack(context, l10n.authErrGeneric);
     } finally {
