@@ -35,6 +35,10 @@ const T = {
     finished: (d: string) => `Finished ${d} 💪`,
     progressPhoto: "Sent you a progress photo",
     nudge: "Checking in: time for a workout? 💪",
+    checkIn: (days?: number) =>
+      days == null
+        ? "Checking in 👋 Everything OK?"
+        : `No workout for ${days} days. Everything OK? 👋`,
     testTitle: "CaptainLink",
     testBody: "Test notification: pushes work on this phone ✓",
   },
@@ -47,6 +51,10 @@ const T = {
     finished: (d: string) => `خلّص ${d} 💪`,
     progressPhoto: "بعتلك صورة تقدّم",
     nudge: "بطمّن عليك: إيه رأيك نتمرن؟ 💪",
+    checkIn: (days?: number) =>
+      days == null
+        ? "بطمّن عليك 👋 كله تمام؟"
+        : `بقالك ${days} يوم من غير تمرين. كله تمام؟ 👋`,
     testTitle: "CaptainLink",
     testBody: "إشعار تجربة: الإشعارات شغالة على الموبايل ده ✓",
   },
@@ -132,6 +140,8 @@ Deno.serve(async (req) => {
           ? t.voice
           : m.type === "sessionTime"
           ? t.session
+          : m.type === "nudge"
+          ? t.checkIn(typeof p.days === "number" ? p.days : undefined)
           : t.day(p.dayName ?? "");
       }
       route = chatRoute;

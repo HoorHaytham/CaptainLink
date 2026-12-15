@@ -635,6 +635,18 @@ describe('chat (SPEC §4)', () => {
     await assertFails(updateDoc(m(CLIENT, 's1'), confirm)); // once only
   });
 
+  test('nudge check-in card: only the coach sends it (decided Dec 15)', async () => {
+    const card = (uid) => ({
+      senderId: uid,
+      type: 'nudge',
+      payload: { days: 8 },
+      createdAt: serverTimestamp(),
+    });
+    await assertSucceeds(setDoc(m(COACH, 'n1'), card(COACH)));
+    await assertFails(setDoc(m(CLIENT, 'n2'), card(CLIENT)));
+    await assertFails(deleteDoc(m(COACH, 'n1'))); // stays, like text
+  });
+
   test('media lives in my own folder; only I can delete it', async () => {
     const img = (uid, path) => ({
       senderId: uid,

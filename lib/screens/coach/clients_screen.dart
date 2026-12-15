@@ -12,6 +12,7 @@ import '../../models/link.dart';
 import '../../models/week.dart';
 import '../../models/workout.dart';
 import '../../providers/session_provider.dart';
+import '../../services/chat_service.dart';
 import '../../services/combine_latest.dart';
 import '../../services/invite_service.dart';
 import '../../services/link_service.dart';
@@ -420,13 +421,32 @@ class _ClientRowState extends State<_ClientRow> {
   bool _nudged = false; // one tap per visit: no spamming the client
 
   /// SPEC §5: one-tap Nudge for a client with no workout in 7 days.
-  /// The server writes the text ("Your coach is checking in…").
-  void _nudge() {
-    context.read<PushService>().notify(widget.link.id, PushKind.nudge);
+  /// In-gym (decided Dec 15): a check-in card in the chat ("No workout
+  /// in 8 days. Everything OK?") so the client answers there. Online: a
+  /// plain push for now ("Checking in: time for a workout?").
+  Future<void> _nudge(List<Workout> recent) async {
+    final link = widget.link;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _nudged = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).nudgeSent)),
-    );
+    if (link.type == LinkType.inGym) {
+      final last = recent.where((w) => w.isFinished).firstOrNull;
+      final days = last == null
+          ? null
+          : DateTime.now().difference(last.date).inDays;
+      final me = context.read<SessionProvider>().user!.uid;
+      try {
+        await context.read<ChatService>().sendNudge(link.id, me, days);
+      } catch (_) {
+        if (mounted) setState(() => _nudged = false);
+        messenger.showSnackBar(SnackBar(content: Text(l10n.authErrGeneric)));
+        return;
+      }
+      messenger.showSnackBar(SnackBar(content: Text(l10n.nudgeSentChat)));
+    } else {
+      context.read<PushService>().notify(link.id, PushKind.nudge);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.nudgeSent)));
+    }
   }
 
   /// Long-press menu. Only "Remove client" for now.
@@ -600,7 +620,7 @@ class _ClientRowState extends State<_ClientRow> {
                           return Padding(
                             padding: const EdgeInsetsDirectional.only(end: 8),
                             child: TextButton.icon(
-                              onPressed: _nudged ? null : _nudge,
+                              onPressed: _nudged ? null : () => _nudge(s.data!),
                               icon: const Icon(
                                 Icons.notifications_active_outlined,
                               ),

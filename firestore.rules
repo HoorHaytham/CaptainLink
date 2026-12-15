@@ -440,9 +440,10 @@ service cloud.firestore {
         && msg().createdAt == request.time     // server clock, can't fake
         && msg().keys().hasOnly(['senderId', 'type', 'payload', 'createdAt'])
         && msg().type in ['text', 'image', 'voice', 'sessionTime', 'workoutDay',
-                          'photo']
+                          'photo', 'nudge']
         // Cards come from the coach only; a new time starts unconfirmed.
-        && (!(msg().type in ['sessionTime', 'workoutDay'])
+        // nudge = the in-gym check-in card (decided Dec 15).
+        && (!(msg().type in ['sessionTime', 'workoutDay', 'nudge'])
             || theLink().coachId == me())
         && (msg().type != 'sessionTime' || msg().payload.confirmed == false)
         && (msg().type != 'text'

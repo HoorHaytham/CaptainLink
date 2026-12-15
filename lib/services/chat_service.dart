@@ -151,6 +151,15 @@ class ChatService {
     _pushed(linkId, doc.id);
   }
 
+  /// Coach: Nudge for an in-gym client (decided Dec 15). A check-in card
+  /// in the chat, not just a push, so the client can answer why they've
+  /// been away. [days] since the last workout, null = none yet.
+  Future<void> sendNudge(String linkId, String me, int? days) async {
+    final doc = await _col(linkId)
+        .add(_msg(me, MessageType.nudge, {'days': ?days}));
+    _pushed(linkId, doc.id);
+  }
+
   /// "Delete own chat media": message first (it disappears for both),
   /// then the file.
   Future<void> deleteMedia(String linkId, ChatMessage m) async {

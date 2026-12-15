@@ -3019,6 +3019,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Training today'**
   String get dayTrainTodayNoTime;
+
+  /// No description provided for @nudgeCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking in 👋'**
+  String get nudgeCardTitle;
+
+  /// No description provided for @nudgeCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No workout for {days} days. Everything OK? Reply here.'**
+  String nudgeCardBody(int days);
+
+  /// No description provided for @nudgeCardNoWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'No workout yet. Everything OK? Reply here.'**
+  String get nudgeCardNoWorkout;
+
+  /// No description provided for @nudgeSentChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in sent to the chat'**
+  String get nudgeSentChat;
 }
 
 class _AppLocalizationsDelegate

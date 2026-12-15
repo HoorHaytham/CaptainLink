@@ -929,5 +929,16 @@
   "addTimeBody": "You can set a time, or just the day. Clients can still come and start any time.",
   "dayOnly": "Day only",
   "pickTime": "Pick a time",
-  "dayTrainTodayNoTime": "Training today"
+  "dayTrainTodayNoTime": "Training today",
+  "nudgeCardTitle": "Checking in 👋",
+  "nudgeCardBody": "No workout for {days} days. Everything OK? Reply here.",
+  "@nudgeCardBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgeCardNoWorkout": "No workout yet. Everything OK? Reply here.",
+  "nudgeSentChat": "Check-in sent to the chat"
 }

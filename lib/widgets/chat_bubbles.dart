@@ -71,6 +71,7 @@ class ChatBubble extends StatelessWidget {
       ),
       MessageType.workoutDay => _WorkoutDayCard(message: m),
       MessageType.photo => _PhotoCard(message: m),
+      MessageType.nudge => _NudgeCard(message: m),
     };
     final time = TimeOfDay.fromDateTime(m.createdAt).format(context);
     return Align(
@@ -489,6 +490,43 @@ class _WorkoutDayCard extends StatelessWidget {
             padding: const EdgeInsets.only(top: 2),
             child: Text('• $line'),
           ),
+      ],
+    );
+  }
+}
+
+/// The coach's check-in (in-gym Nudge): why it was sent, and an invite
+/// to answer right here in the chat.
+class _NudgeCard extends StatelessWidget {
+  const _NudgeCard({required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final days = message.quietDays;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.waving_hand_outlined,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                l10n.nudgeCardTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(days == null ? l10n.nudgeCardNoWorkout : l10n.nudgeCardBody(days)),
       ],
     );
   }

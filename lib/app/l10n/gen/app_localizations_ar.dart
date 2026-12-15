@@ -1664,4 +1664,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dayTrainTodayNoTime => 'لديك تمرين اليوم';
+
+  @override
+  String get nudgeCardTitle => 'اطمئنان 👋';
+
+  @override
+  String nudgeCardBody(int days) {
+    return 'لا تمرين منذ $days يومًا. هل كل شيء على ما يرام؟ رُدّ هنا.';
+  }
+
+  @override
+  String get nudgeCardNoWorkout =>
+      'لا تمرين بعد. هل كل شيء على ما يرام؟ رُدّ هنا.';
+
+  @override
+  String get nudgeSentChat => 'أُرسل الاطمئنان إلى المحادثة';
 }
