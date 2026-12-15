@@ -430,7 +430,7 @@ class _SessionCardState extends State<_SessionCard> {
         ),
         const SizedBox(height: 6),
         Text(
-          at == null ? '…' : sessionTime(context, at),
+          at == null ? '…' : sessionTime(context, at, dayOnly: m.dayOnly),
           style: Theme.of(context).textTheme.titleMedium,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

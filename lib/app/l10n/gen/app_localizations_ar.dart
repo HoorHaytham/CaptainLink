@@ -1648,4 +1648,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authPointAi => 'ملخص أسبوعي لتقدمك بالذكاء الاصطناعي';
+
+  @override
+  String get addTimeTitle => 'إضافة موعد؟';
+
+  @override
+  String get addTimeBody =>
+      'يمكنك تحديد ساعة، أو اليوم فقط. ويستطيع المتدرب الحضور وبدء التمرين في أي وقت.';
+
+  @override
+  String get dayOnly => 'اليوم فقط';
+
+  @override
+  String get pickTime => 'اختيار الساعة';
+
+  @override
+  String get dayTrainTodayNoTime => 'لديك تمرين اليوم';
 }

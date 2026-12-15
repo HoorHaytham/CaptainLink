@@ -924,5 +924,10 @@
   },
   "authPointPlan": "Your full plan on your phone",
   "authPointLive": "Every set shows up live for your coach",
-  "authPointAi": "A weekly AI summary of your progress"
+  "authPointAi": "A weekly AI summary of your progress",
+  "addTimeTitle": "Add a time?",
+  "addTimeBody": "You can set a time, or just the day. Clients can still come and start any time.",
+  "dayOnly": "Day only",
+  "pickTime": "Pick a time",
+  "dayTrainTodayNoTime": "Training today"
 }

@@ -280,7 +280,11 @@ class _OverviewTab extends StatelessWidget {
                   title: Text(
                     link.upcomingSession() == null
                         ? l10n.noSessionSet
-                        : sessionTime(context, link.upcomingSession()!),
+                        : sessionTime(
+                            context,
+                            link.upcomingSession()!,
+                            dayOnly: link.nextSessionDayOnly,
+                          ),
                   ),
                 ),
               ),

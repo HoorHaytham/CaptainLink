@@ -1650,4 +1650,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authPointAi => 'A weekly AI summary of your progress';
+
+  @override
+  String get addTimeTitle => 'Add a time?';
+
+  @override
+  String get addTimeBody =>
+      'You can set a time, or just the day. Clients can still come and start any time.';
+
+  @override
+  String get dayOnly => 'Day only';
+
+  @override
+  String get pickTime => 'Pick a time';
+
+  @override
+  String get dayTrainTodayNoTime => 'Training today';
 }

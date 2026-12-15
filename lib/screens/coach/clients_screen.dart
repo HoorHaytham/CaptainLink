@@ -277,16 +277,6 @@ class _NeedsYouState extends State<_NeedsYou> {
               ),
             );
           }
-          if (link.type == LinkType.inGym && link.upcomingSession() == null) {
-            rows.add(
-              _NeedRow(
-                icon: Icons.schedule,
-                text: l10n.needNoTime(name),
-                action: l10n.needSetTime,
-                onTap: () => context.go('/coach/clients/${link.id}/chat'),
-              ),
-            );
-          }
         }
         if (rows.isEmpty) return const SizedBox.shrink();
         return Card(
@@ -577,6 +567,7 @@ class _ClientRowState extends State<_ClientRow> {
                                       sessionTime(
                                         context,
                                         link.upcomingSession()!,
+                                        dayOnly: link.nextSessionDayOnly,
                                       ),
                                     ),
                             )

@@ -92,8 +92,13 @@ class ChatService {
   }
 
   /// Coach: "Set session time". The card and the link's next session
-  /// change together (batch), both still unconfirmed.
-  Future<void> sendSessionTime(Link link, DateTime at) async {
+  /// change together (batch), both still unconfirmed. [dayOnly] = a day
+  /// without a time (the coach skipped the time).
+  Future<void> sendSessionTime(
+    Link link,
+    DateTime at, {
+    bool dayOnly = false,
+  }) async {
     final b = _db.batch();
     final ts = Timestamp.fromDate(at);
     final card = _col(link.id).doc();
@@ -102,10 +107,15 @@ class ChatService {
       _msg(link.coachId, MessageType.sessionTime, {
         'at': ts,
         'confirmed': false,
+        if (dayOnly) 'dayOnly': true,
       }),
     );
     b.update(_db.collection('links').doc(link.id), {
-      'nextSession': {'at': ts, 'confirmed': false},
+      'nextSession': {
+        'at': ts,
+        'confirmed': false,
+        if (dayOnly) 'dayOnly': true,
+      },
     });
     await b.commit();
     _pushed(link.id, card.id);

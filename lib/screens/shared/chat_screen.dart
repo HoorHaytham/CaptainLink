@@ -324,7 +324,9 @@ class _ComposerState extends State<_Composer> {
     await _run(() => _chat.sendImage(widget.link.id, widget.me, bytes));
   }
 
-  /// Date picker, then time picker (L5 dialogs), then one batch.
+  /// Date picker, then "a time or the day only?", then the time picker
+  /// (L5 dialogs), then one batch. The time is optional (decided Dec 15):
+  /// many in-gym clients just come on a day.
   Future<void> _sendSessionTime() async {
     final now = DateTime.now();
     final start = widget.link.nextSessionAt ?? now.add(const Duration(days: 1));
@@ -335,6 +337,30 @@ class _ComposerState extends State<_Composer> {
       lastDate: now.add(const Duration(days: 60)),
     );
     if (date == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final withTime = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addTimeTitle),
+        content: Text(l10n.addTimeBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.dayOnly),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.pickTime),
+          ),
+        ],
+      ),
+    );
+    if (withTime == null || !mounted) return; // dismissed = cancel
+    if (!withTime) {
+      final day = DateTime(date.year, date.month, date.day);
+      await _run(() => _chat.sendSessionTime(widget.link, day, dayOnly: true));
+      return;
+    }
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(start),

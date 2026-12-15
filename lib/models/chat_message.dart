@@ -8,7 +8,7 @@ enum MessageType { text, image, voice, sessionTime, workoutDay, photo }
 /// - text: {text}
 /// - image: {path}            (file in the private `chat` bucket)
 /// - voice: {path, ms}        (ms = length, shown before playing)
-/// - sessionTime: {at, confirmed}   coach proposes, client confirms
+/// - sessionTime: {at, confirmed, dayOnly?}   coach proposes, client confirms
 /// - workoutDay: {dayName, lines}   one plan day, copied as text, so an
 ///   in-gym client sees that day without access to the whole plan.
 /// - photo: {photoId, path, takenAt}   a progress photo the client shared
@@ -33,6 +33,7 @@ class ChatMessage {
   Duration get length => Duration(milliseconds: payload['ms'] as int? ?? 0);
   DateTime? get sessionAt => (payload['at'] as Timestamp?)?.toDate();
   bool get confirmed => payload['confirmed'] as bool? ?? false;
+  bool get dayOnly => payload['dayOnly'] as bool? ?? false; // no time set
   String get dayName => payload['dayName'] as String? ?? '';
   List<String> get lines => [
     for (final l in payload['lines'] as List? ?? const []) l as String,

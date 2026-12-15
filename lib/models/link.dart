@@ -20,6 +20,7 @@ class Link {
     required this.weekStart,
     this.nextSessionAt,
     this.nextSessionConfirmed = false,
+    this.nextSessionDayOnly = false,
     this.packageTotal,
     this.packageLeft,
     this.packageConfirmed = false,
@@ -39,6 +40,10 @@ class Link {
   final int weekStart; // DateTime.monday (1) … DateTime.sunday (7)
   final DateTime? nextSessionAt;
   final bool nextSessionConfirmed;
+
+  /// The coach picked a day but no time (decided Dec 15): [nextSessionAt]
+  /// is that day at midnight and the UI shows the date only.
+  final bool nextSessionDayOnly;
   final int? packageTotal; // in-gym only
   final int? packageLeft;
   final bool packageConfirmed;
@@ -48,10 +53,13 @@ class Link {
 
   /// The session time only counts as "next" while it is still ahead.
   /// Once it has passed (or the session is running) the UI shows "no
-  /// session set" until the coach sends a new time. [now] is for tests.
+  /// session set" until the coach sends a new time. A day without a time
+  /// stays "next" for that whole day. [now] is for tests.
   DateTime? upcomingSession([DateTime? now]) {
     final at = nextSessionAt;
-    return at != null && at.isAfter(now ?? DateTime.now()) ? at : null;
+    if (at == null) return null;
+    final until = nextSessionDayOnly ? at.add(const Duration(days: 1)) : at;
+    return until.isAfter(now ?? DateTime.now()) ? at : null;
   }
 
   bool get clientSeesPlan => type == LinkType.remote;
@@ -70,6 +78,7 @@ class Link {
       weekStart: (m['weekStart'] as num).toInt(),
       nextSessionAt: (next?['at'] as Timestamp?)?.toDate(),
       nextSessionConfirmed: next?['confirmed'] as bool? ?? false,
+      nextSessionDayOnly: next?['dayOnly'] as bool? ?? false,
       packageTotal: (pkg?['total'] as num?)?.toInt(),
       packageLeft: (pkg?['left'] as num?)?.toInt(),
       packageConfirmed: pkg?['confirmed'] as bool? ?? false,
@@ -89,6 +98,7 @@ class Link {
       'nextSession': {
         'at': Timestamp.fromDate(nextSessionAt!),
         'confirmed': nextSessionConfirmed,
+        if (nextSessionDayOnly) 'dayOnly': true,
       },
     if (packageTotal != null)
       'package': {

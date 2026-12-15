@@ -24,10 +24,12 @@ String weekdayName(BuildContext context, int weekday, {bool short = false}) {
       .format(date);
 }
 
-/// "Tue, Dec 8 · 6:30 PM"
-String sessionTime(BuildContext context, DateTime t) {
+/// "Tue, Dec 8 · 6:30 PM", or just "Tue, Dec 8" when the coach set a
+/// day without a time ([dayOnly]).
+String sessionTime(BuildContext context, DateTime t, {bool dayOnly = false}) {
   final l = _locale(context);
-  return '${DateFormat.MMMEd(l).format(t)} · ${DateFormat.jm(l).format(t)}';
+  final day = DateFormat.MMMEd(l).format(t);
+  return dayOnly ? day : '$day · ${DateFormat.jm(l).format(t)}';
 }
 
 String shortDate(BuildContext context, DateTime t) =>

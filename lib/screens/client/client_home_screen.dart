@@ -214,7 +214,9 @@ class _DayLine extends StatelessWidget {
     if (trainedToday) return l10n.dayDoneToday;
     final at = link.upcomingSession(now);
     if (!link.clientSeesPlan && at != null && Week.sameDay(at, now)) {
-      return l10n.dayTrainToday(TimeOfDay.fromDateTime(at).format(context));
+      return link.nextSessionDayOnly
+          ? l10n.dayTrainTodayNoTime
+          : l10n.dayTrainToday(TimeOfDay.fromDateTime(at).format(context));
     }
     // A remote client can train any day; in-gym = no session today.
     return link.clientSeesPlan ? l10n.dayWorkoutReady : l10n.dayRest;
@@ -279,7 +281,9 @@ class _NextSessionCard extends StatelessWidget {
         title: Text(
           at == null
               ? l10n.noSessionSet
-              : l10n.nextSession(sessionTime(context, at)),
+              : l10n.nextSession(
+                  sessionTime(context, at, dayOnly: link.nextSessionDayOnly),
+                ),
         ),
       ),
     );

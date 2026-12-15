@@ -2989,6 +2989,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A weekly AI summary of your progress'**
   String get authPointAi;
+
+  /// No description provided for @addTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a time?'**
+  String get addTimeTitle;
+
+  /// No description provided for @addTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can set a time, or just the day. Clients can still come and start any time.'**
+  String get addTimeBody;
+
+  /// No description provided for @dayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Day only'**
+  String get dayOnly;
+
+  /// No description provided for @pickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time'**
+  String get pickTime;
+
+  /// No description provided for @dayTrainTodayNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Training today'**
+  String get dayTrainTodayNoTime;
 }
 
 class _AppLocalizationsDelegate

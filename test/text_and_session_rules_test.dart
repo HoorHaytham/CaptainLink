@@ -21,7 +21,7 @@ void main() {
 
   group('upcomingSession', () {
     final now = DateTime(2026, 12, 13, 15);
-    Link link(DateTime? at) => Link(
+    Link link(DateTime? at, {bool dayOnly = false}) => Link(
       id: 'c_k',
       inviteId: 'i',
       coachId: 'c',
@@ -31,6 +31,7 @@ void main() {
       weeklyTarget: 3,
       weekStart: DateTime.saturday,
       nextSessionAt: at,
+      nextSessionDayOnly: dayOnly,
     );
 
     test('a future time is the next session', () {
@@ -42,6 +43,16 @@ void main() {
     });
     test('no time set', () {
       expect(link(null).upcomingSession(now), isNull);
+    });
+    // Day without a time (decided Dec 15): "next" for that whole day.
+    test('a day only stays next all of that day', () {
+      final today = DateTime(2026, 12, 13); // midnight, now is 3 PM
+      expect(link(today, dayOnly: true).upcomingSession(now), today);
+      expect(link(today).upcomingSession(now), isNull);
+    });
+    test('a day only is gone the next day', () {
+      final yesterday = DateTime(2026, 12, 12);
+      expect(link(yesterday, dayOnly: true).upcomingSession(now), isNull);
     });
   });
 
