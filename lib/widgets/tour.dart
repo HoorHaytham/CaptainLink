@@ -110,6 +110,11 @@ List<TourStep> coachTour(AppLocalizations l) => [
     body: l.tourChatBodyCoach,
   ),
   TourStep(
+    path: '/coach/research',
+    title: l.tourResearchTitle,
+    body: l.tourResearchBody,
+  ),
+  TourStep(
     path: '/coach/profile',
     target: TourKeys.profileSettings,
     title: l.tourSettingsTitle,

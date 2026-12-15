@@ -848,6 +848,8 @@
   "tourSavedBody": "Save a day or a warm-up once and reuse it for any client.",
   "tourChatTitle": "Chat",
   "tourChatBodyCoach": "Message each client: photos, voice notes, session times and workout days.",
+  "tourResearchTitle": "Research",
+  "tourResearchBody": "The newest exercise and health studies. Tap one to read it on PubMed; pull down to refresh.",
   "tourChatBodyClient": "Message your coach, send voice notes and confirm session times.",
   "tourSettingsTitle": "Your way",
   "tourSettingsBody": "Switch between Arabic and English, light and dark.",

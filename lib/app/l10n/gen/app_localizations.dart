@@ -2780,6 +2780,18 @@ abstract class AppLocalizations {
   /// **'Message each client: photos, voice notes, session times and workout days.'**
   String get tourChatBodyCoach;
 
+  /// No description provided for @tourResearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Research'**
+  String get tourResearchTitle;
+
+  /// No description provided for @tourResearchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The newest exercise and health studies. Tap one to read it on PubMed; pull down to refresh.'**
+  String get tourResearchBody;
+
   /// No description provided for @tourChatBodyClient.
   ///
   /// In en, this message translates to:

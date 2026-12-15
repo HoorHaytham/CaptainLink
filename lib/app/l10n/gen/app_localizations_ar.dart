@@ -1527,6 +1527,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'راسل كل عميل: صور ورسائل صوتية ومواعيد جلسات وأيام تمرين.';
 
   @override
+  String get tourResearchTitle => 'أبحاث';
+
+  @override
+  String get tourResearchBody =>
+      'أحدث الدراسات عن التمرين والصحة. اضغط على أي دراسة لقراءتها على PubMed، واسحب للأسفل للتحديث.';
+
+  @override
   String get tourChatBodyClient =>
       'راسل مدربك، وأرسل رسائل صوتية، وأكّد مواعيد الجلسات.';
 

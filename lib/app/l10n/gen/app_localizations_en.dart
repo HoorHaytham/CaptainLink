@@ -1526,6 +1526,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Message each client: photos, voice notes, session times and workout days.';
 
   @override
+  String get tourResearchTitle => 'Research';
+
+  @override
+  String get tourResearchBody =>
+      'The newest exercise and health studies. Tap one to read it on PubMed; pull down to refresh.';
+
+  @override
   String get tourChatBodyClient =>
       'Message your coach, send voice notes and confirm session times.';
 
