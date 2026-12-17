@@ -65,3 +65,4 @@ supabase/.temp/
 # Local notes, not part of the app
 CLAUDE.md
 START_HERE.md
+dist/
